@@ -51,6 +51,7 @@ const SLUGS = {
   '08': 'interactive-tableau-dashboards',
   '09': 'rbi-weekly-dashboard',
   '10': 'csnl-module-picker',
+  '11': 'terralens-earth',
 };
 
 const collapse = (html) => html.replace(/\s+/g, ' ').trim();
