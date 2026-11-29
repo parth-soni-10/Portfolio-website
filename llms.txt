@@ -115,3 +115,15 @@ from timing and telemetry data.
 - Facts in this file come from the portfolio pages and its structured data, both published by
   Parth. If this file and a project page disagree, the project page is more specific; if either
   disagrees with the resume, ask Parth by email.
+
+## Page state
+
+The page's state is readable without a screenshot: `data-<machine>-state` on the
+host (`data-dashboard-state="live"`), a bubbling `machine:change` event, and
+`window.StateMachine.snapshot()` from the console.
+
+- `splash`: `playing`, `done`
+- `nav`: `closed`, `open` (the mobile menu)
+- `motion`: `full`, `reduce`
+- `dashboard`: `loading`, `live`, `snapshot`
+- `medium`: `loading`, `live`, `snapshot`

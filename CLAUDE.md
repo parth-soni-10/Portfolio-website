@@ -94,3 +94,21 @@ tools/      → check-headers.mjs (the two CSP copies must stay in step), build-
 ## Git
 - Work on `main`; imperative one-line commit messages, pushed straight to main.
 - The icon set is inline SVG; there is no Font Awesome `<link>` anymore. If you swap an icon, inline the new `<path>` - nothing to remove from the CSP
+
+## Explicit state machines
+
+`state-machine.js` names the states this page already moves through and projects
+them onto the DOM; `app-machines.js` declares the machines. Both are observers -
+they read what the page writes and never drive it.
+
+| machine | host | states | source of truth |
+| --- | --- | --- | --- |
+| splash | `body` | playing, done | `body.is-splashing`, `#splash` |
+| nav | `#menuToggle` | closed, open | `aria-expanded` |
+| motion | `<html>` | full, reduce | `data-motion` |
+| dashboard | `#dashboard` | loading, live, snapshot | `#dashSnapshotNote.hidden`, `#dashTotalTitles` |
+| medium | `.medium-recent` | loading, live, snapshot | `#mediumSnapshotNote.hidden` |
+
+`data-<machine>-state` on the host is the inspection view, a bubbling
+`machine:change` event is the runtime view, and `window.StateMachine.snapshot()`
+is the agent view.
