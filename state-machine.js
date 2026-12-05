@@ -52,7 +52,7 @@
  * Agent contract
  *   window.StateMachine.snapshot()  -> every machine, its state and its events
  *   window.StateMachine.get(name)   -> one machine
- *   window.StateMachine.from(el)    -> the machine bound to an element
+ *   window.StateMachine.from(el)    -> the most recently created machine on an element
  *
  * The kit's own widgets are adopted automatically (scan/adopt below) so a
  * switch, a select menu and an undo button report their state without the
@@ -114,7 +114,11 @@
     this.ownsBusy = false;
 
     registry[this.name] = this;
-    if (this.host && byHost) byHost.set(this.host, this);
+    if (this.host && byHost) {
+      var held = byHost.get(this.host) || [];
+      held.push(this);
+      byHost.set(this.host, held);
+    }
     this.project();
     publish();
   }
@@ -265,6 +269,8 @@
     }
     var host = this.host;
     var name = this.name;
+    var remaining = null;
+
     if (host && host.removeAttribute) {
       host.removeAttribute('data-' + this.key + '-state');
       var names = String(host.getAttribute('data-machine') || '')
@@ -277,8 +283,24 @@
       }
       if (this.ownsBusy) host.removeAttribute('aria-busy');
     }
+
+    if (byHost && host) {
+      remaining = byHost.get(host) || null;
+      if (remaining) {
+        remaining = remaining.filter(function (machine) { return machine !== this; }, this);
+        if (remaining.length) byHost.set(host, remaining);
+        else {
+          byHost.delete(host);
+          remaining = null;
+        }
+      }
+    }
+
     delete registry[this.name];
-    if (byHost && host) byHost.delete(host);
+
+    if (remaining && remaining.length) {
+      remaining[remaining.length - 1].project();
+    }
     publish();
   };
 
@@ -499,7 +521,9 @@
       return registry[name] || null;
     },
     from: function (el) {
-      return el && byHost ? byHost.get(el) || null : null;
+      if (!el || !byHost) return null;
+      var held = byHost.get(el);
+      return held && held.length ? held[held.length - 1] : null;
     },
     all: function () {
       return Object.keys(registry).map(function (name) { return registry[name]; });

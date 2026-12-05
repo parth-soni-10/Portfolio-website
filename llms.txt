@@ -127,3 +127,7 @@ host (`data-dashboard-state="live"`), a bubbling `machine:change` event, and
 - `motion`: `full`, `reduce`
 - `dashboard`: `loading`, `live`, `snapshot`
 - `medium`: `loading`, `live`, `snapshot`
+- `switch`: `off`, `on` (a kit switch adopted automatically)
+
+`state-machine.js` also adopts the page’s own kit widgets, so a switch reports
+as `switch`; when one is present, the list above includes it.

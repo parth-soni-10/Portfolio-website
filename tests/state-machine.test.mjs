@@ -194,3 +194,53 @@ test('destroy removes the machine and its attributes', () => {
   assert.equal(el.attrs['data-counter-state'], undefined);
   assert.equal(el.attrs['data-machine-state'], undefined);
 });
+
+test('two machines on one host keep the survivor mapped', () => {
+  const { SM } = boot();
+  const el = host();
+  const first = SM.create('first', {
+    initial: 'a',
+    states: { a: {}, b: {} }
+  }, el);
+  const second = SM.create('second', {
+    initial: 'x',
+    states: { x: {}, y: {} }
+  }, el);
+
+  assert.equal(SM.from(el), second);
+  assert.equal(el.attrs['data-machine'], 'first second');
+  assert.equal(el.attrs['data-machine-state'], undefined);
+
+  second.destroy();
+
+  assert.equal(SM.from(el), first);
+  assert.equal(el.attrs['data-machine'], 'first');
+  assert.equal(el.attrs['data-machine-state'], 'a');
+  assert.equal(el.attrs['data-first-state'], 'a');
+
+  first.destroy();
+
+  assert.equal(SM.from(el), null);
+  assert.equal(el.attrs['data-machine'], undefined);
+  assert.equal(el.attrs['data-machine-state'], undefined);
+});
+
+test('destroying the older machine keeps the newer one mapped', () => {
+  const { SM } = boot();
+  const el = host();
+  const first = SM.create('first', {
+    initial: 'a',
+    states: { a: {}, b: {} }
+  }, el);
+  const second = SM.create('second', {
+    initial: 'x',
+    states: { x: {}, y: {} }
+  }, el);
+
+  first.destroy();
+
+  assert.equal(SM.from(el), second);
+  assert.equal(el.attrs['data-machine'], 'second');
+  assert.equal(el.attrs['data-machine-state'], 'x');
+  assert.equal(el.attrs['data-second-state'], 'x');
+});
