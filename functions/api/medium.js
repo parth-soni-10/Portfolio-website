@@ -69,11 +69,17 @@ function json(body, status) {
   });
 }
 
+function withNoIndex(response) {
+  const headers = new Headers(response.headers);
+  headers.set('X-Robots-Tag', 'noindex');
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 export const onRequestGet = async (context) => {
   const { waitUntil } = context;
 
   const hit = await caches.default.match(CACHE_KEY);
-  if (hit) return hit;
+  if (hit) return withNoIndex(hit);
 
   let res;
   try {

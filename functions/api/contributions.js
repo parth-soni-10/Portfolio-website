@@ -34,11 +34,19 @@ const CACHE_SECONDS = 43200;
 
 const CACHE_KEY = 'https://github-contributions.internal/api/contributions';
 
+// A cached entry written before the noindex contract must not keep serving the
+// old header set for the rest of its twelve-hour lifetime.
+function withNoIndex(response) {
+  const headers = new Headers(response.headers);
+  headers.set('X-Robots-Tag', 'noindex');
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 export const onRequestGet = async (context) => {
   const { waitUntil } = context;
 
   const hit = await caches.default.match(CACHE_KEY);
-  if (hit) return hit;
+  if (hit) return withNoIndex(hit);
 
   let upstream;
   try {
