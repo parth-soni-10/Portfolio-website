@@ -50,6 +50,7 @@ function withDocumentHeaders(response, document) {
 function withVary(response) {
   const headers = new Headers(response.headers);
   mergeVary(headers);
+  headers.set("X-Robots-Tag", "noindex");
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -61,7 +62,30 @@ export async function onRequest(context) {
   const { request, next } = context;
   if (request.method !== "GET" && request.method !== "HEAD") return next();
 
-  const pathname = new URL(request.url).pathname;
+  const url = new URL(request.url);
+  // This guard also covers the custom-domain www host once one is attached.
+  // A hostname that is not attached to Pages cannot reach this Function; that
+  // attachment is a dashboard operation, not something a redirect rule can do.
+  if (url.hostname === "www.parth-portfolio-wb.pages.dev") {
+    url.hostname = "parth-portfolio-wb.pages.dev";
+    url.protocol = "https:";
+    return Response.redirect(url.toString(), 301);
+  }
+  const pathname = url.pathname;
+
+  // `/404` is a direct request for the error document, not an unknown path.
+  // Give it the same real status as every other missing URL instead of 200.
+  if (pathname === "/404" || pathname === "/404.html") {
+    if (negotiate(request.headers.get("Accept")) === "markdown") {
+      return markdownResponse(notFoundMarkdown(pathname), 404, request.method);
+    }
+    const response = withVary(await next());
+    return new Response(response.body, {
+      status: 404,
+      statusText: "Not Found",
+      headers: response.headers,
+    });
+  }
 
   const alias = MARKDOWN_ALIASES.get(pathname);
   if (alias) return markdownResponse(alias, 200, request.method);

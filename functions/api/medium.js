@@ -61,6 +61,7 @@ function json(body, status) {
     status: code,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
+      'X-Robots-Tag': 'noindex',
       'Cache-Control': code === 200
         ? `public, max-age=${CACHE_SECONDS}`
         : 'no-store',

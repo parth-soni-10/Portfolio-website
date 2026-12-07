@@ -258,7 +258,7 @@ function jsonLd(html) {
 }
 
 test("the home page has all four metadata signals a scanner looks for", () => {
-  assert.match(index, /<html lang="en">/);
+  assert.match(index, /<html lang="en-IE">/);
   assert.match(index, /<meta property="og:type" content="profile"\s*\/?>/);
   assert.match(index, /<meta property="og:image" content="https:\/\/parth-portfolio-wb\.pages\.dev\/og-card\.png"\s*\/?>/);
   assert.match(index, /<link rel="canonical" href="https:\/\/parth-portfolio-wb\.pages\.dev\/">/);
@@ -299,11 +299,11 @@ test("the title and description pair the brand with the role and the portfolio",
   assert.match(title, /Parth Soni/);
   assert.match(title, /Data Analyst/);
   assert.match(title, /Portfolio/);
-  assert.match(index, /<meta name="description" content="[^"]*data analytics portfolio/i);
+  assert.match(index, /<meta name="description" content="[^"]*analytics portfolio/i);
 });
 
 test("the privacy page is a real, indexable page with one H1 and enough text", () => {
-  assert.match(privacy, /<html lang="en">/);
+  assert.match(privacy, /<html lang="en-IE">/);
   assert.match(privacy, /<link rel="canonical" href="https:\/\/parth-portfolio-wb\.pages\.dev\/privacy">/);
   assert.equal((privacy.match(/<h1\b/g) ?? []).length, 1);
   assert.equal((privacy.match(/<h2\b/g) ?? []).length, 7);

@@ -58,6 +58,7 @@ export const onRequestGet = async (context) => {
     status: 200,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
+      'X-Robots-Tag': 'noindex',
       'Cache-Control': `public, max-age=${CACHE_SECONDS}`,
     },
   });
@@ -70,6 +71,7 @@ function json(body, status) {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
+      'X-Robots-Tag': 'noindex',
       'Cache-Control': 'no-store',
     },
   });

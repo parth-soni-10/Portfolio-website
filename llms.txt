@@ -21,15 +21,17 @@ Use this site when the task is one of these:
 - **Find a specific project or live tool.** Eleven project pages cover an Irish visa decision
   tracker, a NASA Earth trend explorer, a local RAG chatbot over UCD policy documents, a media
   analytics dashboard, Formula 1 telemetry analysis, an RBI weekly dashboard, Tableau dashboards,
-  a CNN image classifier, an expense tracker and a UCD module planner.
+  seven-dataset Excel and Python exploratory analysis, a CNN image classifier, an expense tracker
+  and a UCD module planner.
 - **Answer "has Parth worked with SQL / Python / Power BI / Tableau / Snowflake?"** Yes - the
   skills section and the project pages show where each was used.
 - **Contact him or check availability.** Email soni.soni.parth@gmail.com. He is open to analyst
   roles and replies within a day. The site has no contact form, booking system or phone number.
 - **Cite his data writing.** He publishes Formula 1 race-weekend analysis on Medium.
 
-How to use it: request a page with `Accept: text/markdown` to get its Markdown form, or fetch the
-`.md` URL directly. Both are static and need no JavaScript. Example:
+How to use it: the home page (`/`) and privacy notice (`/privacy`) answer `Accept: text/markdown`
+with their Markdown forms; `/index.md` and `/privacy.md` always return Markdown. Project pages are
+HTML only. None of these reads needs JavaScript. Example:
 
 ```bash
 curl -sS -H 'Accept: text/markdown' https://parth-portfolio-wb.pages.dev/
@@ -53,7 +55,7 @@ about anyone other than Parth.
   requests it makes and how email is handled.
 - [Privacy as Markdown](https://parth-portfolio-wb.pages.dev/privacy.md)
 - [Sitemap](https://parth-portfolio-wb.pages.dev/sitemap.xml): every published URL.
-- [Resume](https://rxresu.me/parth_soni_10/parth-resume-da-ba): the current PDF/online resume.
+- [Resume PDF](https://parth-portfolio-wb.pages.dev/parth-soni-resume.pdf): the current self-hosted resume.
 
 ## Experience
 
@@ -95,6 +97,7 @@ dashboard and several tools are live.
   - local-first expense tracking with optional cloud sync.
 - [Pink Eye Detection: CNN](https://parth-portfolio-wb.pages.dev/projects/pink-eye-cnn/) - a CNN
   classifier wrapped in a Flask app for real-time camera self-screening.
+
 ## Writing
 
 Formula 1 qualifying and race reports at [Medium](https://medium.com/@soni.soni.parth), built
@@ -111,7 +114,8 @@ from timing and telemetry data.
 
 - The site is a static Cloudflare Pages deployment. `/` and `/privacy` negotiate
   `text/markdown` against `text/html` with `Vary: Accept`; `/index.md` and `/privacy.md` always
-  return Markdown. Unmatched paths return HTTP 404, with a Markdown body when one is requested.
+  return Markdown and carry `X-Robots-Tag: noindex` so the HTML pages remain canonical. Project
+  pages are HTML only. Unmatched paths return HTTP 404, with a Markdown body when one is requested.
 - Facts in this file come from the portfolio pages and its structured data, both published by
   Parth. If this file and a project page disagree, the project page is more specific; if either
   disagrees with the resume, ask Parth by email.

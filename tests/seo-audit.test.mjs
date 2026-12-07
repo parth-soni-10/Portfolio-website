@@ -1,0 +1,158 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { test } from "node:test";
+
+import { buildAll } from "../tools/build-projects.mjs";
+import { onRequest } from "../functions/_middleware.js";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (name) => readFileSync(join(root, name), "utf8");
+const SITE = "https://parth-portfolio-wb.pages.dev";
+const { projects } = await buildAll();
+
+function metadata(html, name) {
+  return html.match(new RegExp(`<meta (?:name|property)="${name}" content="([^"]+)"`))?.[1];
+}
+
+function jsonLd(html) {
+  const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(block, "JSON-LD block is present");
+  return JSON.parse(block[1]);
+}
+
+function visibleWords(html) {
+  return (html
+    .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .match(/[\w’'-]+/g) || []).length;
+}
+
+test("home and privacy descriptions fit a search snippet", () => {
+  for (const file of ["index.html", "privacy.html"]) {
+    const description = metadata(read(file), "description");
+    assert.ok(description.length >= 120 && description.length <= 159, `${file}: ${description.length} characters`);
+    assert.ok(/[.!?]$/.test(description), `${file} description is a complete sentence`);
+  }
+});
+
+test("the entity schema names a real headshot, education, credentials and logo", () => {
+  const graph = jsonLd(read("index.html"))["@graph"];
+  const person = graph.find((node) => node["@type"] === "Person");
+  const organization = graph.find((node) => node["@type"] === "Organization");
+  assert.equal(person.email, "soni.soni.parth@gmail.com");
+  assert.equal(person.alumniOf.length, 2);
+  assert.equal(person.hasCredential.length, 5);
+  assert.equal(person.image.width, 400);
+  assert.equal(person.image.height, 400);
+  assert.equal(organization.logo.width, 512);
+  assert.equal(organization.logo.height, 512);
+  for (const file of ["parth-soni.jpg", "icon-512.png", "parth-soni-resume.pdf"]) {
+    assert.ok(statSync(join(root, file)).size > 1000, `${file} is a real published asset`);
+  }
+});
+
+test("the crawlable icon set and manifest reference only published files", () => {
+  assert.deepEqual([...readFileSync(join(root, "favicon.ico")).subarray(0, 4)], [0, 0, 1, 0]);
+  const manifest = JSON.parse(read("site.webmanifest"));
+  assert.equal(manifest.lang, "en-IE");
+  assert.ok(manifest.icons.some((icon) => icon.sizes === "512x512"));
+  for (const icon of manifest.icons) assert.ok(existsSync(join(root, icon.src.slice(1))), icon.src);
+  for (const file of ["index.html", "privacy.html", "404.html"]) {
+    const html = read(file);
+    assert.match(html, /href="\/favicon\.svg"/);
+    assert.match(html, /href="\/favicon\.ico"/);
+    assert.match(html, /href="\/site\.webmanifest"/);
+    assert.doesNotMatch(html, /rel="icon" href="data:/);
+  }
+});
+
+test("every project page has complete search copy, social metadata and real case-study depth", async () => {
+  const descriptions = new Set();
+  for (const project of projects) {
+    const html = read(`projects/${project.slug}/index.html`);
+    const description = metadata(html, "description");
+    descriptions.add(description);
+    assert.ok(description.length >= 120 && description.length <= 159, `${project.slug}: ${description.length}`);
+    assert.ok(/[.!?]$/.test(description), `${project.slug} ends on a complete sentence`);
+    assert.equal(metadata(html, "og:locale"), "en_IE");
+    assert.equal(metadata(html, "og:image:width"), "1200");
+    assert.equal(metadata(html, "og:image:height"), "630");
+    assert.ok(metadata(html, "article:published_time"));
+    assert.ok(metadata(html, "article:modified_time"));
+    assert.match(html, /<html lang="en-IE">/);
+    assert.match(html, /href="\/site\.webmanifest"/);
+    assert.equal((html.match(/<section class="pp-case"/g) || []).length, 6);
+    assert.ok(visibleWords(html) > 220, `${project.slug} is not a thin project page`);
+    const image = new URL(metadata(html, "og:image")).pathname;
+    assert.ok(existsSync(join(root, image.slice(1))), `${project.slug} social image ${image} exists`);
+  }
+  assert.equal(descriptions.size, projects.length);
+});
+
+test("project structured data links each work and breadcrumb to the site entity graph", () => {
+  for (const project of projects) {
+    const url = `${SITE}/projects/${project.slug}/`;
+    const graph = jsonLd(read(`projects/${project.slug}/index.html`))["@graph"];
+    const work = graph.find((node) => node["@id"] === `${url}#work`);
+    const page = graph.find((node) => node["@type"] === "WebPage");
+    const breadcrumb = graph.find((node) => node["@type"] === "BreadcrumbList");
+    assert.ok(work, `${project.slug} has a work node`);
+    assert.deepEqual(work.author, { "@id": `${SITE}/#parth-soni` });
+    assert.deepEqual(work.isPartOf, { "@id": `${SITE}/#website` });
+    assert.deepEqual(work.mainEntityOfPage, { "@id": `${url}#webpage` });
+    assert.deepEqual(page.breadcrumb, { "@id": `${url}#breadcrumb` });
+    assert.equal(breadcrumb.itemListElement.length, 3);
+    assert.equal(breadcrumb.itemListElement[2].item, url);
+  }
+});
+
+test("sitemap has no guessed lastmod dates and llms.txt describes the Markdown contract accurately", () => {
+  assert.doesNotMatch(read("sitemap.xml"), /<lastmod>[^<]+<\/lastmod>/);
+  const llms = read("llms.txt").replace(/\r\n/g, "\n");
+  assert.ok(llms.includes("Project pages are\nHTML only"));
+  assert.ok(llms.includes("seven-dataset Excel and Python"));
+  assert.ok(llms.includes(`${SITE}/parth-soni-resume.pdf`));
+  assert.equal([...llms.matchAll(/https:\/\/parth-portfolio-wb\.pages\.dev\/projects\/[^)]+\//g)].length, 11);
+});
+
+test("duplicate and utility surfaces have explicit noindex and assets have the intended cache rules", () => {
+  const headers = read("_headers").replace(/\r\n/g, "\n");
+  for (const path of ["/index.md", "/privacy.md", "/api/*", "/404", "/404.html"]) {
+    assert.match(headers, new RegExp(`${path.replace(/[.*]/g, "\\$&")}\\s*\\n\\s*X-Robots-Tag: noindex`));
+  }
+  for (const pattern of ["/*.webp", "/*.jpg", "/*.css", "/*.js", "/*.pdf"]) {
+    assert.ok(headers.includes(`${pattern}\n  Cache-Control:`), `${pattern} has a cache rule`);
+  }
+});
+
+async function middlewareRequest(path, { host = "parth-portfolio-wb.pages.dev", accept = "text/html", nextStatus = 200 } = {}) {
+  return onRequest({
+    request: new Request(`https://${host}${path}`, { headers: { Accept: accept } }),
+    next: async () => new Response("<!doctype html><h1>asset</h1>", {
+      status: nextStatus,
+      headers: { "Content-Type": "text/html; charset=utf-8" },
+    }),
+  });
+}
+
+test("Markdown aliases and negotiated Markdown are noindex while the canonical HTML stays indexable", async () => {
+  for (const path of ["/index.md", "/privacy.md"]) {
+    assert.equal((await middlewareRequest(path)).headers.get("x-robots-tag"), "noindex");
+  }
+  assert.equal((await middlewareRequest("/", { accept: "text/markdown" })).headers.get("x-robots-tag"), "noindex");
+  assert.equal((await middlewareRequest("/")).headers.get("x-robots-tag"), null);
+});
+
+test("the direct error document returns 404/noindex and www redirects to the apex", async () => {
+  for (const path of ["/404", "/404.html"]) {
+    const response = await middlewareRequest(path);
+    assert.equal(response.status, 404);
+    assert.equal(response.headers.get("x-robots-tag"), "noindex");
+  }
+  const redirect = await middlewareRequest("/privacy?q=1", { host: "www.parth-portfolio-wb.pages.dev" });
+  assert.equal(redirect.status, 301);
+  assert.equal(redirect.headers.get("location"), `${SITE}/privacy?q=1`);
+});

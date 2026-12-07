@@ -22,14 +22,14 @@
  * URL someone may have linked to. Adding a project means adding its panel and
  * one line to SLUGS.
  *
- * The one exception to "everything comes from the panel" is CASE_STUDIES below:
- * the dashboard, PolicyBot and F1 pages carry a short case study (question,
- * contribution, source, method, evidence, limitations) that exists nowhere on
- * the home page. It is hand-written here - once, in the generator, so the page
- * and the panel still cannot disagree about the facts they share - and only
- * for those three slugs; every other project page stays exactly what its panel
- * says. Every number in a case study is one the panel already publishes, and
- * the precision figure is attributed to its own evaluation; the dashboard evidence figures are computed from the live public watchlist and rounded.
+ * The exceptions to "everything comes from the panel" are PROJECT_META and
+ * CASE_STUDIES below: every project page carries a complete search description,
+ * structured data and a short case study (question, contribution, source,
+ * method, evidence, limitations) that would be repetitive on the home page.
+ * They are hand-written here - once, in the generator, so the page and the
+ * panel still cannot disagree about the facts they share. Every number in a
+ * case study is one the panel already publishes, and the precision figure is
+ * attributed to its own evaluation.
  */
 
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
@@ -54,13 +54,68 @@ const SLUGS = {
   '11': 'terralens-earth',
 };
 
+/**
+ * Search/social copy and structured-data facts that are specific to the project
+ * page rather than its home-page panel. Descriptions are complete sentences,
+ * never a slice through a clause. The dates are the project page's first
+ * publication and its last substantive content review; update `modified` when
+ * the case study changes, not whenever the generator happens to run.
+ */
+const PROJECT_META = {
+  'content-tracking-dashboard': {
+    description: 'A personal media dashboard built with vanilla JavaScript, Cloudflare Workers and D1, turning 380+ logged titles into KPIs, trends and interactive charts.',
+    type: 'SoftwareApplication', category: 'DataVisualizationApplication', operatingSystem: 'Web', modified: '2026-12-07',
+  },
+  'formula-1-telemetry-analysis': {
+    description: 'Python, FastF1, pandas and NumPy turn 2026 Formula 1 telemetry into lap-time, tyre strategy and race-pace analysis, with 9+ chart types and weekly reports.',
+    type: 'CreativeWork', modified: '2026-12-07',
+  },
+  'ucd-policybot': {
+    description: 'A fully local RAG chatbot over 200+ UCD policy documents, using BGE-M3, Qdrant and Qwen2.5 to give cited answers or abstain when evidence is missing.',
+    type: 'SoftwareApplication', category: 'EducationalApplication', operatingSystem: 'Local computer', modified: '2026-12-07',
+  },
+  'irish-visa-decision-tracker': {
+    description: 'A live public tracker of 61,154 Irish visa decisions from six offices, with daily summaries, processing trends, Stamp 1G dates and a public correction ledger.',
+    type: 'SoftwareApplication', category: 'ReferenceApplication', operatingSystem: 'Web', modified: '2026-12-07',
+  },
+  'cents-expense-tracker': {
+    description: 'A privacy-first expense tracker with plain-language entry, local storage, optional Cloudflare KV sync, separate profiles and PIN or biometric protection.',
+    type: 'SoftwareApplication', category: 'FinanceApplication', operatingSystem: 'Web', modified: '2026-12-07',
+  },
+  'excel-python-eda': {
+    description: 'Seven real-world datasets cleaned and analysed in Excel and pandas, from bank churn to airline delays, with Tableau charts and every workbook in the repo.',
+    type: 'CreativeWork', modified: '2026-12-07',
+  },
+  'pink-eye-cnn': {
+    description: 'A convolutional neural network and Flask camera app that classifies eye images as healthy or infected with conjunctivitis for early, non-diagnostic screening.',
+    type: 'SoftwareApplication', category: 'HealthApplication', operatingSystem: 'Web', modified: '2026-12-07',
+  },
+  'interactive-tableau-dashboards': {
+    description: 'Two Tableau Public dashboards for customer analysis and CO2 emissions, using filters, parameters and calculated fields to let viewers explore the data.',
+    type: 'CreativeWork', modified: '2026-12-07',
+  },
+  'rbi-weekly-dashboard': {
+    description: 'A scheduled weekly RBI dashboard with 10/26/52-week trends, two-Friday comparisons, policy annotations, an RSS feed and offline access to the latest data.',
+    type: 'SoftwareApplication', category: 'FinanceApplication', operatingSystem: 'Web', modified: '2026-12-07',
+  },
+  'csnl-module-picker': {
+    description: 'A live UCD Computer Science module picker that builds clash-free timetables from current university data, with no hardcoded module list or class times.',
+    type: 'SoftwareApplication', category: 'EducationalApplication', operatingSystem: 'Web', modified: '2026-12-07',
+  },
+  'terralens-earth': {
+    description: 'TerraLens reads 46 years of NASA MERRA-2 data across 259 tiles and 26 signals, publishing statistical trends with uncertainty, provenance and clear limits.',
+    type: 'SoftwareApplication', category: 'DataVisualizationApplication', operatingSystem: 'Web', modified: '2026-12-07',
+  },
+};
+
+const PAGE_PUBLISHED = '2026-10-19';
+
 const collapse = (html) => html.replace(/\s+/g, ' ').trim();
 
 /**
- * Case studies for the three project pages a search visitor should not have to
- * bounce back from: original depth (question, contribution, source, method,
- * evidence, limitations) instead of the home summary repeated. Keyed by slug;
- * a project with no entry gets the plain generated page.
+ * Original depth for every project page (question, contribution, source,
+ * method, evidence, limitations) instead of the home summary repeated. Keyed
+ * by slug; the build fails if a panel has no metadata or case study.
  */
 const CASE_STUDIES = {
   'content-tracking-dashboard': {
@@ -100,6 +155,110 @@ const CASE_STUDIES = {
       'Lap-time evolution across a race: tyre degradation and strategy windows read off the shape of the line.',
     limitations:
       'The analysis only covers sessions FastF1 publishes, and the 2026 season is still in progress; the reports describe pace and strategy, they do not predict results.',
+  },
+  'irish-visa-decision-tracker': {
+    question: 'What has each Irish visa office decided, and how are decision dates moving?',
+    contribution:
+      'I built the public tracker and its update pipeline: a scheduled Python scraper on GitHub Actions, a Cloudflare Worker and D1 store, and the searchable front end with daily summaries, trends and a correction ledger.',
+    source:
+      'Official Irish visa decision reports from New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin, plus published Stamp 1G and employment-permit processing dates.',
+    method:
+      'Fetch the flat official reports on a schedule, turn them into structured decision rows, and publish searchable office histories, daily summaries and trend views. Corrections are recorded publicly rather than silently overwriting the record.',
+    evidence:
+      'The tracker currently publishes 61,154 searchable decision rows across six offices, with a live site and a public correction ledger for checking changes.',
+    limitations:
+      'The tracker reports official publications; it cannot see an individual case, predict a decision, or provide immigration advice. Office reporting gaps and corrections remain part of the source data.',
+  },
+  'excel-python-eda': {
+    question: 'What do seven messy, real-world datasets actually say once they are clean?',
+    contribution:
+      'I cleaned and analysed all seven datasets in Excel and pandas, documented the transformations, and published the workbooks, notebooks and Tableau charts in the project repository.',
+    source:
+      'Bank churn, US airline on-time performance, Bangalore BMTC transit, pizza sales, sleep health, Lufthansa and an IBM Coursera fleet inventory dataset.',
+    method:
+      'Profile missing values, outliers and type mismatches first; clean and transform each source before charting it; then use Excel, pandas and Tableau to compare distributions and surface correlations worth reporting.',
+    evidence:
+      'Seven completed exploratory analyses, with the underlying workbooks and notebooks available in the GitHub repository rather than only polished chart screenshots.',
+    limitations:
+      'These are exploratory analyses of separate datasets, not causal studies or a single combined model. Cleaning choices and source coverage shape the patterns reported.',
+  },
+  'interactive-tableau-dashboards': {
+    question: 'What changes when the viewer, rather than a fixed chart, drives the exploration?',
+    contribution:
+      'I designed and published two Tableau Public dashboards: a customer analysis dashboard and a CO2 emissions view, including their filters, parameters and calculated fields.',
+    source:
+      'The customer-analysis and CO2-emissions datasets behind the two published Tableau Public workbooks.',
+    method:
+      'Model the measures and calculated fields, then expose filters and parameters so a viewer can change the comparison and inspect the data instead of reading one static answer.',
+    evidence:
+      'Both dashboards are publicly available on Tableau Public; the customer analysis dashboard has collected 24 loves from the Tableau community.',
+    limitations:
+      'The dashboards demonstrate interactive analysis on their published datasets. They are not a production BI deployment, and Tableau Public makes the underlying workbooks public.',
+  },
+  'pink-eye-cnn': {
+    question: 'Can a camera-based screening aid distinguish healthy eyes from conjunctivitis?',
+    contribution:
+      'I developed the convolutional neural network and integrated it into a Flask application that accepts real-time camera input for an immediate screening result.',
+    source:
+      'A labelled image dataset containing healthy eyes and eyes infected with conjunctivitis.',
+    method:
+      'Train a CNN using Conv2D, MaxPooling, ReLU, Dropout and Dense layers, then serve the trained classifier through Flask so a camera image can be screened in the browser.',
+    evidence:
+      'The GitHub repository contains the model workflow and Flask integration, connecting image classification to a real-time self-screening interface.',
+    limitations:
+      'This is a learning project, not a medical device or diagnosis. Dataset size and representativeness, lighting and camera quality can affect predictions; symptoms require a qualified clinician.',
+  },
+  'rbi-weekly-dashboard': {
+    question: 'What moved in this week’s Reserve Bank of India data, and by how much?',
+    contribution:
+      'I built the scheduled ingestion job, the historical store and the public dashboard, including week comparisons, policy annotations, RSS updates and an offline-capable installable build.',
+    source:
+      'The RBI’s weekly spreadsheets, covering reserves, gold, exchange rates, market indexes, crude-import estimates and FII flows, plus the World Bank’s quarterly external-debt rankings.',
+    method:
+      'Fetch each Friday report after publication, commit only the values that changed, and compare the new week with the stored series. The dashboard exposes 10/26/52-week trends and a metric-by-metric comparison of any two Fridays.',
+    evidence:
+      'The live dashboard turns isolated weekly spreadsheets into a searchable history, annotates RBI MPC and Fed decisions on the rupee chart, and retains the latest fetched week offline.',
+    limitations:
+      'The dashboard depends on the RBI publication schedule and source layout. It republishes and compares official figures; it does not revise them or provide investment advice.',
+  },
+  'csnl-module-picker': {
+    question: 'Which UCD Computer Science modules fit together without a timetable clash?',
+    contribution:
+      'I built the unofficial module picker and its live data layer, including clash detection, manual module entry and clear states for modules whose target-year timetable is not yet available.',
+    source:
+      'UCD’s General Reference Timetable and the university’s own CSNL module list, fetched live and refreshed daily by a scheduled function.',
+    method:
+      'Read current offerings, titles and class times on every load, then assemble a clash-free weekly timetable. Only the target year is served; when UCD has no schedule for that year, the page says so instead of reusing old times.',
+    evidence:
+      'The live picker updates when UCD adds or retires modules without a code change, and the repository publishes the data-loading and clash-detection implementation.',
+    limitations:
+      'This is unofficial and depends on UCD’s public pages remaining available and unchanged in structure. Students should confirm their final selection with UCD.',
+  },
+  'cents-expense-tracker': {
+    question: 'Where did my money go this month without my financial data leaving my device?',
+    contribution:
+      'I built the tracker in vanilla ES modules, including plain-language transaction parsing, separate profiles, local persistence and optional Cloudflare KV and private GitHub backups.',
+    source:
+      'Expenses entered by the user, such as “lidl groceries 4.47 revolut”; no bank feed or third-party transaction import is required.',
+    method:
+      'Parse the amount, category and payment method from a plain-language entry, store records locally in localStorage, and make cloud sync an explicit option protected by a PIN or device biometrics.',
+    evidence:
+      'The live app works with local-only data and offers optional synchronisation across profiles; the implementation has no framework or build-step dependency.',
+    limitations:
+      'Local-only records can be lost if browser storage is cleared, and optional sync still requires the user to protect their credentials and devices. This is a personal tracker, not accounting software.',
+  },
+  'terralens-earth': {
+    question: 'What is actually changing in a fixed part of the Earth, and does the record support the trend?',
+    contribution:
+      'I built the explorer and its statistical presentation, keeping provenance, uncertainty and the limits of the evidence beside every mapped result.',
+    source:
+      'Forty-six complete years of NASA MERRA-2 observations from 1980–2025, sampled across 259 fixed global tiles and 26 environmental signals.',
+    method:
+      'For each tile, calculate Sen’s slope per decade with a 95% interval and a seasonal Mann–Kendall test with a Hamed–Rao-style correction; adjust p-values with Benjamini–Hochberg within each variable’s 259-tile family.',
+    evidence:
+      'The result is a map of evidence rather than one global verdict: each tile exposes its trend, uncertainty and provenance, and “not clear” is never presented as proof of no change.',
+    limitations:
+      'Reanalysis is not a direct sensor network, and a 480-cell grid cannot resolve every local effect. Leaf area is context-only and excluded from the statistical tests.',
   },
 };
 
@@ -179,12 +338,20 @@ const decode = (text) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** Meta descriptions are read in a search result, so trim on a word boundary. */
+/**
+ * Fallback for a project without hand-written search copy. Prefer the first
+ * complete sentence; otherwise stop at a clause boundary. Never return a bare
+ * prefix such as "(New" or "healthy or" just because it fits the byte budget.
+ */
 const summarise = (text, limit = 158) => {
   if (text.length <= limit) return text;
+  const sentence = text.slice(0, limit + 1).match(/^(.{80,}?[.!?])(?:\s|$)/);
+  if (sentence) return sentence[1];
   const cut = text.slice(0, limit);
+  const clause = Math.max(cut.lastIndexOf(','), cut.lastIndexOf(';'), cut.lastIndexOf(' — '));
   const space = cut.lastIndexOf(' ');
-  return `${cut.slice(0, space > 80 ? space : limit).replace(/[ ,.;:—-]+$/, '')}…`;
+  const boundary = clause >= 80 ? clause : space > 80 ? space : limit;
+  return `${cut.slice(0, boundary).replace(/[ ,.;:—-]+$/, '')}…`;
 };
 
 const escapeAttr = (text) => text.replace(/&(?![a-z#0-9]+;)/gi, '&amp;').replace(/"/g, '&quot;');
@@ -218,12 +385,80 @@ const header = () => `  <header id="site-header">
 const page = ({ project, previous, next, csp, referrer }) => {
   const url = `${SITE}/projects/${project.slug}/`;
   const title = `${project.title} | Parth Soni`;
-  const summary = escapeAttr(summarise(decode(project.description)));
+  const meta = PROJECT_META[project.slug];
+  if (!meta) throw new Error(`no PROJECT_META entry for ${project.slug}`);
+  if (!CASE_STUDIES[project.slug]) throw new Error(`no CASE_STUDIES entry for ${project.slug}`);
+  const summaryText = meta.description || summarise(decode(project.description));
+  const summary = escapeAttr(summaryText);
   const ogTitle = escapeAttr(`${decode(project.title)} - Parth Soni`);
   const image = project.media?.src
-    ? `${SITE}/${project.media.src}`
+    ? `${SITE}/og-${project.slug}.jpg`
     : `${SITE}/og-card.png`;
-  const imageAlt = escapeAttr(project.media?.alt || `${decode(project.title)} preview`);  const media = project.media
+  const imageType = image.endsWith('.png') ? 'png' : 'jpeg';
+  const imageAlt = escapeAttr(project.media?.alt || 'Parth Soni, Data Analyst in Dublin - portfolio and selected analytics projects');
+  const workId = `${url}#work`;
+  const webpageId = `${url}#webpage`;
+  const outwardUrls = project.links
+    .map((link) => link.href)
+    .filter((href) => /^https:\/\//.test(href) && !href.startsWith('https://medium.com/@'));
+  const repository = project.links.find((link) => link.href.startsWith('https://github.com/'))?.href;
+  const work = {
+    '@type': meta.type,
+    '@id': workId,
+    name: decode(project.title),
+    description: summaryText,
+    url,
+    image,
+    author: { '@id': `${SITE}/#parth-soni` },
+    isPartOf: { '@id': `${SITE}/#website` },
+    mainEntityOfPage: { '@id': webpageId },
+    datePublished: PAGE_PUBLISHED,
+    dateModified: meta.modified,
+    inLanguage: 'en-IE',
+    keywords: project.tags.map(decode).join(', '),
+    ...(outwardUrls.length ? { sameAs: outwardUrls } : {}),
+    ...(meta.type === 'SoftwareApplication'
+      ? {
+          applicationCategory: meta.category,
+          operatingSystem: meta.operatingSystem,
+          ...(repository ? { codeRepository: repository } : {}),
+        }
+      : {}),
+  };
+  const structuredData = JSON.stringify(
+    {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          '@id': webpageId,
+          url,
+          name: decode(project.title),
+          description: summaryText,
+          inLanguage: 'en-IE',
+          isPartOf: { '@id': `${SITE}/#website` },
+          about: { '@id': workId },
+          breadcrumb: { '@id': `${url}#breadcrumb` },
+          primaryImageOfPage: { '@type': 'ImageObject', url: image, width: 1200, height: 630 },
+          datePublished: PAGE_PUBLISHED,
+          dateModified: meta.modified,
+        },
+        work,
+        {
+          '@type': 'BreadcrumbList',
+          '@id': `${url}#breadcrumb`,
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+            { '@type': 'ListItem', position: 2, name: 'Projects', item: `${SITE}/#projects` },
+            { '@type': 'ListItem', position: 3, name: decode(project.title), item: url },
+          ],
+        },
+      ],
+    },
+    null,
+    2,
+  ).replace(/</g, '\\u003c');
+  const media = project.media
     ? `      <div class="pp-media">
         <picture>
 ${project.media.webp ? `          <source srcset="/${project.media.webp}" type="image/webp" />
@@ -248,9 +483,15 @@ ${outward
     : '';
 
   const study = CASE_STUDIES[project.slug];
-  const caseHtml =
-    study && project.media
-      ? `      <section class="pp-case" aria-label="Case study">
+  const evidence = project.media
+    ? `        <figure>
+          <picture>
+${project.media.webp ? `            <source srcset="/${project.media.webp}" type="image/webp" />\n` : ''}            <img src="/${project.media.src}" alt="${escapeAttr(project.media.alt)}" width="${project.media.width}" height="${project.media.height}" loading="lazy" decoding="async" />
+          </picture>
+          <figcaption>${study.evidence}</figcaption>
+        </figure>`
+    : `        <p>${study.evidence}</p>`;
+  const caseHtml = `      <section class="pp-case" aria-label="Case study">
         <h2>Question</h2>
         <p>${study.question}</p>
       </section>
@@ -268,19 +509,13 @@ ${outward
       </section>
       <section class="pp-case" aria-label="Evidence">
         <h2>Evidence</h2>
-        <figure>
-          <picture>
-${project.media.webp ? `            <source srcset="/${project.media.webp}" type="image/webp" />\n` : ''}            <img src="/${project.media.src}" alt="${escapeAttr(project.media.alt)}" width="${project.media.width}" height="${project.media.height}" loading="lazy" decoding="async" />
-          </picture>
-          <figcaption>${study.evidence}</figcaption>
-        </figure>
+${evidence}
       </section>
       <section class="pp-case" aria-label="Limitations">
         <h2>Limitations</h2>
         <p>${study.limitations}</p>
       </section>
-`
-      : '';
+`;
 
   const navLink = (item, direction) =>
     `        <a class="pp-nav-link${direction === 'next' ? ' pp-nav-next' : ''}" href="/projects/${item.slug}/" rel="${direction}">
@@ -289,7 +524,7 @@ ${project.media.webp ? `            <source srcset="/${project.media.webp}" type
         </a>`;
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en-IE">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -305,24 +540,36 @@ ${project.media.webp ? `            <source srcset="/${project.media.webp}" type
   <meta http-equiv="Content-Security-Policy" content="${csp}" />
   <meta name="referrer" content="${referrer}" />
   <meta name="description" content="${summary}" />
+  <meta name="author" content="Parth Shirish Soni" />
   <link rel="canonical" href="${url}" />
   <meta name="theme-color" content="#f6f5f1" />
   <meta property="og:type" content="article" />
+  <meta property="og:locale" content="en_IE" />
   <meta property="og:site_name" content="Parth Soni | Data Analyst" />
   <meta property="og:title" content="${ogTitle}" />
   <meta property="og:description" content="${summary}" />
   <meta property="og:url" content="${url}" />
   <meta property="og:image" content="${image}" />
-  <meta property="og:image:type" content="image/${image.endsWith('.png') ? 'png' : 'jpeg'}" />
+  <meta property="og:image:type" content="image/${imageType}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="${imageAlt}" />
+  <meta property="article:published_time" content="${PAGE_PUBLISHED}" />
+  <meta property="article:modified_time" content="${meta.modified}" />
+  <meta property="article:author" content="${SITE}/#parth-soni" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${ogTitle}" />
   <meta name="twitter:description" content="${summary}" />
   <meta name="twitter:image" content="${image}" />
   <meta name="twitter:image:alt" content="${imageAlt}" />
   <title>${title}</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f0f0f'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='32' font-weight='bold' fill='%23ff7a1a' text-anchor='middle'%3EPS%3C/text%3E%3C/svg%3E" />
+  <script type="application/ld+json">
+${structuredData}
+  </script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
   <link rel="preload" href="/fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/dmsans-italic.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
