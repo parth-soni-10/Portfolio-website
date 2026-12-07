@@ -556,7 +556,7 @@
      the SNAPSHOT:START/END block below. */
   /* SNAPSHOT:START */
   const FALLBACK = {
-    "taken": "2026-11-30",
+    "taken": "2026-12-07",
     "periods": {
       "2024": {
         "name": "2024",
