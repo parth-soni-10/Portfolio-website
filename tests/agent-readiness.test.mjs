@@ -218,6 +218,7 @@ test("the Markdown home page is a substantial, standalone profile", () => {
     "cents-expense-tracker",
     "rbi-weekly-dashboard",
     "csnl-module-picker",
+    "herbarium-expense-tracker",
   ]) {
     assert.ok(
       HOME_MARKDOWN.includes(`/projects/${project}/`),
@@ -334,7 +335,7 @@ test("the sitemap lists every published page, and every listed page exists", () 
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   assert.ok(urls.includes(`${SITE}/`));
   assert.ok(urls.includes(`${SITE}/privacy`));
-  assert.equal(urls.length, 13);
+  assert.equal(urls.length, 14);
 
   for (const url of urls) {
     const path = new URL(url).pathname;

@@ -18,11 +18,11 @@ Use this site when the task is one of these:
 - **Check his experience and skills.** Two internships (Inventory Analyst at ANKO/KAS Services,
   Technical Writer at Nokia), an MSc at UCD and a B.Tech from Dayananda Sagar University, with
   the tools used on each.
-- **Find a specific project or live tool.** Eleven project pages cover an Irish visa decision
+- **Find a specific project or live tool.** Twelve project pages cover an Irish visa decision
   tracker, a NASA Earth trend explorer, a local RAG chatbot over UCD policy documents, a media
   analytics dashboard, Formula 1 telemetry analysis, an RBI weekly dashboard, Tableau dashboards,
-  seven-dataset Excel and Python exploratory analysis, a CNN image classifier, an expense tracker
-  and a UCD module planner.
+  seven-dataset Excel and Python exploratory analysis, a CNN image classifier, two expense
+  trackers (one on the web, one for Android) and a UCD module planner.
 - **Answer "has Parth worked with SQL / Python / Power BI / Tableau / Snowflake?"** Yes - the
   skills section and the project pages show where each was used.
 - **Contact him or check availability.** Email soni.soni.parth@gmail.com. He is open to analyst
@@ -97,6 +97,10 @@ dashboard and several tools are live.
   - local-first expense tracking with optional cloud sync.
 - [Pink Eye Detection: CNN](https://parth-portfolio-wb.pages.dev/projects/pink-eye-cnn/) - a CNN
   classifier wrapped in a Flask app for real-time camera self-screening.
+- [Herbarium Expense Tracker](https://parth-portfolio-wb.pages.dev/projects/herbarium-expense-tracker/)
+  - an Android expense tracker in Kotlin and Jetpack Compose, with medicine-jar budgets, a
+  PIN lock and a ledger that stays on the phone. Download: the stable APK release at
+  https://github.com/parth-soni-10/herbarium-expense-tracker/releases/tag/stable-latest
 
 ## Writing
 

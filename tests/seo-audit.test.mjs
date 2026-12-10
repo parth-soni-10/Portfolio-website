@@ -115,7 +115,7 @@ test("sitemap has no guessed lastmod dates and llms.txt describes the Markdown c
   assert.ok(llms.includes("Project pages are\nHTML only"));
   assert.ok(llms.includes("seven-dataset Excel and Python"));
   assert.ok(llms.includes(`${SITE}/parth-soni-resume.pdf`));
-  assert.equal([...llms.matchAll(/https:\/\/parth-portfolio-wb\.pages\.dev\/projects\/[^)]+\//g)].length, 11);
+  assert.equal([...llms.matchAll(/https:\/\/parth-portfolio-wb\.pages\.dev\/projects\/[^)]+\//g)].length, 12);
 });
 
 test("duplicate and utility surfaces have explicit noindex and assets have the intended cache rules", () => {

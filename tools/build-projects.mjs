@@ -52,6 +52,7 @@ const SLUGS = {
   '09': 'rbi-weekly-dashboard',
   '10': 'csnl-module-picker',
   '11': 'terralens-earth',
+  '12': 'herbarium-expense-tracker',
 };
 
 /**
@@ -105,6 +106,10 @@ const PROJECT_META = {
   'terralens-earth': {
     description: 'TerraLens reads 46 years of NASA MERRA-2 data across 259 tiles and 26 signals, publishing statistical trends with uncertainty, provenance and clear limits.',
     type: 'SoftwareApplication', category: 'DataVisualizationApplication', operatingSystem: 'Web', modified: '2026-12-07',
+  },
+  'herbarium-expense-tracker': {
+    description: 'An Android expense tracker built in Kotlin and Jetpack Compose, with medicine-jar budgets, plain-sentence entry, PIN lock and a ledger kept on the phone.',
+    type: 'SoftwareApplication', category: 'FinanceApplication', operatingSystem: 'Android', modified: '2026-12-10',
   },
 };
 
@@ -259,6 +264,19 @@ const CASE_STUDIES = {
       'The result is a map of evidence rather than one global verdict: each tile exposes its trend, uncertainty and provenance, and “not clear” is never presented as proof of no change.',
     limitations:
       'Reanalysis is not a direct sensor network, and a 480-cell grid cannot resolve every local effect. Leaf area is context-only and excluded from the statistical tests.',
+  },
+  'herbarium-expense-tracker': {
+    question: 'Can tracking your spending feel less like homework?',
+    contribution:
+      'I built the whole Android app in Kotlin and Jetpack Compose: the drawer-and-jar interface, plain-sentence entry, budgets, the herb-point rewards, the PIN and fingerprint lock, backup and export, and the release pipeline that publishes the APK.',
+    source:
+      'Expenses the user enters by hand, such as \u201clidl groceries 4.47 yesterday\u201d; there is no bank feed, account or cloud service behind it.',
+    method:
+      'Parse the amount, drawer, account and date out of one written sentence, store every entry on the device, and make each drawer a budget jar that fills and drains so the safe-to-spend figure is visible at a glance. Saving earns herb points that unlock 26 treasures, and a seven-pot garden grows with the logging streak.',
+    evidence:
+      'The GitHub repository and its stable APK release: a working app of about 2.3 MB, with every jar, chart and flower drawn in code, plus release notes for each build.',
+    limitations:
+      'This is a personal app for one household, not accounting software: the data lives only on the phone unless a backup is exported, there is no bank reconciliation, and the latest build installs by sideloading the APK rather than from an app store.',
   },
 };
 
