@@ -24,19 +24,19 @@
   <meta property="og:title" content="CSNL Module Picker - Parth Soni" />
   <meta property="og:description" content="A live UCD Computer Science module picker that builds clash-free timetables from current university data, with no hardcoded module list or class times." />
   <meta property="og:url" content="https://parth-portfolio-wb.pages.dev/projects/csnl-module-picker/" />
-  <meta property="og:image" content="https://parth-portfolio-wb.pages.dev/og-card.png" />
-  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image" content="https://parth-portfolio-wb.pages.dev/og-csnl-module-picker.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Parth Soni, Data Analyst in Dublin - portfolio and selected analytics projects" />
+  <meta property="og:image:alt" content="CSNL Module Picker showing the UCD module list, credit counts and live module status" />
   <meta property="article:published_time" content="2026-10-19" />
   <meta property="article:modified_time" content="2026-12-07" />
   <meta property="article:author" content="https://parth-portfolio-wb.pages.dev/#parth-soni" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="CSNL Module Picker - Parth Soni" />
   <meta name="twitter:description" content="A live UCD Computer Science module picker that builds clash-free timetables from current university data, with no hardcoded module list or class times." />
-  <meta name="twitter:image" content="https://parth-portfolio-wb.pages.dev/og-card.png" />
-  <meta name="twitter:image:alt" content="Parth Soni, Data Analyst in Dublin - portfolio and selected analytics projects" />
+  <meta name="twitter:image" content="https://parth-portfolio-wb.pages.dev/og-csnl-module-picker.jpg" />
+  <meta name="twitter:image:alt" content="CSNL Module Picker showing the UCD module list, credit counts and live module status" />
   <title>CSNL Module Picker | Parth Soni</title>
   <script type="application/ld+json">
 {
@@ -60,7 +60,7 @@
       },
       "primaryImageOfPage": {
         "@type": "ImageObject",
-        "url": "https://parth-portfolio-wb.pages.dev/og-card.png",
+        "url": "https://parth-portfolio-wb.pages.dev/og-csnl-module-picker.jpg",
         "width": 1200,
         "height": 630
       },
@@ -73,7 +73,7 @@
       "name": "CSNL Module Picker",
       "description": "A live UCD Computer Science module picker that builds clash-free timetables from current university data, with no hardcoded module list or class times.",
       "url": "https://parth-portfolio-wb.pages.dev/projects/csnl-module-picker/",
-      "image": "https://parth-portfolio-wb.pages.dev/og-card.png",
+      "image": "https://parth-portfolio-wb.pages.dev/og-csnl-module-picker.jpg",
       "author": {
         "@id": "https://parth-portfolio-wb.pages.dev/#parth-soni"
       },
@@ -169,6 +169,12 @@
         <h1 class="pp-title" id="project-title">CSNL Module Picker</h1>
         <span class="proj-featured-badge">Live &bull; UCD</span>
       </div>
+      <div class="pp-media">
+        <picture>
+          <source srcset="/project-csnl-module-picker.webp" type="image/webp" />
+          <img src="/project-csnl-module-picker.jpeg" alt="CSNL Module Picker showing the UCD module list, credit counts and live module status" width="1200" height="675" loading="eager" decoding="async" />
+        </picture>
+      </div>
       <p class="pp-desc">Which UCD modules fit together without a timetable clash? A module picker for UCD Computer Science students that builds a clash-free weekly timetable &mdash; and nothing about it is hardcoded. Class timings, offerings, module titles and the academic year are fetched live from UCD's General Reference Timetable on every load, and the module list comes from UCD's own CSNL page, re-read on every request and daily by a scheduled function, so new modules appear and retired ones disappear without a code change. Only the target year's timetable is ever served: when UCD has published the year but not the schedule, a module says it has no timetable rather than showing last year's times, and any module code can be added by hand.</p>
       <div class="pp-tags">
         <span class="ptag">JavaScript</span>
@@ -198,7 +204,13 @@
       </section>
       <section class="pp-case" aria-label="Evidence">
         <h2>Evidence</h2>
-        <p>The live picker updates when UCD adds or retires modules without a code change, and the repository publishes the data-loading and clash-detection implementation.</p>
+        <figure>
+          <picture>
+            <source srcset="/project-csnl-module-picker.webp" type="image/webp" />
+            <img src="/project-csnl-module-picker.jpeg" alt="CSNL Module Picker showing the UCD module list, credit counts and live module status" width="1200" height="675" loading="lazy" decoding="async" />
+          </picture>
+          <figcaption>The live picker updates when UCD adds or retires modules without a code change, and the repository publishes the data-loading and clash-detection implementation.</figcaption>
+        </figure>
       </section>
       <section class="pp-case" aria-label="Limitations">
         <h2>Limitations</h2>

@@ -14,6 +14,10 @@ $map = [ordered]@{
   'pink-eye-cnn' = 'project-pinkeye.jpeg'
   'interactive-tableau-dashboards' = 'project-tableau.jpeg'
   'terralens-earth' = 'project-terralens.jpeg'
+  'rbi-weekly-dashboard' = 'project-rbi-weekly-dashboard.jpeg'
+  'csnl-module-picker' = 'project-csnl-module-picker.jpeg'
+  'cents-expense-tracker' = 'project-cents-expense-tracker.jpeg'
+  'herbarium-expense-tracker' = 'project-herbarium-expense-tracker.jpeg'
 }
 $codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
 foreach ($slug in $map.Keys) {
