@@ -75,32 +75,32 @@ dashboard and several tools are live.
   - a live public tracker of decisions from six Irish visa offices (New Delhi, Beijing, Abu
   Dhabi, Abuja, Ankara and Dublin), with 61,154 searchable decision rows and a public
   correction ledger.
-- [TerraLens: NASA Earth Trend Explorer](https://parth-portfolio-wb.pages.dev/projects/terralens-earth/)
-  - an independent public reading of 46 complete years of NASA MERRA-2 observations (1980–2025)
-  across 259 fixed global tiles and 26 environmental signals, with Sen's slope, 95% intervals
-  and Benjamini-Hochberg-corrected seasonal Mann-Kendall verdicts. Live:
-  https://terralensearth.pages.dev/
 - [UCD PolicyBot](https://parth-portfolio-wb.pages.dev/projects/ucd-policybot/) - a fully local
   RAG chatbot over 200+ UCD policy documents, with cited answers and abstention.
 - [Content Tracking Dashboard](https://parth-portfolio-wb.pages.dev/projects/content-tracking-dashboard/)
   - personal media analytics over a D1-backed watchlist: KPIs, year-over-year comparisons,
   filters and charts across six pages. Live: https://contenttrackerdashboard.pages.dev/
-- [Formula 1 Telemetry Analysis](https://parth-portfolio-wb.pages.dev/projects/formula-1-telemetry-analysis/)
-  - FastF1, pandas and NumPy for race pace, strategy and performance.
 - [RBI Weekly Dashboard](https://parth-portfolio-wb.pages.dev/projects/rbi-weekly-dashboard/)
   - a scheduled weekly refresh of Reserve Bank of India figures with week-over-week comparisons.
-- [Interactive Tableau Dashboards](https://parth-portfolio-wb.pages.dev/projects/interactive-tableau-dashboards/)
-- [Excel & Python EDA](https://parth-portfolio-wb.pages.dev/projects/excel-python-eda/)
-- [CSNL Module Picker](https://parth-portfolio-wb.pages.dev/projects/csnl-module-picker/)
-  - an unofficial UCD module planner that checks timetable clashes.
-- [cents. Personal Expense Tracker](https://parth-portfolio-wb.pages.dev/projects/cents-expense-tracker/)
-  - local-first expense tracking with optional cloud sync.
-- [Pink Eye Detection: CNN](https://parth-portfolio-wb.pages.dev/projects/pink-eye-cnn/) - a CNN
-  classifier wrapped in a Flask app for real-time camera self-screening.
+- [TerraLens: NASA Earth Trend Explorer](https://parth-portfolio-wb.pages.dev/projects/terralens-earth/)
+  - an independent public reading of 46 complete years of NASA MERRA-2 observations (1980–2025)
+  across 259 fixed global tiles and 26 environmental signals, with Sen's slope, 95% intervals
+  and Benjamini-Hochberg-corrected seasonal Mann-Kendall verdicts. Live:
+  https://terralensearth.pages.dev/
+- [Formula 1 Telemetry Analysis](https://parth-portfolio-wb.pages.dev/projects/formula-1-telemetry-analysis/)
+  - FastF1, pandas and NumPy for race pace, strategy and performance.
 - [Herbarium Expense Tracker](https://parth-portfolio-wb.pages.dev/projects/herbarium-expense-tracker/)
   - an Android expense tracker in Kotlin and Jetpack Compose, with medicine-jar budgets, a
   PIN lock and a ledger that stays on the phone. Download: the stable APK release at
   https://github.com/parth-soni-10/herbarium-expense-tracker/releases/tag/stable-latest
+- [CSNL Module Picker](https://parth-portfolio-wb.pages.dev/projects/csnl-module-picker/)
+  - an unofficial UCD module planner that checks timetable clashes.
+- [cents. Personal Expense Tracker](https://parth-portfolio-wb.pages.dev/projects/cents-expense-tracker/)
+  - local-first expense tracking with optional cloud sync.
+- [Interactive Tableau Dashboards](https://parth-portfolio-wb.pages.dev/projects/interactive-tableau-dashboards/)
+- [Excel & Python EDA](https://parth-portfolio-wb.pages.dev/projects/excel-python-eda/)
+- [Pink Eye Detection: CNN](https://parth-portfolio-wb.pages.dev/projects/pink-eye-cnn/) - a CNN
+  classifier wrapped in a Flask app for real-time camera self-screening.
 
 ## Writing
 
