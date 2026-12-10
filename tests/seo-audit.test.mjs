@@ -6,6 +6,7 @@ import { test } from "node:test";
 
 import { buildAll } from "../tools/build-projects.mjs";
 import { onRequest } from "../functions/_middleware.js";
+import { onRequest as policyRedirect } from "../functions/projects/ucd-policybot.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (name) => readFileSync(join(root, name), "utf8");
@@ -137,6 +138,12 @@ async function middlewareRequest(path, { host = "parth-portfolio-wb.pages.dev", 
     }),
   });
 }
+
+test("the removed PolicyBot URL sends a permanent redirect to its replacement", async () => {
+  const response = await policyRedirect({ request: new Request(`${SITE}/projects/ucd-policybot`) });
+  assert.equal(response.status, 301);
+  assert.equal(response.headers.get("location"), `${SITE}/projects/job-ad-scraper/`);
+});
 
 test("Markdown aliases and negotiated Markdown are noindex while the canonical HTML stays indexable", async () => {
   for (const path of ["/index.md", "/privacy.md"]) {
