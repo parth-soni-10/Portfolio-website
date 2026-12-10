@@ -1,0 +1,89 @@
+/* ===================== ANALYSIS PAGE ===================== */
+/* /analysis/ - one block per skill, each with a figure drawn from a project's
+   own numbers and the source named under it. The page reuses the project
+   page frame (.project-page, .pp-back, .section-kicker, .spot-link) so it
+   reads as another section of the same report; only the blocks, the figures
+   and the source lines are new, and they take their colours from the tokens
+   in style.css. */
+
+.an-lead {
+  font-size: 17px; line-height: 1.65; color: var(--ink-soft);
+  max-width: 68ch; margin-bottom: 34px;
+}
+
+.an-block {
+  max-width: 760px;
+  margin: 0 0 46px;
+  padding-top: 30px;
+  border-top: 1px solid var(--line);
+}
+.an-block:first-of-type { border-top: 0; padding-top: 0; }
+
+.an-skill {
+  font-family: var(--data); font-size: 11.5px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--accent-deep); margin-bottom: 8px;
+}
+.an-block h2 {
+  font-size: clamp(21px, 3vw, 27px); font-weight: 800;
+  letter-spacing: -.02em; line-height: 1.2;
+  margin: 0 0 14px; max-width: 30ch;
+}
+.an-copy {
+  font-size: 16px; line-height: 1.65; color: var(--ink-soft);
+  max-width: 68ch; margin: 0 0 10px;
+}
+.an-copy b { color: var(--ink); font-weight: 700; }
+.an-copy:last-of-type { margin-bottom: 0; }
+
+.an-figure {
+  margin: 20px 0 14px;
+  padding: 18px 16px 14px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--paper-raise);
+}
+.an-figure figcaption {
+  font-size: 12.5px; line-height: 1.5; color: var(--ink-mute);
+  margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.an-figure figcaption b { color: var(--ink-soft); font-weight: 700; }
+
+/* The charts are inline SVG, so they inherit these styles. Text stays large
+   in the viewBox (12-13 units against a 300-wide box) and the box scales to
+   the column, which keeps every label readable at phone width. */
+/* Capped: the viewBox is 300 units wide, so letting the chart fill the whole
+   760px column would double every label and make the bars read as decoration. */
+.an-chart { display: block; width: 100%; height: auto; max-width: 470px; margin: 0 auto; }
+.an-chart text { font-family: var(--data); fill: var(--ink-mute); font-size: 11.5px; }
+.an-chart .an-label { fill: var(--ink); font-size: 11.5px; }
+.an-chart .an-value { fill: var(--ink); font-size: 12px; font-weight: 700; }
+.an-chart .an-tick { font-size: 11px; }
+.an-chart .an-bar { fill: var(--accent); }
+.an-chart .an-bar-soft { fill: #f2b78c; }
+.an-chart .an-rule { stroke: var(--line); stroke-width: 1; }
+.an-chart .an-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.an-chart .an-dot { fill: var(--accent); }
+
+.an-link {
+  display: inline-block; margin-top: 6px;
+  font-family: var(--data); font-size: 12.5px; font-weight: 700;
+  letter-spacing: .04em; text-transform: uppercase;
+  color: var(--accent-deep); text-decoration: none;
+  padding-bottom: 2px; border-bottom: 1px solid rgba(232, 93, 4, .35);
+}
+.an-link:hover { color: var(--ink); border-color: var(--ink); }
+
+.an-omitted {
+  max-width: 68ch; margin-top: 12px; padding: 16px 18px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--paper-raise);
+  font-size: 14px; line-height: 1.6; color: var(--ink-soft);
+}
+
+@media (max-width: 640px) {
+  .an-figure { padding: 12px 10px 12px; }
+  .an-block { margin-bottom: 38px; padding-top: 26px; }
+  .an-lead { font-size: 16px; }
+  .an-copy { font-size: 15.5px; }
+}

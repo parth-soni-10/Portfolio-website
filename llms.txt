@@ -19,7 +19,7 @@ Use this site when the task is one of these:
   Technical Writer at Nokia), an MSc at UCD and a B.Tech from Dayananda Sagar University, with
   the tools used on each.
 - **Find a specific project or live tool.** Twelve project pages cover an Irish visa decision
-  tracker, a NASA Earth trend explorer, a local RAG chatbot over UCD policy documents, a media
+  tracker, a NASA Earth trend explorer, a local job-ad screener for analyst roles, a media
   analytics dashboard, Formula 1 telemetry analysis, an RBI weekly dashboard, Tableau dashboards,
   seven-dataset Excel and Python exploratory analysis, a CNN image classifier, two expense
   trackers (one on the web, one for Android) and a UCD module planner.
@@ -51,6 +51,8 @@ about anyone other than Parth.
 - [Home and profile](https://parth-portfolio-wb.pages.dev/): who Parth is, experience,
   education, skills, selected projects, writing and contact.
 - [Markdown home](https://parth-portfolio-wb.pages.dev/index.md): the same profile as Markdown.
+- [Analysis I can do](https://parth-portfolio-wb.pages.dev/analysis/): five short analyses,
+  each with a chart drawn from a project’s own data and the source named under it.
 - [Privacy notice](https://parth-portfolio-wb.pages.dev/privacy): what the site stores, the
   requests it makes and how email is handled.
 - [Privacy as Markdown](https://parth-portfolio-wb.pages.dev/privacy.md)
@@ -75,8 +77,9 @@ dashboard and several tools are live.
   - a live public tracker of decisions from six Irish visa offices (New Delhi, Beijing, Abu
   Dhabi, Abuja, Ankara and Dublin), with 61,154 searchable decision rows and a public
   correction ledger.
-- [UCD PolicyBot](https://parth-portfolio-wb.pages.dev/projects/ucd-policybot/) - a fully local
-  RAG chatbot over 200+ UCD policy documents, with cited answers and abstention.
+- [Auto Apply: Job Ad Scraper](https://parth-portfolio-wb.pages.dev/projects/job-ad-scraper/)
+  - a local-only scraper that reads Irish data analyst job ads, matches them to a profile and
+  records why each skipped role was skipped. It is not published as a live tool.
 - [Content Tracking Dashboard](https://parth-portfolio-wb.pages.dev/projects/content-tracking-dashboard/)
   - personal media analytics over a D1-backed watchlist: KPIs, year-over-year comparisons,
   filters and charts across six pages. Live: https://contenttrackerdashboard.pages.dev/

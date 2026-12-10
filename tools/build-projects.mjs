@@ -43,7 +43,6 @@ const SITE = 'https://parth-portfolio-wb.pages.dev';
 const SLUGS = {
   '01': 'content-tracking-dashboard',
   '02': 'formula-1-telemetry-analysis',
-  '03': 'ucd-policybot',
   '04': 'irish-visa-decision-tracker',
   '05': 'cents-expense-tracker',
   '06': 'excel-python-eda',
@@ -53,6 +52,7 @@ const SLUGS = {
   '10': 'csnl-module-picker',
   '11': 'terralens-earth',
   '12': 'herbarium-expense-tracker',
+  '13': 'job-ad-scraper',
 };
 
 /**
@@ -71,9 +71,9 @@ const PROJECT_META = {
     description: 'Python, FastF1, pandas and NumPy turn 2026 Formula 1 telemetry into lap-time, tyre strategy and race-pace analysis, with 9+ chart types and weekly reports.',
     type: 'CreativeWork', modified: '2026-12-07',
   },
-  'ucd-policybot': {
-    description: 'A fully local RAG chatbot over 200+ UCD policy documents, using BGE-M3, Qdrant and Qwen2.5 to give cited answers or abstain when evidence is missing.',
-    type: 'SoftwareApplication', category: 'EducationalApplication', operatingSystem: 'Local computer', modified: '2026-12-07',
+  'job-ad-scraper': {
+    description: 'Auto Apply reads Irish data analyst job ads, matches each to my skills and preferences, and records every skip with its reason. It runs locally.',
+    type: 'SoftwareApplication', category: 'BusinessApplication', operatingSystem: 'Local computer', modified: '2026-12-10',
   },
   'irish-visa-decision-tracker': {
     description: 'A live public tracker of 61,154 Irish visa decisions from six offices, with daily summaries, processing trends, Stamp 1G dates and a public correction ledger.',
@@ -136,18 +136,18 @@ const CASE_STUDIES = {
     limitations:
       'A single person\u2019s log, not a representative sample: the figures describe what was logged, not what was watched, and 380+ titles is a personal history, not a market.',
   },
-  'ucd-policybot': {
-    question: 'Find the right UCD policy, with sources you can check.',
+  'job-ad-scraper': {
+    question: 'Which Irish data analyst ads are worth applying to \u2014 and why is each of the others skipped?',
     contribution:
-      'I built the ingestion pipeline (BeautifulSoup, markdownify, PyMuPDF) that converts 200+ policy documents into structured Markdown while preserving their hierarchy, plus automated dedup and validation; and the retrieval stack \u2014 BGE-M3 embeddings in Qdrant, answered by Qwen2.5-1.5B via Ollama, the lowest-latency pick from four local models I stress-tested.',
+      'I wrote the scraper, the profile it matches against and the skip log: every ad is read, checked against the profile, and either queued for an application or closed with the reason that stopped it.',
     source:
-      '200+ UCD academic and administrative policy documents, converted to structured Markdown for vector indexing.',
+      'Public job ads for data analyst roles in Ireland, read from the sites that publish them. The ads, the profile and the skip log stay on my machine.',
     method:
-      'Retrieve first, then answer only from retrieved context: every answer carries a mandatory citation (URL + page number) and the model abstains when the documents do not support an answer. My evaluation put retrieval precision above 80%, after dedup and validation cut malformed records by ~30%.',
+      'Read the title, location, seniority, stated salary and required tools from each ad, score it against the profile, and when a rule fails record which rule failed and what the ad said. The log is the point: a skip I cannot review is a decision I cannot defend.',
     evidence:
-      'The project repository: the local RAG stack and the ingestion pipeline that turns policy PDFs into cited answers.',
+      'The pipeline itself: collect, parse, match, then apply or close with a written reason. No counts are published here, because the working data never leaves my machine.',
     limitations:
-      'Runs 100% locally, so there is no cloud fallback and answers only cover the 200+ documents ingested; the 1.5B model trades depth for latency; the precision figure is from my own evaluation, not an independent benchmark.',
+      'Local and private: there is no hosted version and no live URL, so nothing on this page is a measured hit rate. Job sites change their markup, so the parser needs occasional repair, and no employer or personal detail is reproduced here.',
   },
   'formula-1-telemetry-analysis': {
     question: 'How did each driver gain or lose time, lap by lap?',

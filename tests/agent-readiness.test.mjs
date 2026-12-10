@@ -205,10 +205,14 @@ test("the Markdown home page is a substantial, standalone profile", () => {
   assert.ok(HOME_MARKDOWN.includes("## Contact"));
   assert.ok(HOME_MARKDOWN.includes("soni.soni.parth@gmail.com"));
   assert.equal(MARKDOWN_ALIASES.get("/index.md"), HOME_MARKDOWN);
+  assert.ok(
+    HOME_MARKDOWN.includes("https://parth-portfolio-wb.pages.dev/analysis/"),
+    "Markdown home page is missing the analysis page"
+  );
 
   for (const project of [
     "content-tracking-dashboard",
-    "ucd-policybot",
+    "job-ad-scraper",
     "irish-visa-decision-tracker",
     "terralens-earth",
     "formula-1-telemetry-analysis",
@@ -335,7 +339,7 @@ test("the sitemap lists every published page, and every listed page exists", () 
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   assert.ok(urls.includes(`${SITE}/`));
   assert.ok(urls.includes(`${SITE}/privacy`));
-  assert.equal(urls.length, 14);
+  assert.equal(urls.length, 15);
 
   for (const url of urls) {
     const path = new URL(url).pathname;

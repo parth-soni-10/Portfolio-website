@@ -1618,3 +1618,19 @@ svg.icon {
   position: relative;
   z-index: 5;
 }
+
+/* ===================== ANALYSIS LINK ===================== */
+/* The link to /analysis/ that sits above the project rail. It takes the same
+   accent underline as the other text links, so the projects section gains a
+   line rather than a new control. */
+.proj-analysis-link { margin: -8px 0 22px; }
+.proj-analysis-link a {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--data); font-size: 12.5px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase;
+  color: var(--accent-deep); text-decoration: none;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(232, 93, 4, .35);
+  transition: color .2s ease, border-color .2s ease;
+}
+.proj-analysis-link a:hover { color: var(--ink); border-color: var(--ink); }

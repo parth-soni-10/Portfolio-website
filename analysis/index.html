@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- The CSP is the same policy index.html and _headers carry, so this page
+       enforces nothing different: style.css and analysis.css are same-origin,
+       there is no inline script and no inline style, and every chart below is
+       inline SVG, which needs no origin of its own. -->
+
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self' https://api.github.com https://contenttrackerdashboard.pages.dev https://cloudflareinsights.com; base-uri 'self'; form-action 'none'; object-src 'none'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Five short analyses with charts taken from the projects: a scraped visa dataset, a watch log, visa offices, Earth trends and eight weeks of the rupee." />
+  <meta name="author" content="Parth Shirish Soni" />
+  <link rel="canonical" href="https://parth-portfolio-wb.pages.dev/analysis/" />
+  <meta name="theme-color" content="#f6f5f1" />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="en_IE" />
+  <meta property="og:site_name" content="Parth Soni | Data Analyst" />
+  <meta property="og:title" content="Analysis I can do - Parth Soni" />
+  <meta property="og:description" content="Five short analyses with charts taken from the projects: a scraped visa dataset, a watch log, visa offices, Earth trends and eight weeks of the rupee." />
+  <meta property="og:url" content="https://parth-portfolio-wb.pages.dev/analysis/" />
+  <meta property="og:image" content="https://parth-portfolio-wb.pages.dev/og-analysis.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Five small bar and line charts from Parth Soni's projects" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Analysis I can do - Parth Soni" />
+  <meta name="twitter:description" content="Five short analyses with charts taken from the projects: a scraped visa dataset, a watch log, visa offices, Earth trends and eight weeks of the rupee." />
+  <meta name="twitter:image" content="https://parth-portfolio-wb.pages.dev/og-analysis.jpg" />
+  <meta name="twitter:image:alt" content="Five small bar and line charts from Parth Soni's projects" />
+  <title>Analysis I can do | Parth Soni</title>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          "@id": "https://parth-portfolio-wb.pages.dev/analysis/#webpage",
+          "url": "https://parth-portfolio-wb.pages.dev/analysis/",
+          "name": "Analysis I can do",
+          "description": "Five short analyses with charts taken from the projects: a scraped visa dataset, a watch log, visa offices, Earth trends and eight weeks of the rupee.",
+          "inLanguage": "en-IE",
+          "isPartOf": { "@id": "https://parth-portfolio-wb.pages.dev/#website" },
+          "about": { "@id": "https://parth-portfolio-wb.pages.dev/#parth-soni" },
+          "breadcrumb": { "@id": "https://parth-portfolio-wb.pages.dev/analysis/#breadcrumb" },
+          "primaryImageOfPage": { "@type": "ImageObject", "url": "https://parth-portfolio-wb.pages.dev/og-analysis.jpg", "width": 1200, "height": 630 },
+          "datePublished": "2026-12-10",
+          "dateModified": "2026-12-10"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "https://parth-portfolio-wb.pages.dev/analysis/#breadcrumb",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://parth-portfolio-wb.pages.dev/" },
+            { "@type": "ListItem", "position": 2, "name": "Analysis I can do", "item": "https://parth-portfolio-wb.pages.dev/analysis/" }
+          ]
+        }
+      ]
+    }
+  </script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="preload" href="/fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/dmsans-italic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/analysis.css" />
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header id="site-header">
+    <div class="header-blur" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="header-inner">
+      <a class="logo-box" href="/">PARTH SONI<sup>PORTFOLIO</sup></a>
+      <nav aria-label="Main navigation">
+        <a href="/#about">About</a>
+        <a href="/#experience">Experience</a>
+        <a href="/#projects">Projects</a>
+        <a href="/#skills">Skills</a>
+        <a href="/#certificates">Certificates</a>
+        <a href="/#contact">Get In Touch</a>
+      </nav>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-controls="mobileNav" aria-expanded="false">&#9776;</button>
+    </div>
+  </header>
+
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <a href="/#about" class="mobile-link">About</a>
+    <a href="/#experience" class="mobile-link">Experience</a>
+    <a href="/#projects" class="mobile-link">Projects</a>
+    <a href="/#skills" class="mobile-link">Skills</a>
+    <a href="/#certificates" class="mobile-link">Certificates</a>
+    <a href="/#contact" class="mobile-link">Get In Touch</a>
+  </nav>
+
+  <main id="main">
+    <article class="project-page" aria-labelledby="analysis-title">
+      <a class="pp-back" href="/#projects"><span aria-hidden="true">&larr;</span> All projects</a>
+      <p class="section-kicker"><b>03</b>Analysis</p>
+      <div class="pp-head">
+        <h1 class="pp-title" id="analysis-title">Analysis I can do</h1>
+      </div>
+
+      <p class="an-lead">
+        Five short analyses, one per skill. Each chart is drawn from a project&rsquo;s own
+        data or its published page, and the source sits under the chart. No figure on
+        this page is typed from memory: every one can be read in the file or page named
+        beside it.
+      </p>
+
+      <section class="an-block" aria-labelledby="an-scrape">
+        <p class="an-skill">01 &middot; Scraping and cleaning a public dataset</p>
+        <h2 id="an-scrape">Six flat reports, one table</h2>
+        <p class="an-copy">
+          <b>The question.</b> The Irish visa offices publish their decisions as flat
+          files with no history and no shared shape. Could those files become one table
+          that answers &ldquo;what was decided, where, and when&rdquo;?
+        </p>
+        <p class="an-copy">
+          <b>What I did.</b> A scheduled Python scraper fetches each office report,
+          reads the decision rows, and writes them to one store with the office and the
+          report period attached. Reports get corrected and reissued, so the run records
+          what changed instead of overwriting the row it replaced.
+        </p>
+        <figure class="an-figure">
+          <svg class="an-chart" viewBox="0 0 300 190" role="img" aria-labelledby="c1t c1d">
+            <title id="c1t">New decision rows per month in 2026</title>
+            <desc id="c1d">Monthly count of new decision rows for the four offices that publish a running or weekly file, from 270 in January to 4,229 in November and 2,133 in December.</desc>
+            <line class="an-rule" x1="0" y1="150" x2="300" y2="150" />
+            <rect class="an-bar" x="4.17" y="142.34" width="16" height="7.66" />
+            <rect class="an-bar" x="28.5" y="146.28" width="16" height="3.72" />
+            <rect class="an-bar" x="52.83" y="145.86" width="16" height="4.14" />
+            <rect class="an-bar" x="77.16" y="139.07" width="16" height="10.93" />
+            <rect class="an-bar" x="101.5" y="139.61" width="16" height="10.39" />
+            <rect class="an-bar" x="125.83" y="147.19" width="16" height="2.81" />
+            <rect class="an-bar" x="150.16" y="144.86" width="16" height="5.14" />
+            <rect class="an-bar" x="174.5" y="141.12" width="16" height="8.88" />
+            <rect class="an-bar" x="198.83" y="117.14" width="16" height="32.86" />
+            <rect class="an-bar" x="223.16" y="98.52" width="16" height="51.48" />
+            <rect class="an-bar" x="247.5" y="30" width="16" height="120" />
+            <rect class="an-bar" x="271.83" y="89.47" width="16" height="60.53" />
+            <text class="an-tick" x="12.17" y="165" text-anchor="middle">J</text>
+            <text class="an-tick" x="36.5" y="165" text-anchor="middle">F</text>
+            <text class="an-tick" x="60.83" y="165" text-anchor="middle">M</text>
+            <text class="an-tick" x="85.16" y="165" text-anchor="middle">A</text>
+            <text class="an-tick" x="109.5" y="165" text-anchor="middle">M</text>
+            <text class="an-tick" x="133.83" y="165" text-anchor="middle">J</text>
+            <text class="an-tick" x="158.16" y="165" text-anchor="middle">J</text>
+            <text class="an-tick" x="182.5" y="165" text-anchor="middle">A</text>
+            <text class="an-tick" x="206.83" y="165" text-anchor="middle">S</text>
+            <text class="an-tick" x="231.16" y="165" text-anchor="middle">O</text>
+            <text class="an-tick" x="255.5" y="165" text-anchor="middle">N</text>
+            <text class="an-tick" x="279.83" y="165" text-anchor="middle">D</text>
+            <text class="an-label" x="0" y="184">New decision rows per month, 2026</text>
+          </svg>
+          <figcaption>
+            <b>Source:</b> Irish Visa Decision Tracker, <code>data/study/monthly-volume.csv</code>
+            in its repository, read 10 December 2026. It counts Abu Dhabi, Abuja, Ankara and
+            New Delhi&rsquo;s file growth; Beijing and Dublin publish a different shape of file and
+            are counted on their own pages.
+          </figcaption>
+        </figure>
+        <p class="an-copy">
+          <b>What it showed.</b> 11,225 new rows in 2026, and 9,334 of them arrive in
+          September to December. That is not a rush of decisions: it is the record
+          starting. Abu Dhabi appears in September (929 rows), Ankara in October (455),
+          and New Delhi&rsquo;s running file only begins to add rows in November (2,262).
+          For the first eight months the same chart is almost all Abuja, so a
+          month-on-month comparison across 2026 would compare offices, not time.
+        </p>
+        <a class="an-link" href="/projects/irish-visa-decision-tracker/">Irish Visa Decision Tracker &rarr;</a>
+      </section>
+
+      <section class="an-block" aria-labelledby="an-track">
+        <p class="an-skill">02 &middot; Tracking a published number over time</p>
+        <h2 id="an-track">A watch log, measured by the year</h2>
+        <p class="an-copy">
+          <b>The question.</b> A dashboard shows this week and this year. Is the year
+          actually different from the one before it, or does it only feel that way?
+        </p>
+        <p class="an-copy">
+          <b>What I did.</b> Every logged title carries a watch date and a screentime, so
+          I summed the screentime by year instead of by month. The dashboard reads the
+          same rows from its own store, which is why its totals and these agree.
+        </p>
+        <figure class="an-figure">
+          <svg class="an-chart" viewBox="0 0 300 170" role="img" aria-labelledby="c2t c2d">
+            <title id="c2t">Hours logged per year</title>
+            <desc id="c2d">1,073 hours in 2024, 1,336 hours in 2025 and 683 hours in 2026 up to 22 November.</desc>
+            <line class="an-rule" x1="0" y1="132" x2="300" y2="132" />
+            <rect class="an-bar" x="30" y="61.3" width="48" height="70.7" />
+            <rect class="an-bar" x="126" y="44" width="48" height="88" />
+            <rect class="an-bar-soft" x="222" y="87" width="48" height="45" />
+            <text class="an-value" x="54" y="53" text-anchor="middle">1,073</text>
+            <text class="an-value" x="150" y="36" text-anchor="middle">1,336</text>
+            <text class="an-value" x="246" y="79" text-anchor="middle">683</text>
+            <text class="an-label" x="54" y="150" text-anchor="middle">2024</text>
+            <text class="an-label" x="150" y="150" text-anchor="middle">2025</text>
+            <text class="an-label" x="246" y="150" text-anchor="middle">2026</text>
+            <text class="an-tick" x="246" y="163" text-anchor="middle">to 22 Nov</text>
+          </svg>
+          <figcaption>
+            <b>Source:</b> the Content Tracking Dashboard&rsquo;s own watchlist rows (396
+            entries), read from its endpoint on 10 December 2026. Hours are the
+            <code>Screentime</code> column in minutes, summed per year and divided by 60.
+            One entry dated 2027 with no screentime is left out.
+          </figcaption>
+        </figure>
+        <p class="an-copy">
+          <b>What it showed.</b> 2025 carried 1,336 hours against 1,073 in 2024, on 159
+          logged titles against 131. So the busier year is real, not a rounding of the
+          same habit. 2026 stands at 683 hours to 22 November on 105 titles: a lighter
+          year so far, and a number that will keep moving because the year is not over.
+        </p>
+        <a class="an-link" href="/projects/content-tracking-dashboard/">Content Tracking Dashboard &rarr;</a>
+      </section>
+
+      <section class="an-block" aria-labelledby="an-groups">
+        <p class="an-skill">03 &middot; Comparing groups with sample sizes</p>
+        <h2 id="an-groups">One rate, six sample sizes</h2>
+        <p class="an-copy">
+          <b>The question.</b> Which visa office approves the most? The honest answer
+          starts with how many decisions each rate stands on.
+        </p>
+        <p class="an-copy">
+          <b>What I did.</b> Counted approvals and refusals per office from each
+          office&rsquo;s published report, then put the count beside the share instead of
+          ranking the shares on their own.
+        </p>
+        <figure class="an-figure">
+          <svg class="an-chart" viewBox="0 0 300 232" role="img" aria-labelledby="c3t c3d">
+            <title id="c3t">Approval share by office, with the number of decisions behind each share</title>
+            <desc id="c3d">New Delhi 83.7 percent of 46,140 decisions; Beijing 83.0 percent of 15,059; Abu Dhabi 80.8 percent of 73; Abuja 25.2 percent of 420; Ankara 85.6 percent of 132; Dublin 20.0 percent of 10.</desc>
+            <text class="an-label" x="0" y="11">New Delhi &middot; 46,140</text>
+            <rect class="an-bar" x="0" y="15" width="209.25" height="8" />
+            <text class="an-value" x="300" y="23" text-anchor="end">83.7%</text>
+            <text class="an-label" x="0" y="49">Beijing &middot; 15,059</text>
+            <rect class="an-bar" x="0" y="53" width="207.5" height="8" />
+            <text class="an-value" x="300" y="61" text-anchor="end">83.0%</text>
+            <text class="an-label" x="0" y="87">Abu Dhabi &middot; 73</text>
+            <rect class="an-bar" x="0" y="91" width="202" height="8" />
+            <text class="an-value" x="300" y="99" text-anchor="end">80.8%</text>
+            <text class="an-label" x="0" y="125">Abuja &middot; 420</text>
+            <rect class="an-bar" x="0" y="129" width="63" height="8" />
+            <text class="an-value" x="300" y="137" text-anchor="end">25.2%</text>
+            <text class="an-label" x="0" y="163">Ankara &middot; 132</text>
+            <rect class="an-bar" x="0" y="167" width="214" height="8" />
+            <text class="an-value" x="300" y="175" text-anchor="end">85.6%</text>
+            <text class="an-label" x="0" y="201">Dublin &middot; 10</text>
+            <rect class="an-bar" x="0" y="205" width="50" height="8" />
+            <text class="an-value" x="300" y="213" text-anchor="end">20.0%</text>
+          </svg>
+          <figcaption>
+            <b>Source:</b> Irish Visa Decision Tracker, <code>data/study/office-summary.csv</code>,
+            counts and shares from each office&rsquo;s latest published report (4&ndash;9 December
+            2026). New Delhi and Beijing publish one running file, so their count is the whole
+            file; the other four publish a single recent report.
+          </figcaption>
+        </figure>
+        <p class="an-copy">
+          <b>What it showed.</b> Abuja&rsquo;s 25.2% stands on 420 decisions and moves the
+          total; Dublin&rsquo;s 20.0% stands on 10 and does not. A rate on ten decisions
+          moves by ten points when one case changes, so the two small bars are not
+          findings. The rate also measures different files: New Delhi&rsquo;s 46,140 rows are
+          a running archive, Abuja&rsquo;s 420 are one report. Put the count next to the
+          share and the comparison stays honest; rank the shares alone and Dublin looks
+          like a pattern.
+        </p>
+        <a class="an-link" href="/projects/irish-visa-decision-tracker/">Irish Visa Decision Tracker &rarr;</a>
+      </section>
+
+      <section class="an-block" aria-labelledby="an-geo">
+        <p class="an-skill">04 &middot; Geospatial and trend analysis</p>
+        <h2 id="an-geo">Where a forty-year trend can be read</h2>
+        <p class="an-copy">
+          <b>The question.</b> &ldquo;The planet is warming&rdquo; is a global average. Where in a
+          259-tile grid can the record actually show it, and where can it not?
+        </p>
+        <p class="an-copy">
+          <b>What I did.</b> For each tile I fitted Sen&rsquo;s slope per decade on 46 years
+          of NASA MERRA-2 data, then ran a seasonal Mann&ndash;Kendall test with a
+          Hamed&ndash;Rao-style correction and Benjamini&ndash;Hochberg adjustment across the
+          259 tiles of that signal. A tile counts only when the adjusted test clears the
+          threshold.
+        </p>
+        <figure class="an-figure">
+          <svg class="an-chart" viewBox="0 0 300 152" role="img" aria-labelledby="c4t c4d">
+            <title id="c4t">Tiles with a significant trend, of 259 per signal</title>
+            <desc id="c4d">Air temperature at 2 metres: 219 of 259 tiles. Specific humidity at 2 metres: 219. Downward longwave flux: 243. Aerosol optical depth: 141.</desc>
+            <text class="an-label" x="0" y="11">Air temperature (2 m)</text>
+            <rect class="an-bar" x="0" y="15" width="169.1" height="8" />
+            <text class="an-value" x="300" y="23" text-anchor="end">219 / 259</text>
+            <text class="an-label" x="0" y="51">Specific humidity (2 m)</text>
+            <rect class="an-bar" x="0" y="55" width="169.1" height="8" />
+            <text class="an-value" x="300" y="63" text-anchor="end">219 / 259</text>
+            <text class="an-label" x="0" y="91">Downward longwave flux</text>
+            <rect class="an-bar" x="0" y="95" width="187.6" height="8" />
+            <text class="an-value" x="300" y="103" text-anchor="end">243 / 259</text>
+            <text class="an-label" x="0" y="131">Aerosol optical depth</text>
+            <rect class="an-bar" x="0" y="135" width="108.9" height="8" />
+            <text class="an-value" x="300" y="143" text-anchor="end">141 / 259</text>
+          </svg>
+          <figcaption>
+            <b>Source:</b> TerraLens, <code>data/top26/trends/summary.json</code>, 1980&ndash;2025,
+            259 tiles per signal, Benjamini&ndash;Hochberg correction within each signal.
+          </figcaption>
+        </figure>
+        <p class="an-copy">
+          <b>What it showed.</b> The temperature signal clears the test in 219 of 259
+          tiles, and 218 of those 219 are rising: the trend is not universal, but it is
+          widespread and one-directional. Aerosols go the other way, with 101 of 141
+          significant tiles falling, which fits cleaner air over parts of the record. The
+          40 temperature tiles that do not clear the test are reported as &ldquo;not
+          clear&rdquo;, not as &ldquo;no change&rdquo;.
+        </p>
+        <a class="an-link" href="/projects/terralens-earth/">TerraLens: NASA Earth Trend Explorer &rarr;</a>
+      </section>
+
+      <section class="an-block" aria-labelledby="an-week">
+        <p class="an-skill">05 &middot; Reading a short series without overclaiming</p>
+        <h2 id="an-week">Eight Fridays of the rupee</h2>
+        <p class="an-copy">
+          <b>The question.</b> The Reserve Bank of India publishes a fresh spreadsheet
+          every week. What does a week tell you, and what does it hide?
+        </p>
+        <p class="an-copy">
+          <b>What I did.</b> The dashboard stores each Friday&rsquo;s figures rather than
+          replacing them, so the weekly reports become a line. I plotted the USD/INR rate
+          it holds and checked the reserves over the same eight weeks.
+        </p>
+        <figure class="an-figure">
+          <svg class="an-chart" viewBox="0 0 300 125" role="img" aria-labelledby="c5t c5d">
+            <title id="c5t">USD to INR rate on eight consecutive Fridays</title>
+            <desc id="c5d">The rate falls from 96.82 on 9 October 2026 to 92.45 on 27 November 2026, with one small rise in late October.</desc>
+            <line class="an-rule" x1="4" y1="100" x2="296" y2="100" />
+            <polyline class="an-line" points="4,20 45.7,62 87.4,58.6 129.1,50.5 170.9,63.2 212.6,71 254.3,84.5 296,100" />
+            <circle class="an-dot" cx="4" cy="20" r="3" />
+            <circle class="an-dot" cx="45.7" cy="62" r="3" />
+            <circle class="an-dot" cx="87.4" cy="58.6" r="3" />
+            <circle class="an-dot" cx="129.1" cy="50.5" r="3" />
+            <circle class="an-dot" cx="170.9" cy="63.2" r="3" />
+            <circle class="an-dot" cx="212.6" cy="71" r="3" />
+            <circle class="an-dot" cx="254.3" cy="84.5" r="3" />
+            <circle class="an-dot" cx="296" cy="100" r="3" />
+            <text class="an-value" x="4" y="13">96.82</text>
+            <text class="an-value" x="290" y="86" text-anchor="end">92.45</text>
+            <text class="an-tick" x="4" y="118">9 Oct 2026</text>
+            <text class="an-tick" x="296" y="118" text-anchor="end">27 Nov 2026</text>
+          </svg>
+          <figcaption>
+            <b>Source:</b> RBI Weekly Dashboard, <code>data/forex-weekly.json</code>: the USD/INR
+            rate it stores for eight Fridays, 9 October to 27 November 2026, from the RBI Weekly
+            Statistical Supplement.
+          </figcaption>
+        </figure>
+        <p class="an-copy">
+          <b>What it showed.</b> The rupee gained 4.5% against the dollar over the eight
+          weeks, from 96.82 to 92.45, and reserves fell 3.7%, from 726,027 to 699,390
+          million dollars. Neither is a straight line: the rate rose once, in the week to
+          30 October, and a single Friday would have shown none of the direction. Eight
+          points is still a short series, so this is a reading of eight weeks and not a
+          forecast.
+        </p>
+        <a class="an-link" href="/projects/rbi-weekly-dashboard/">RBI Weekly Dashboard &rarr;</a>
+      </section>
+
+      <p class="an-omitted">
+        Two projects are not on this page. The cents. tracker keeps its ledger in the
+        browser, so a fresh visit has no figures I could source, and I will not type
+        figures I cannot show. The Formula 1 work is published as Medium articles rather
+        than as data I can point a chart at. Both are on the
+        <a href="/#projects">project list</a>.
+      </p>
+    </article>
+  </main>
+
+  <footer class="pp-footer">
+    <div class="pp-footer-inner">
+      <p class="pp-footer-copy">&copy; 2026 Parth Soni &bull; Dublin, Ireland</p>
+      <div class="pp-footer-links">
+        <a href="/">Portfolio</a>
+        <a href="/#projects">All projects</a>
+        <a href="mailto:soni.soni.parth@gmail.com">Get in touch</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/script.js"></script>
+</body>
+</html>
