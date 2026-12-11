@@ -132,7 +132,9 @@
       if (!navByHref.has(href)) return;
       navLinks.forEach(l => { l.style.color = ''; l.classList.remove('active'); });
       const link = navByHref.get(href);
-      link.style.color = '#e85d04';
+      // --accent-active, not --accent: the active link sits on the nav's soft
+      // blob, where the brighter orange measured 2.79:1.
+      link.style.color = 'var(--accent-active)';
       link.classList.add('active');
     });
   }, { rootMargin: '-40% 0px -55% 0px' });

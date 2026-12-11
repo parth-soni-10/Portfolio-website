@@ -47,6 +47,10 @@
   --line-strong:  #b9b2a2;
   --accent:       #e85d04;
   --accent-deep:  #b44500;   /* text-on-light accent - WCAG AA on paper */
+  /* One step darker again: the scroll-spy paints the active nav link this
+     colour, and that link sits on the nav's soft blob (#f4e3d5) where
+     --accent-deep measures 4.42:1. */
+  --accent-active: #a63f00;
   --accent-soft:  #fdeee0;
 
   /* Scroll Island - the section index pill. The kit's green becomes this
@@ -602,7 +606,9 @@ section[id], div[id], footer[id] { scroll-margin-top: 80px; }
 .medium-recent li { display: flex; align-items: baseline; gap: 10px; font-size: 13.5px; }
 .medium-recent a { color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(232,93,4,.4); transition: color .2s ease, border-color .2s ease; }
 .medium-recent a:hover { color: var(--accent-deep); border-color: var(--accent-deep); }
-.medium-recent span { font-family: var(--data); font-size: 11px; font-weight: 600; color: var(--ink-mute); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+/* One step darker than --ink-mute: at 11px on this card's peach tint the mute
+   grey measured 4.43:1, and 4.5:1 is the floor for text this size. */
+.medium-recent span { font-family: var(--data); font-size: 11px; font-weight: 600; color: #736c60; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
 .btn-medium {
   display: inline-flex; align-items: center; gap: 8px;
   font-size: 14px; font-weight: 700; color: var(--accent-deep);
@@ -1379,6 +1385,11 @@ body.is-splashing { overflow: hidden; }
   /* Same idea for the bar chart: give each column enough room for its
      genre label and scroll the card instead of crushing them */
   .dash-bar-figure .dash-bar-col { min-width: 78px; }
+  /* The columns now add up to more than a phone is wide, so the figure itself
+     is the scroller. Without this the page itself scrolled sideways (1591px
+     wide at a 390px viewport). y is hidden so the figure never grows a
+     vertical scrollbar around the value labels. */
+  .dash-bar-figure { overflow: auto hidden; }
   .cert-grid { grid-template-columns: 1fr; }
   .connect-body { padding: 22px 18px 24px; }
   .spot-panels { padding: 24px 20px; }

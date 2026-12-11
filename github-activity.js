@@ -222,6 +222,10 @@
     // drift from the columns they name when the year is wider than the card.
     var scroll = doc.createElement('div');
     scroll.className = 'ga-scroll';
+    // The year is wider than the card on a phone, so this is a scroller. A
+    // focusable scroller can be moved with the arrow keys; without the
+    // tabindex the squares were only reachable by touch.
+    scroll.tabIndex = 0;
     grid.appendChild(scroll);
 
     var months = doc.createElement('div');
