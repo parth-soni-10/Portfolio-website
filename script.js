@@ -435,6 +435,37 @@
      what is the portfolio's: the read and the failure line. */
   const ghGraph = document.getElementById('ghGraph');
 
+  /* The graph is drawn when the card is near the viewport, not while the hero is
+     on screen. Building 371 squares costs about a third of a second on a slow
+     phone, all of it main-thread time the first screen does not need; the card
+     sits five screens down. The fetch still starts at load, so the data is in
+     hand before the card can be reached, and the draw itself is the same call.
+     A reader who lands directly on #dashboard (the section index) gets the same
+     picture, one frame later. */
+  let ghDays = null;
+  let ghWaiting = false;
+
+  function paintContributionGraph() {
+    if (!ghDays || !ghGraph) return;
+    const days = ghDays;
+    ghDays = null;
+    ActivityHeatmap.render(ghGraph, days, { label: 'contributions' });
+  }
+
+  function paintWhenNear() {
+    if (!ghGraph) return;
+    if (!('IntersectionObserver' in window)) return paintContributionGraph();
+    if (ghWaiting) return;
+    ghWaiting = true;
+    const io = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) return;
+      io.disconnect();
+      ghWaiting = false;
+      paintContributionGraph();
+    }, { rootMargin: '600px 0px' });
+    io.observe(ghGraph);
+  }
+
   function renderContributionGraph() {
     if (!ghGraph) return;
 
@@ -444,8 +475,11 @@
         /* The endpoint answers the calendar as {date, count, level}; the kit
            takes dates with weights and shades them by its own quartiles, so the
            upstream level is dropped rather than mixed with a second scale. */
-        const days = (data.contributions || []).map(d => ({ date: d.date, value: d.count || 0 }));
-        ActivityHeatmap.render(ghGraph, days, { label: 'contributions' });
+        ghDays = (data.contributions || []).map(d => ({ date: d.date, value: d.count || 0 }));
+        const box = ghGraph.getBoundingClientRect();
+        const near = box.top < window.innerHeight + 600 && box.bottom > -600;
+        if (near) paintContributionGraph();
+        else paintWhenNear();
       })
       .catch(() => {
         ghGraph.textContent = '';

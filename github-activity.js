@@ -121,7 +121,11 @@
     var gutter = days.offsetWidth + BODY_GAP;
     var cell = Math.floor((width - gutter - gap * (cols - 1)) / cols);
     if (cell < MIN_CELL) cell = MIN_CELL;
-    el.style.setProperty('--ga-cell', cell + 'px');
+    // Write only when the size really changes: the ResizeObserver calls this on
+    // every box change, and a write that sets the same value still invalidates
+    // style and layout for the whole grid.
+    var next = cell + 'px';
+    if (el.style.getPropertyValue('--ga-cell') !== next) el.style.setProperty('--ga-cell', next);
   }
 
   function watch(el) {
@@ -251,6 +255,10 @@
     body.appendChild(cells);
 
     var seenMonth = -1;
+    // One formatter for all 371 tooltips: toLocaleDateString builds a new
+    // Intl formatter on every call, which was the most expensive thing in this
+    // render on a slow CPU. The output string is the same en-GB form.
+    var dayFormat = new global.Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     weeks.forEach(function (col, w) {
       var column = doc.createElement('div');
       column.className = 'ga-col';
@@ -266,8 +274,7 @@
         cell.setAttribute('data-ga-count', String(count));
         cell.style.setProperty('--ga-delay', (reduced() ? 0 : Math.min(w * 6, 180)) + 'ms');
         if (!future) {
-          cell.title = day.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) +
-            ' - ' + count + ' ' + label;
+          cell.title = dayFormat.format(day) + ' - ' + count + ' ' + label;
         }
         column.appendChild(cell);
       });
