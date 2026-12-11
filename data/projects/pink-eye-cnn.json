@@ -1,0 +1,27 @@
+{
+  "slug": "pink-eye-cnn",
+  "question": "How much of the CNN work sits in the repository?",
+  "kind": "bar",
+  "unit": "commits",
+  "headline": {
+    "value": "2",
+    "label": "trained Keras models, one for conjunctivitis and one for grading"
+  },
+  "featured": false,
+  "note": "The model and the Flask camera app share one repository, so the commits cover both.",
+  "source": "GitHub commit history for parth-soni-10/Flask_webapp, commits per month since March 2023.",
+  "sourceUrl": "https://github.com/parth-soni-10/Flask_webapp/graphs/commit-activity",
+  "readOn": "2026-12-11",
+  "points": [
+    {
+      "label": "Apr 2023",
+      "value": 10,
+      "display": "10"
+    },
+    {
+      "label": "Mar 2026",
+      "value": 1,
+      "display": "1"
+    }
+  ]
+}

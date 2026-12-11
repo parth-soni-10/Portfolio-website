@@ -1,0 +1,27 @@
+{
+  "slug": "herbarium-expense-tracker",
+  "question": "How heavy is the app on the phone?",
+  "kind": "bar",
+  "unit": "MB installed",
+  "headline": {
+    "value": "2.39 MB",
+    "label": "APK download for the stable release"
+  },
+  "featured": false,
+  "note": "Both are the APK itself, not the 5.27 MB Android app bundle that Play would deliver.",
+  "source": "GitHub release assets for parth-soni-10/herbarium-expense-tracker: herbarium-stable.apk (7 December 2026) and herbarium-preview.apk (9 December 2026).",
+  "sourceUrl": "https://github.com/parth-soni-10/herbarium-expense-tracker/releases",
+  "readOn": "2026-12-11",
+  "points": [
+    {
+      "label": "7 Dec 2026 stable",
+      "value": 2.39,
+      "display": "2.39 MB"
+    },
+    {
+      "label": "9 Dec 2026 preview",
+      "value": 2.28,
+      "display": "2.28 MB"
+    }
+  ]
+}

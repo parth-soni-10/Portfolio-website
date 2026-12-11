@@ -339,7 +339,8 @@ test("the sitemap lists every published page, and every listed page exists", () 
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   assert.ok(urls.includes(`${SITE}/`));
   assert.ok(urls.includes(`${SITE}/privacy`));
-  assert.equal(urls.length, 15);
+  assert.equal(urls.length, 16);
+  assert.ok(urls.includes(`${SITE}/proof/`));
 
   for (const url of urls) {
     const path = new URL(url).pathname;

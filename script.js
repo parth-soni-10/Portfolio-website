@@ -1298,3 +1298,24 @@
     offset: 76
   });
 })();
+
+/* ── PROJECT CHARTS ───────────────────────────────── */
+/* A project page draws its chart from a small JSON file. The chart code is
+   not in the first paint's path: it is added after the load event, on a page
+   that has a chart, so the page paints at full speed and a visitor who leaves
+   straight away never downloads it. */
+(function () {
+  if (!document.querySelector('[data-chart]')) return;
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    const script = document.createElement('script');
+    script.src = '/project-chart.js';
+    script.defer = true;
+    document.body.appendChild(script);
+  };
+  const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 240));
+  if (document.readyState === 'complete') idle();
+  else window.addEventListener('load', idle);
+})();

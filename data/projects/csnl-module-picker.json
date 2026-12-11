@@ -1,0 +1,42 @@
+{
+  "slug": "csnl-module-picker",
+  "question": "How did the picker get built, month by month?",
+  "kind": "bar",
+  "unit": "commits",
+  "headline": {
+    "value": "50",
+    "label": "commits in October 2026, its busiest month"
+  },
+  "featured": false,
+  "note": "Commits measure the work committed, not the quality of it.",
+  "source": "GitHub commit history for parth-soni-10/UCD-CSNL-Module_Picker, commits per month since the repository opened in August 2026.",
+  "sourceUrl": "https://github.com/parth-soni-10/UCD-CSNL-Module_Picker/graphs/commit-activity",
+  "readOn": "2026-12-11",
+  "points": [
+    {
+      "label": "Aug 2026",
+      "value": 27,
+      "display": "27"
+    },
+    {
+      "label": "Sep 2026",
+      "value": 12,
+      "display": "12"
+    },
+    {
+      "label": "Oct 2026",
+      "value": 50,
+      "display": "50"
+    },
+    {
+      "label": "Nov 2026",
+      "value": 4,
+      "display": "4"
+    },
+    {
+      "label": "Dec 2026",
+      "value": 7,
+      "display": "7"
+    }
+  ]
+}

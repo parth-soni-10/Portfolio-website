@@ -1,0 +1,37 @@
+{
+  "slug": "excel-python-eda",
+  "question": "When were the seven datasets actually worked through?",
+  "kind": "bar",
+  "unit": "commits",
+  "headline": {
+    "value": "7",
+    "label": "real-world datasets cleaned in Excel and pandas"
+  },
+  "featured": false,
+  "note": "One burst in late 2022, then a second pass in 2025 when the workbooks were tidied up.",
+  "source": "GitHub commit history for parth-soni-10/Excel_EDA, commits per month since November 2022.",
+  "sourceUrl": "https://github.com/parth-soni-10/Excel_EDA/graphs/commit-activity",
+  "readOn": "2026-12-11",
+  "points": [
+    {
+      "label": "Nov 2022",
+      "value": 5,
+      "display": "5"
+    },
+    {
+      "label": "Dec 2022",
+      "value": 1,
+      "display": "1"
+    },
+    {
+      "label": "Jul 2025",
+      "value": 1,
+      "display": "1"
+    },
+    {
+      "label": "Aug 2025",
+      "value": 1,
+      "display": "1"
+    }
+  ]
+}

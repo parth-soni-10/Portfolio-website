@@ -1,0 +1,72 @@
+{
+  "slug": "irish-visa-decision-tracker",
+  "question": "How many new decision rows does the tracker add each month?",
+  "kind": "bar",
+  "unit": "new rows",
+  "headline": {
+    "value": "4,229",
+    "label": "new decision rows added in November 2026"
+  },
+  "featured": true,
+  "note": "December is left out: the month is still adding rows, so its bar would be a part-month wearing a whole-month label.",
+  "source": "Irish Visa Decision Tracker, data/study/monthly-volume.csv - the file growth of Abu Dhabi, Abuja, Ankara and New Delhi’s running report, summed per month.",
+  "sourceUrl": "https://github.com/parth-soni-10/Irish-Visa-Tracker/blob/main/data/study/monthly-volume.csv",
+  "readOn": "2026-12-11",
+  "points": [
+    {
+      "label": "Jan 2026",
+      "value": 270,
+      "display": "270"
+    },
+    {
+      "label": "Feb 2026",
+      "value": 131,
+      "display": "131"
+    },
+    {
+      "label": "Mar 2026",
+      "value": 146,
+      "display": "146"
+    },
+    {
+      "label": "Apr 2026",
+      "value": 385,
+      "display": "385"
+    },
+    {
+      "label": "May 2026",
+      "value": 366,
+      "display": "366"
+    },
+    {
+      "label": "Jun 2026",
+      "value": 99,
+      "display": "99"
+    },
+    {
+      "label": "Jul 2026",
+      "value": 181,
+      "display": "181"
+    },
+    {
+      "label": "Aug 2026",
+      "value": 313,
+      "display": "313"
+    },
+    {
+      "label": "Sep 2026",
+      "value": 1158,
+      "display": "1,158"
+    },
+    {
+      "label": "Oct 2026",
+      "value": 1814,
+      "display": "1,814"
+    },
+    {
+      "label": "Nov 2026",
+      "value": 4229,
+      "display": "4,229"
+    }
+  ]
+}

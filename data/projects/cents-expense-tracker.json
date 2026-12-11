@@ -1,0 +1,27 @@
+{
+  "slug": "cents-expense-tracker",
+  "question": "Is the month inside its budget?",
+  "kind": "bar",
+  "unit": "euro",
+  "headline": {
+    "value": "€203.60",
+    "label": "spent of a €1,100 budget in the December 2026 screen"
+  },
+  "featured": false,
+  "note": "Both figures are from the app’s own dashboard as it appears on the project card, not a typed example.",
+  "source": "The cents. December 2026 dashboard shown in the project image: €203.60 spent, €1,100 monthly budget.",
+  "sourceUrl": "https://cents-app.pages.dev/",
+  "readOn": "2026-12-11",
+  "points": [
+    {
+      "label": "Monthly budget",
+      "value": 1100,
+      "display": "€1,100.00"
+    },
+    {
+      "label": "Spent by 11 Dec",
+      "value": 203.6,
+      "display": "€203.60"
+    }
+  ]
+}

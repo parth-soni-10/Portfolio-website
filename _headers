@@ -109,5 +109,11 @@
 /site.webmanifest
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
+# One small JSON file per project backs each chart and the proof sheet. It is a
+# data file, not the page, so a short freshness window is right: a rebuilt chart
+# reaches a returning visitor within the hour instead of on the next hard load.
+/data/projects/*.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
 /*.pdf
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400

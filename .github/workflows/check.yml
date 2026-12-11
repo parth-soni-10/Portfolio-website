@@ -40,6 +40,8 @@ jobs:
           node --check tools/snapshot-dashboard-fallback.mjs
           node --check tools/snapshot-medium-fallback.mjs
           node --check tools/build-projects.mjs
+          node --check tools/build-proof.mjs
+          node --check project-chart.js
 
       # The Content-Security-Policy exists twice on purpose: a <meta> tag cannot
       # carry frame-ancestors, so _headers holds the full set and index.html
@@ -56,6 +58,11 @@ jobs:
       # the sitemap entry each one needs.
       - name: Check the project pages match their panels
         run: node tools/build-projects.mjs --check
+
+      # The proof sheet is generated from the same chart data files, so a
+      # figure that moved in data/projects/ must reach the printable page too.
+      - name: Check the proof sheet matches the chart data
+        run: node tools/build-proof.mjs --check
 
       # The agent surfaces are behaviour, not copy: Accept negotiation, the 404
       # and 406 bodies, the aliases, Vary/Link, the Organization node, llms.txt

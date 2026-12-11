@@ -1,0 +1,57 @@
+{
+  "slug": "rbi-weekly-dashboard",
+  "question": "Where did the rupee go over eight Fridays?",
+  "kind": "line",
+  "unit": "rupees per dollar",
+  "headline": {
+    "value": "92.45",
+    "label": "rupees per dollar on 27 November 2026"
+  },
+  "featured": false,
+  "note": "One week reverses the direction: the rate rose once, to 95.15 on 30 October, before falling again.",
+  "source": "RBI Weekly Dashboard, data/forex-weekly.json, which stores each Friday’s figure from the RBI Weekly Statistical Supplement: 9 October to 27 November 2026.",
+  "sourceUrl": "https://rbiweeklydashboard.pages.dev/data/forex-weekly.json",
+  "readOn": "2026-12-11",
+  "points": [
+    {
+      "label": "9 Oct",
+      "value": 96.82,
+      "display": "96.82"
+    },
+    {
+      "label": "16 Oct",
+      "value": 94.52,
+      "display": "94.52"
+    },
+    {
+      "label": "23 Oct",
+      "value": 94.71,
+      "display": "94.71"
+    },
+    {
+      "label": "30 Oct",
+      "value": 95.15,
+      "display": "95.15"
+    },
+    {
+      "label": "6 Nov",
+      "value": 94.46,
+      "display": "94.46"
+    },
+    {
+      "label": "13 Nov",
+      "value": 94.03,
+      "display": "94.03"
+    },
+    {
+      "label": "20 Nov",
+      "value": 93.29,
+      "display": "93.29"
+    },
+    {
+      "label": "27 Nov",
+      "value": 92.45,
+      "display": "92.45"
+    }
+  ]
+}

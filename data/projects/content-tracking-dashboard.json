@@ -1,0 +1,32 @@
+{
+  "slug": "content-tracking-dashboard",
+  "question": "Is each year of watching really busier than the one before?",
+  "kind": "bar",
+  "unit": "hours logged",
+  "headline": {
+    "value": "3,092",
+    "label": "hours logged across 396 titles since 2024"
+  },
+  "featured": true,
+  "note": "2026 counts to 22 November, the last logged watch date.",
+  "source": "Content Tracking Dashboard’s own watchlist endpoint: 396 rows, each screentime in minutes, summed per year and divided by 60.",
+  "sourceUrl": "https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist",
+  "readOn": "2026-12-11",
+  "points": [
+    {
+      "label": "2024",
+      "value": 1073,
+      "display": "1,073"
+    },
+    {
+      "label": "2025",
+      "value": 1336,
+      "display": "1,336"
+    },
+    {
+      "label": "2026 to 22 Nov",
+      "value": 683,
+      "display": "683"
+    }
+  ]
+}

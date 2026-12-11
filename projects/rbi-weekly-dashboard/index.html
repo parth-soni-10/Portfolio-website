@@ -188,6 +188,33 @@
         <a class="spot-link" href="https://rbiweeklydashboard.pages.dev/" target="_blank" rel="noopener">Live Dashboard &rarr;</a>
         <a class="spot-link" href="https://github.com/parth-soni-10/RBI-Weekly-Data-Dashboard" target="_blank" rel="noopener">GitHub &rarr;</a>
       </div>
+      <section class="pp-chart-wrap" aria-labelledby="project-chart-question">
+        <p class="section-kicker"><b>04</b>The numbers</p>
+        <figure class="pc" data-chart="/data/projects/rbi-weekly-dashboard.json">
+          <figcaption class="pc-cap">
+            <h2 class="pc-question" id="project-chart-question">Where did the rupee go over eight Fridays?</h2>
+            <p class="pc-headline"><b>92.45</b> rupees per dollar on 27 November 2026</p>
+          </figcaption>
+          <div class="pc-plot" data-pc-plot></div>
+          <p class="pc-read" data-pc-read aria-live="polite">Latest &middot; 27 Nov: 92.45 rupees per dollar</p>
+          <table class="pc-table">
+            <caption>Every value in the chart</caption>
+            <thead><tr><th scope="col">Friday</th><th scope="col">rupees per dollar</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">9 Oct</th><td>96.82</td></tr>
+              <tr><th scope="row">16 Oct</th><td>94.52</td></tr>
+              <tr><th scope="row">23 Oct</th><td>94.71</td></tr>
+              <tr><th scope="row">30 Oct</th><td>95.15</td></tr>
+              <tr><th scope="row">6 Nov</th><td>94.46</td></tr>
+              <tr><th scope="row">13 Nov</th><td>94.03</td></tr>
+              <tr><th scope="row">20 Nov</th><td>93.29</td></tr>
+              <tr><th scope="row">27 Nov</th><td>92.45</td></tr>
+            </tbody>
+          </table>
+          <p class="pc-source">Source: <a href="https://rbiweeklydashboard.pages.dev/data/forex-weekly.json" rel="noopener">RBI Weekly Dashboard, data/forex-weekly.json, which stores each Friday’s figure from the RBI Weekly Statistical Supplement: 9 October to 27 November 2026.</a> Read 11 December 2026.</p>
+          <p class="pc-note">One week reverses the direction: the rate rose once, to 95.15 on 30 October, before falling again.</p>
+        </figure>
+      </section>
       <section class="pp-case" aria-label="Case study">
         <h2>Question</h2>
         <p>What moved in this week’s Reserve Bank of India data, and by how much?</p>

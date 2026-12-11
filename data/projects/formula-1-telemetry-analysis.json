@@ -1,0 +1,27 @@
+{
+  "slug": "formula-1-telemetry-analysis",
+  "question": "How often does a race weekend become a published analysis?",
+  "kind": "bar",
+  "unit": "articles",
+  "headline": {
+    "value": "10",
+    "label": "race analyses published between 9 November and 7 December 2026"
+  },
+  "featured": false,
+  "note": "The feed carries the ten newest pieces, so it shows these five weeks and not the whole season.",
+  "source": "The Medium feed for @soni.soni.parth, read through this site’s own /api/medium: ten articles, 9 November to 7 December 2026.",
+  "sourceUrl": "https://medium.com/@soni.soni.parth",
+  "readOn": "2026-12-11",
+  "points": [
+    {
+      "label": "November 2026",
+      "value": 8,
+      "display": "8"
+    },
+    {
+      "label": "December 2026 to 7 Dec",
+      "value": 2,
+      "display": "2"
+    }
+  ]
+}

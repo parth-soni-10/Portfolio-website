@@ -187,6 +187,29 @@
         <a class="spot-link" href="https://terralensearth.pages.dev/" target="_blank" rel="noopener">Live Site &rarr;</a>
         <a class="spot-link" href="https://terralensearth.pages.dev/method" target="_blank" rel="noopener">Method &amp; sources &rarr;</a>
       </div>
+      <section class="pp-chart-wrap" aria-labelledby="project-chart-question">
+        <p class="section-kicker"><b>04</b>The numbers</p>
+        <figure class="pc" data-chart="/data/projects/terralens-earth.json">
+          <figcaption class="pc-cap">
+            <h2 class="pc-question" id="project-chart-question">Does 46 years of NASA data show a trend everywhere, or only in some tiles?</h2>
+            <p class="pc-headline"><b>219 of 259</b> tiles with a significant 2 m temperature trend</p>
+          </figcaption>
+          <div class="pc-plot" data-pc-plot></div>
+          <p class="pc-read" data-pc-read aria-live="polite">Latest &middot; Aerosol depth: 141 tiles of 259</p>
+          <table class="pc-table">
+            <caption>Every value in the chart</caption>
+            <thead><tr><th scope="col">Point</th><th scope="col">tiles of 259</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Air temperature, 2 m</th><td>219</td></tr>
+              <tr><th scope="row">Humidity, 2 m</th><td>219</td></tr>
+              <tr><th scope="row">Downward longwave flux</th><td>243</td></tr>
+              <tr><th scope="row">Aerosol depth</th><td>141</td></tr>
+            </tbody>
+          </table>
+          <p class="pc-source">Source: <a href="https://terralensearth.pages.dev/data/top26/trends/summary.json" rel="noopener">TerraLens, data/top26/trends/summary.json: 1980-2025, 259 tiles per signal, Sen’s slope with a seasonal Mann-Kendall test, Benjamini-Hochberg adjusted within each signal.</a> Read 11 December 2026.</p>
+          <p class="pc-note">A tile that fails the test is reported as "not clear", never as "no change".</p>
+        </figure>
+      </section>
       <section class="pp-case" aria-label="Case study">
         <h2>Question</h2>
         <p>What is actually changing in a fixed part of the Earth, and does the record support the trend?</p>

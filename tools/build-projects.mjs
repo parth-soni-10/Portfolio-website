@@ -402,7 +402,81 @@ const header = () => `  <header id="site-header">
   </nav>
 `;
 
-const page = ({ project, previous, next, csp, referrer }) => {
+/**
+ * The chart data file for one project. Every project page carries one, so a
+ * project without figures says so in its own file (kind: "list") rather than
+ * going quietly missing from the generator's output.
+ */
+const loadChart = async (slug) => {
+  const raw = await readIfExists(`data/projects/${slug}.json`);
+  if (!raw) throw new Error(`no chart data at data/projects/${slug}.json`);
+  const chart = JSON.parse(raw);
+  if (!chart.question || !chart.question.trim().endsWith('?')) {
+    throw new Error(`${slug}: the chart title is not a question`);
+  }
+  if (!chart.headline?.value || !chart.headline?.label) {
+    throw new Error(`${slug}: the chart has no headline figure`);
+  }
+  const points = Array.isArray(chart.points) ? chart.points : [];
+  if (chart.kind === 'list') {
+    if (!Array.isArray(chart.list) || !chart.list.length) throw new Error(`${slug}: list chart with no items`);
+  } else if (points.length < 2) {
+    throw new Error(`${slug}: ${points.length} point(s) is not a chart`);
+  }
+  for (const point of points) {
+    if (typeof point.value !== 'number' || !isFinite(point.value)) throw new Error(`${slug}: non-numeric point`);
+    if (!point.label || !point.display) throw new Error(`${slug}: a point has no label or display value`);
+  }
+  return chart;
+};
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const readableDate = (iso) => {
+  const [year, month, day] = iso.split('-').map(Number);
+  return `${day} ${MONTHS[month - 1]} ${year}`;
+};
+
+/**
+ * The chart section of a project page. The figure ships the question, the
+ * headline figure and a table of every value, all built from the same JSON that
+ * project-chart.js fetches, so the page reads with no script and the table can
+ * never disagree with the drawing.
+ */
+const chartSection = (chart) => {
+  const open = `      <section class="pp-chart-wrap" aria-labelledby="project-chart-question">
+        <p class="section-kicker"><b>04</b>The numbers</p>
+        <figure class="pc" data-chart="/data/projects/${chart.slug}.json">
+          <figcaption class="pc-cap">
+            <h2 class="pc-question" id="project-chart-question">${chart.question}</h2>
+            <p class="pc-headline"><b>${chart.headline.value}</b> ${chart.headline.label}</p>
+          </figcaption>
+`;
+  const tail = `          <p class="pc-source">Source: <a href="${chart.sourceUrl}" rel="noopener">${chart.source}</a> Read ${readableDate(chart.readOn)}.</p>
+${chart.note ? `          <p class="pc-note">${chart.note}</p>\n` : ''}        </figure>
+      </section>
+`;
+
+  if (chart.kind === 'list') {
+    return `${open}          <ul class="pc-list">
+${chart.list.map((item) => `            <li>${item}</li>`).join('\n')}
+          </ul>
+${tail}`;
+  }
+
+  const last = chart.points[chart.points.length - 1];
+  return `${open}          <div class="pc-plot" data-pc-plot></div>
+          <p class="pc-read" data-pc-read aria-live="polite">Latest &middot; ${last.label}: ${last.display} ${chart.unit}</p>
+          <table class="pc-table">
+            <caption>Every value in the chart</caption>
+            <thead><tr><th scope="col">${chart.kind === 'line' ? 'Friday' : 'Point'}</th><th scope="col">${chart.unit || 'Value'}</th></tr></thead>
+            <tbody>
+${chart.points.map((point) => `              <tr><th scope="row">${point.label}</th><td>${point.display}</td></tr>`).join('\n')}
+            </tbody>
+          </table>
+${tail}`;
+};
+
+const page = ({ project, previous, next, csp, referrer, chart }) => {
   const url = `${SITE}/projects/${project.slug}/`;
   const title = `${project.title} | Parth Soni`;
   const meta = PROJECT_META[project.slug];
@@ -504,6 +578,7 @@ ${outward
     : '';
 
   const study = CASE_STUDIES[project.slug];
+  const chartHtml = chartSection(chart);
   const evidence = project.media
     ? `        <figure>
           <picture>
@@ -614,7 +689,7 @@ ${media}      <p class="pp-desc">${project.description}</p>
       <div class="pp-tags">
 ${project.tags.map((tag) => `        <span class="ptag">${tag}</span>`).join('\n')}
       </div>
-${links}${caseHtml}      <nav class="pp-nav" aria-label="More projects">
+${links}${chartHtml}${caseHtml}      <nav class="pp-nav" aria-label="More projects">
 ${navLink(previous, 'prev')}
 ${navLink(next, 'next')}
       </nav>
@@ -659,11 +734,17 @@ export const buildAll = async () => {
     seen.add(project.slug);
   }
 
+  const charts = new Map();
+  for (const project of projects) charts.set(project.slug, await loadChart(project.slug));
+
   const pages = new Map();
   projects.forEach((project, i) => {
     const previous = projects[(i - 1 + projects.length) % projects.length];
     const next = projects[(i + 1) % projects.length];
-    pages.set(`projects/${project.slug}/index.html`, page({ project, previous, next, csp, referrer }));
+    pages.set(
+      `projects/${project.slug}/index.html`,
+      page({ project, previous, next, csp, referrer, chart: charts.get(project.slug) }),
+    );
   });
   return { pages, projects, csp };
 };

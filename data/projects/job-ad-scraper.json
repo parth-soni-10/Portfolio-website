@@ -1,0 +1,22 @@
+{
+  "slug": "job-ad-scraper",
+  "question": "What does the pipeline check before it applies to an ad?",
+  "kind": "list",
+  "unit": "",
+  "headline": {
+    "value": "4",
+    "label": "rules that can close an ad, each with a written reason"
+  },
+  "featured": false,
+  "note": "This tool runs on my machine only, so there is no public count of ads read or skipped. I will not type a figure I cannot show.",
+  "source": "The project’s own matching rules, as described on this page.",
+  "sourceUrl": "https://parth-portfolio-wb.pages.dev/projects/job-ad-scraper/",
+  "readOn": "2026-12-11",
+  "points": [],
+  "list": [
+    "Seniority",
+    "Location",
+    "Stack",
+    "Salary left unstated"
+  ]
+}

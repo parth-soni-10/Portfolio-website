@@ -1,0 +1,37 @@
+{
+  "slug": "terralens-earth",
+  "question": "Does 46 years of NASA data show a trend everywhere, or only in some tiles?",
+  "kind": "bar",
+  "unit": "tiles of 259",
+  "headline": {
+    "value": "219 of 259",
+    "label": "tiles with a significant 2 m temperature trend"
+  },
+  "featured": true,
+  "note": "A tile that fails the test is reported as \"not clear\", never as \"no change\".",
+  "source": "TerraLens, data/top26/trends/summary.json: 1980-2025, 259 tiles per signal, Sen’s slope with a seasonal Mann-Kendall test, Benjamini-Hochberg adjusted within each signal.",
+  "sourceUrl": "https://terralensearth.pages.dev/data/top26/trends/summary.json",
+  "readOn": "2026-12-11",
+  "points": [
+    {
+      "label": "Air temperature, 2 m",
+      "value": 219,
+      "display": "219"
+    },
+    {
+      "label": "Humidity, 2 m",
+      "value": 219,
+      "display": "219"
+    },
+    {
+      "label": "Downward longwave flux",
+      "value": 243,
+      "display": "243"
+    },
+    {
+      "label": "Aerosol depth",
+      "value": 141,
+      "display": "141"
+    }
+  ]
+}
