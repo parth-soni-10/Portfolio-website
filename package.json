@@ -4,6 +4,7 @@
   "private": true,
   "description": "Parth Soni's portfolio. Static site plus Pages Functions; this file holds the test script.",
   "scripts": {
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "check:links": "node tools/check-links.mjs"
   }
 }
