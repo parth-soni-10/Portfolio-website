@@ -169,8 +169,9 @@
       </div>
       <div class="pp-media">
         <picture>
+          <source media="(max-width: 760px)" srcset="/project-pinkeye-700.webp" type="image/webp" />
           <source srcset="/project-pinkeye.webp" type="image/webp" />
-          <img src="/project-pinkeye.jpeg" alt="Pink Eye Detection Flask web app repository on GitHub" width="800" height="450" loading="eager" decoding="async" />
+          <img src="/project-pinkeye.jpeg" alt="Pink Eye Detection Flask web app repository on GitHub" width="800" height="450" loading="eager" fetchpriority="high" decoding="async" />
         </picture>
       </div>
       <p class="pp-desc">Is this eye healthy or infected &mdash; and can a quick camera check flag it early? Developed a Convolutional Neural Network to classify eye images as healthy or infected with conjunctivitis. Implemented Conv2D, MaxPooling, ReLU, Dropout, and Dense layers; trained on a labeled dataset of healthy and infected eyes. Integrated with a Flask app for real-time camera input, allowing users to self-screen and take timely action.</p>
@@ -203,6 +204,7 @@
         <h2>Evidence</h2>
         <figure>
           <picture>
+            <source media="(max-width: 760px)" srcset="/project-pinkeye-700.webp" type="image/webp" />
             <source srcset="/project-pinkeye.webp" type="image/webp" />
             <img src="/project-pinkeye.jpeg" alt="Pink Eye Detection Flask web app repository on GitHub" width="800" height="450" loading="lazy" decoding="async" />
           </picture>

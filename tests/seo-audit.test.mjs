@@ -110,8 +110,13 @@ test("project structured data links each work and breadcrumb to the site entity 
   }
 });
 
-test("sitemap has no guessed lastmod dates and llms.txt describes the Markdown contract accurately", () => {
-  assert.doesNotMatch(read("sitemap.xml"), /<lastmod>[^<]+<\/lastmod>/);
+test("every sitemap URL carries a real lastmod date and llms.txt describes the Markdown contract accurately", () => {
+  const today = new Date().toISOString().slice(0, 10);
+  for (const block of read("sitemap.xml").match(/<url>[\s\S]*?<\/url>/g) ?? []) {
+    const lastmod = block.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/);
+    assert.ok(lastmod, "a sitemap entry has no lastmod: " + block);
+    assert.ok(lastmod[1] <= today, "a sitemap lastmod is in the future: " + lastmod[1]);
+  }
   const llms = read("llms.txt").replace(/\r\n/g, "\n");
   assert.ok(llms.includes("Project pages are\nHTML only"));
   assert.ok(llms.includes("seven-dataset Excel and Python"));

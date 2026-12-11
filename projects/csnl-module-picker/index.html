@@ -171,8 +171,9 @@
       </div>
       <div class="pp-media">
         <picture>
+          <source media="(max-width: 760px)" srcset="/project-csnl-module-picker-700.webp" type="image/webp" />
           <source srcset="/project-csnl-module-picker.webp" type="image/webp" />
-          <img src="/project-csnl-module-picker.jpeg" alt="CSNL Module Picker showing the UCD module list, credit counts and live module status" width="1200" height="675" loading="eager" decoding="async" />
+          <img src="/project-csnl-module-picker.jpeg" alt="CSNL Module Picker showing the UCD module list, credit counts and live module status" width="1200" height="675" loading="eager" fetchpriority="high" decoding="async" />
         </picture>
       </div>
       <p class="pp-desc">Which UCD modules fit together without a timetable clash? A module picker for UCD Computer Science students that builds a clash-free weekly timetable &mdash; and nothing about it is hardcoded. Class timings, offerings, module titles and the academic year are fetched live from UCD's General Reference Timetable on every load, and the module list comes from UCD's own CSNL page, re-read on every request and daily by a scheduled function, so new modules appear and retired ones disappear without a code change. Only the target year's timetable is ever served: when UCD has published the year but not the schedule, a module says it has no timetable rather than showing last year's times, and any module code can be added by hand.</p>
@@ -206,6 +207,7 @@
         <h2>Evidence</h2>
         <figure>
           <picture>
+            <source media="(max-width: 760px)" srcset="/project-csnl-module-picker-700.webp" type="image/webp" />
             <source srcset="/project-csnl-module-picker.webp" type="image/webp" />
             <img src="/project-csnl-module-picker.jpeg" alt="CSNL Module Picker showing the UCD module list, credit counts and live module status" width="1200" height="675" loading="lazy" decoding="async" />
           </picture>

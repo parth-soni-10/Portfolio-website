@@ -170,8 +170,9 @@
       </div>
       <div class="pp-media">
         <picture>
+          <source media="(max-width: 760px)" srcset="/project-terralens-700.webp" type="image/webp" />
           <source srcset="/project-terralens.webp" type="image/webp" />
-          <img src="/project-terralens.jpeg" alt="TerraLens map of 259 NASA Earth observation tiles" width="800" height="450" loading="eager" decoding="async" />
+          <img src="/project-terralens.jpeg" alt="TerraLens map of 259 NASA Earth observation tiles" width="800" height="450" loading="eager" fetchpriority="high" decoding="async" />
         </picture>
       </div>
       <p class="pp-desc">What is actually changing in this 480-cell box of the Earth &mdash; and does the record prove it? TerraLens turns 46 complete years of NASA MERRA-2 observations (1980&ndash;2025) into 259 fixed global readings across 26 environmental signals. For every tile it reports Sen&rsquo;s slope per decade with a 95% interval, a seasonal Mann&ndash;Kendall test with a Hamed&ndash;Rao-style correction, and Benjamini&ndash;Hochberg-adjusted p-values within each variable&rsquo;s 259-tile family. The result is a map of evidence rather than one verdict, with the uncertainty, provenance and limits beside every trend &mdash; and &ldquo;not clear&rdquo; never treated as proof of no change. Leaf area is context-only and excluded from the tests.</p>
@@ -206,6 +207,7 @@
         <h2>Evidence</h2>
         <figure>
           <picture>
+            <source media="(max-width: 760px)" srcset="/project-terralens-700.webp" type="image/webp" />
             <source srcset="/project-terralens.webp" type="image/webp" />
             <img src="/project-terralens.jpeg" alt="TerraLens map of 259 NASA Earth observation tiles" width="800" height="450" loading="lazy" decoding="async" />
           </picture>

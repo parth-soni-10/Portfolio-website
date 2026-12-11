@@ -169,8 +169,9 @@
       </div>
       <div class="pp-media">
         <picture>
+          <source media="(max-width: 760px)" srcset="/project-content-dashboard-700.webp" type="image/webp" />
           <source srcset="/project-content-dashboard.webp" type="image/webp" />
-          <img src="/project-content-dashboard.jpeg" alt="Content Tracking Dashboard live site" width="800" height="450" loading="eager" decoding="async" />
+          <img src="/project-content-dashboard.jpeg" alt="Content Tracking Dashboard live site" width="800" height="450" loading="eager" fetchpriority="high" decoding="async" />
         </picture>
       </div>
       <p class="pp-desc">What did I watch &mdash; and how has my taste changed year over year? Built an end-to-end personal media analytics dashboard in vanilla HTML, CSS and JavaScript over a Cloudflare Worker reading a D1 database, turning 380+ logged titles into calculated KPIs, derived metrics, year-over-year comparisons, dynamic filtering and interactive visualisations across eight views (the six dashboard pages plus Random Pick and Submit) - no framework and no build step.</p>
@@ -204,6 +205,7 @@
         <h2>Evidence</h2>
         <figure>
           <picture>
+            <source media="(max-width: 760px)" srcset="/project-content-dashboard-700.webp" type="image/webp" />
             <source srcset="/project-content-dashboard.webp" type="image/webp" />
             <img src="/project-content-dashboard.jpeg" alt="Content Tracking Dashboard live site" width="800" height="450" loading="lazy" decoding="async" />
           </picture>

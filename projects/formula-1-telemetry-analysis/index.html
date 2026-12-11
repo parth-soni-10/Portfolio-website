@@ -167,8 +167,9 @@
       </div>
       <div class="pp-media">
         <picture>
+          <source media="(max-width: 760px)" srcset="/project-f1-telemetry-700.webp" type="image/webp" />
           <source srcset="/project-f1-telemetry.webp" type="image/webp" />
-          <img src="/project-f1-telemetry.jpeg" alt="Lap time evolution chart showing tyre degradation and strategy windows across a race" width="800" height="450" loading="eager" decoding="async" />
+          <img src="/project-f1-telemetry.jpeg" alt="Lap time evolution chart showing tyre degradation and strategy windows across a race" width="800" height="450" loading="eager" fetchpriority="high" decoding="async" />
         </picture>
       </div>
       <p class="pp-desc">How did each driver gain or lose time, lap by lap? Built an end-to-end telemetry analytics pipeline using Python, FastF1, pandas, and NumPy to collect, clean, transform, and analyse race telemetry across the 2026 Formula 1 season, publishing weekly data-driven performance reports. Developed 9+ visualisation types including lap-time evolution, tyre strategy analysis, minisector dominance, cumulative lap delta, and sector performance, translating complex datasets into audience-friendly visual stories through 10+ published articles on Medium.</p>
@@ -204,6 +205,7 @@
         <h2>Evidence</h2>
         <figure>
           <picture>
+            <source media="(max-width: 760px)" srcset="/project-f1-telemetry-700.webp" type="image/webp" />
             <source srcset="/project-f1-telemetry.webp" type="image/webp" />
             <img src="/project-f1-telemetry.jpeg" alt="Lap time evolution chart showing tyre degradation and strategy windows across a race" width="800" height="450" loading="lazy" decoding="async" />
           </picture>

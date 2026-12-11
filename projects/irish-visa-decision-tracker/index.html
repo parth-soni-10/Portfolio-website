@@ -171,8 +171,9 @@
       </div>
       <div class="pp-media">
         <picture>
+          <source media="(max-width: 760px)" srcset="/project-visa-tracker-700.webp" type="image/webp" />
           <source srcset="/project-visa-tracker.webp" type="image/webp" />
-          <img src="/project-visa-tracker.jpeg" alt="Irish Visa Decision Tracker live site" width="800" height="450" loading="eager" decoding="async" />
+          <img src="/project-visa-tracker.jpeg" alt="Irish Visa Decision Tracker live site" width="800" height="450" loading="eager" fetchpriority="high" decoding="async" />
         </picture>
       </div>
       <p class="pp-desc">What has each Irish visa office decided &mdash; and how do decisions trend over time? A live public tracker of visa decisions from six Irish visa offices (New Delhi, Beijing, Abu Dhabi, Abuja, Ankara and Dublin), plus Stamp 1G and employment-permit processing dates. A scheduled Python scraper on GitHub Actions turns flat official reports into 61,154 searchable decision rows, with daily summaries, trends and a public correction ledger.</p>
@@ -207,6 +208,7 @@
         <h2>Evidence</h2>
         <figure>
           <picture>
+            <source media="(max-width: 760px)" srcset="/project-visa-tracker-700.webp" type="image/webp" />
             <source srcset="/project-visa-tracker.webp" type="image/webp" />
             <img src="/project-visa-tracker.jpeg" alt="Irish Visa Decision Tracker live site" width="800" height="450" loading="lazy" decoding="async" />
           </picture>

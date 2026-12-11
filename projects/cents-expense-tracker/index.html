@@ -169,8 +169,9 @@
       </div>
       <div class="pp-media">
         <picture>
+          <source media="(max-width: 760px)" srcset="/project-cents-expense-tracker-700.webp" type="image/webp" />
           <source srcset="/project-cents-expense-tracker.webp" type="image/webp" />
-          <img src="/project-cents-expense-tracker.jpeg" alt="cents. dashboard for December 2026: €203.60 spent of a €1,100 budget, a €797.35 balance, €12.50 in Tesco paper vouchers and the month's runway figures" width="1200" height="675" loading="eager" decoding="async" />
+          <img src="/project-cents-expense-tracker.jpeg" alt="cents. dashboard for December 2026: €203.60 spent of a €1,100 budget, a €797.35 balance, €12.50 in Tesco paper vouchers and the month's runway figures" width="1200" height="675" loading="eager" fetchpriority="high" decoding="async" />
         </picture>
       </div>
       <p class="pp-desc">Where did my money go this month &mdash; without my data leaving my device? Built a privacy-first personal expense tracker with no framework and no build step. Just vanilla ES modules. Type a plain-language entry like &ldquo;lidl groceries 4.47 revolut&rdquo; and it auto-parses amount, category, and payment method. Data stays on the device in localStorage, with optional cloud sync to a Cloudflare KV store and a private GitHub mirror as the backup copy, across separate profiles and locked behind a PIN or Face ID / fingerprint.</p>
@@ -204,6 +205,7 @@
         <h2>Evidence</h2>
         <figure>
           <picture>
+            <source media="(max-width: 760px)" srcset="/project-cents-expense-tracker-700.webp" type="image/webp" />
             <source srcset="/project-cents-expense-tracker.webp" type="image/webp" />
             <img src="/project-cents-expense-tracker.jpeg" alt="cents. dashboard for December 2026: €203.60 spent of a €1,100 budget, a €797.35 balance, €12.50 in Tesco paper vouchers and the month's runway figures" width="1200" height="675" loading="lazy" decoding="async" />
           </picture>

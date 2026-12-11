@@ -222,7 +222,8 @@
 
   // Read live, not once: the footer's switch can be flipped while this page is
   // open, and the next tab change should already honour it.
-  const reduceMotion = () => document.documentElement.dataset.motion === 'reduce';
+  const systemReduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = () => document.documentElement.dataset.motion === 'reduce' || systemReduce();
   const FLY_PX       = 200;   // matches Svelte fly x:200
   const DURATION_MS  = 300;   // matches Svelte fly duration:300
   const ROTATE_MS    = 4200;  // auto-rotate interval
@@ -328,6 +329,13 @@
   function stopTimer() {
     if (timer) { window.clearInterval(timer); timer = null; }
   }
+
+  /* The OS setting can turn on while this card is cycling: stop the loop then,
+     and only restart it if the page is actually being looked at. */
+  document.addEventListener('motionchange', (e) => {
+    if (!e.detail || e.detail.reduce) stopTimer();
+    else if (visible) startTimer();
+  });
 
   /* Pause while hovered / focused */
   card.addEventListener('mouseenter', stopTimer);
@@ -1084,7 +1092,8 @@
      Starts when the section scrolls into view, cycles every 7s, pauses
      while the pointer is over the section, and stops permanently on the
      first click or key press. Never runs under prefers-reduced-motion. */
-  const reduceMotion = () => document.documentElement.dataset.motion === 'reduce';
+  const reduceMotion = () => document.documentElement.dataset.motion === 'reduce' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const projectsSec  = document.getElementById('projects');
   const autoNote     = wrap.querySelector('.spot-autoplay-note');
   let interacted = false;
@@ -1206,6 +1215,10 @@
   const reduce = () => document.documentElement.dataset.motion === 'reduce';
 
   function apply(on, persist) {
+    // The OS ask wins: on a device that already asks for less motion this
+    // switch cannot turn the loops back on, so it stays checked and quiet.
+    const system = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (system) on = true;
     document.documentElement.dataset.motion = on ? 'reduce' : 'auto';
     btn.setAttribute('aria-checked', on ? 'true' : 'false');
     // The component's thumb is script-driven, so the global CSS above cannot
@@ -1217,6 +1230,15 @@
     try { localStorage.setItem(KEY, on ? 'reduce' : 'auto'); } catch (e) { /* private mode */ }
     document.dispatchEvent(new CustomEvent('motionchange', { detail: { reduce: on } }));
   }
+
+  // The OS can start asking for less motion while this page is open. The
+  // switch follows that answer, so it never shows "motion on" over a still page.
+  document.addEventListener('motionchange', (e) => {
+    const on = e.detail ? !!e.detail.reduce : reduce();
+    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (on) btn.setAttribute('data-ss-motion', 'off');
+    else btn.removeAttribute('data-ss-motion');
+  });
 
   // The markup ships off so a script-less visitor still gets the page; the
   // stored or OS answer is written here, before the component reads it.

@@ -1397,6 +1397,9 @@ body.is-splashing { overflow: hidden; }
     opacity: 1; transform: none; transition: none; will-change: auto;
   }
   .hero-line-in { animation: none !important; }
+  /* The strip sits at its start position: no loop, and no jump to the end of
+     one that the global .01ms duration would otherwise leave behind. */
+  .skill-ticker-track { animation: none !important; transform: none !important; transition: none !important; }
 }
 
 /* The same rules for the footer switch. A visitor can ask for the calm page on
@@ -1417,7 +1420,7 @@ html[data-motion="reduce"] .fade-up.visible {
 }
 html[data-motion="reduce"] .hero-line-in { animation: none !important; }
 /* The continuous loops are stopped outright rather than run 100,000x a second. */
-html[data-motion="reduce"] .skill-ticker-track { animation: none; }
+html[data-motion="reduce"] .skill-ticker-track { animation: none !important; transform: none !important; transition: none !important; }
 html[data-motion="reduce"] #splash { display: none; }
 /* Hover depth and the cursor tilt are movement too, not just decoration. */
 html[data-motion="reduce"] .dash-card:hover,
@@ -1569,7 +1572,7 @@ svg.icon {
 @media (hover: none), (prefers-reduced-motion: reduce) {
   .cert-card, .cert-card:hover { transform: none; }
   .cert-card::after, .dash-card::after { display: none; }
-  .skill-ticker-track { animation: none; }
+  .skill-ticker-track { animation: none !important; transform: none !important; transition: none !important; }
 }
 
 /* --- GlideSelect ---------------------------------------------------------- */

@@ -28,15 +28,35 @@
   } catch (e) {
     /* private mode: fall through to the OS */
   }
-  var decided = stored === 'reduce' || stored === 'auto';
+  var mq = null;
   var system = false;
   try {
-    system = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    system = mq.matches;
   } catch (e) {
     /* no matchMedia: the page simply starts with motion on */
   }
-  var reduce = decided ? stored === 'reduce' : system;
-  document.documentElement.dataset.motion = reduce ? 'reduce' : 'auto';
+  /* The operating system's ask is a hard floor: a stored "motion on" from the
+     footer switch cannot overrule it. A stored reduce still applies on a device
+     whose OS has no opinion. */
+  var settle = function () {
+    var reduce = system || stored === 'reduce';
+    document.documentElement.dataset.motion = reduce ? 'reduce' : 'auto';
+    return reduce;
+  };
+  settle();
+  /* The setting can change while the page is open - a loop that keeps running
+     is exactly what "reduce motion" is asking it not to do. Re-settle and tell
+     the page, the same event the footer switch sends. */
+  var onChange = function () {
+    try { system = mq.matches; } catch (e) { system = false; }
+    var reduce = settle();
+    document.dispatchEvent(new CustomEvent('motionchange', { detail: { reduce: reduce } }));
+  };
+  if (mq) {
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+  }
 
   var flipAsyncCss = function () {
     var sheets = document.querySelectorAll('link[data-async-css]');

@@ -306,7 +306,8 @@ const parsePanel = (chunk) => {
 
   const media = chunk.match(/<div class="sc-media">([\s\S]*?)<\/div>/)?.[1] ?? '';
   const img = media.match(/<img\b[^>]*>/)?.[0] ?? '';
-  const webp = media.match(/<source\b[^>]*srcset="([^"]+)"[^>]*type="image\/webp"/)?.[1] ?? null;
+  const webp = media.match(/<source\b(?![^>]*media=)[^>]*srcset="([^"]+)"[^>]*type="image\/webp"/)?.[1] ?? null;
+  const webpSmall = media.match(/<source\b[^>]*media="[^"]*"[^>]*srcset="([^"]+)"[^>]*type="image\/webp"/)?.[1] ?? null;
   const tags = [...(chunk.match(/<div class="sc-tags">([\s\S]*?)<\/div>/)?.[1] ?? '')
     .matchAll(/<span class="ptag">([\s\S]*?)<\/span>/g)].map((m) => collapse(m[1]));
 
@@ -330,6 +331,7 @@ const parsePanel = (chunk) => {
       ? {
           src: attr(img, /<img\b[^>]*>/, 'src'),
           webp,
+          webpSmall,
           alt: attr(img, /<img\b[^>]*>/, 'alt') ?? '',
           width: attr(img, /<img\b[^>]*>/, 'width') ?? '800',
           height: attr(img, /<img\b[^>]*>/, 'height') ?? '450',
@@ -479,8 +481,9 @@ const page = ({ project, previous, next, csp, referrer }) => {
   const media = project.media
     ? `      <div class="pp-media">
         <picture>
-${project.media.webp ? `          <source srcset="/${project.media.webp}" type="image/webp" />
-` : ''}          <img src="/${project.media.src}" alt="${escapeAttr(project.media.alt)}" width="${project.media.width}" height="${project.media.height}" loading="eager" decoding="async" />
+${project.media.webpSmall ? `          <source media="(max-width: 760px)" srcset="/${project.media.webpSmall}" type="image/webp" />
+` : ''}${project.media.webp ? `          <source srcset="/${project.media.webp}" type="image/webp" />
+` : ''}          <img src="/${project.media.src}" alt="${escapeAttr(project.media.alt)}" width="${project.media.width}" height="${project.media.height}" loading="eager" fetchpriority="high" decoding="async" />
         </picture>
       </div>
 `
@@ -504,7 +507,7 @@ ${outward
   const evidence = project.media
     ? `        <figure>
           <picture>
-${project.media.webp ? `            <source srcset="/${project.media.webp}" type="image/webp" />\n` : ''}            <img src="/${project.media.src}" alt="${escapeAttr(project.media.alt)}" width="${project.media.width}" height="${project.media.height}" loading="lazy" decoding="async" />
+${project.media.webpSmall ? `            <source media="(max-width: 760px)" srcset="/${project.media.webpSmall}" type="image/webp" />\n` : ''}${project.media.webp ? `            <source srcset="/${project.media.webp}" type="image/webp" />\n` : ''}            <img src="/${project.media.src}" alt="${escapeAttr(project.media.alt)}" width="${project.media.width}" height="${project.media.height}" loading="lazy" decoding="async" />
           </picture>
           <figcaption>${study.evidence}</figcaption>
         </figure>`

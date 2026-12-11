@@ -166,8 +166,9 @@
       </div>
       <div class="pp-media">
         <picture>
+          <source media="(max-width: 760px)" srcset="/project-tableau-700.webp" type="image/webp" />
           <source srcset="/project-tableau.webp" type="image/webp" />
-          <img src="/project-tableau.jpeg" alt="Tableau Public profile with published dashboards" width="800" height="450" loading="eager" decoding="async" />
+          <img src="/project-tableau.jpeg" alt="Tableau Public profile with published dashboards" width="800" height="450" loading="eager" fetchpriority="high" decoding="async" />
         </picture>
       </div>
       <p class="pp-desc">What happens when the viewer &mdash; not the chart &mdash; drives the exploration? Two dashboards published on Tableau Public: a customer analysis dashboard and a CO2 emissions view. Filters, parameters, and calculated fields let viewers explore the data themselves rather than just reading a chart &mdash; the customer analysis dashboard has collected 24 loves from the Tableau community.</p>
@@ -200,6 +201,7 @@
         <h2>Evidence</h2>
         <figure>
           <picture>
+            <source media="(max-width: 760px)" srcset="/project-tableau-700.webp" type="image/webp" />
             <source srcset="/project-tableau.webp" type="image/webp" />
             <img src="/project-tableau.jpeg" alt="Tableau Public profile with published dashboards" width="800" height="450" loading="lazy" decoding="async" />
           </picture>
