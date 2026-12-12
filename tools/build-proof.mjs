@@ -36,6 +36,9 @@ const readableDate = (iso) => {
 
 const loadChart = async (slug) => JSON.parse(await readFile(new URL(`data/projects/${slug}.json`, ROOT), 'utf8'));
 
+const DESCRIPTION =
+  'One printable A4 sheet: Parth Soni, data analyst in Dublin, his best numbers and twelve projects each with one figure and a link.';
+
 export const buildProof = async () => {
   const index = await readFile(new URL('index.html', ROOT), 'utf8');
   const csp = index.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i)?.[1];
@@ -84,15 +87,42 @@ export const buildProof = async () => {
        files the project charts are drawn from) and the #projects panels in
        index.html. Edit a figure in its data file, then run:
          node tools/build-proof.mjs
-       The CSP below is copied from index.html. This page carries no script and
-       no inline style, so it prints with nothing left to fail. -->
+       The CSP below is copied from index.html. This page carries no executable
+       script and no inline style (the one script element holds JSON-LD, which
+       is data and never runs), so it prints with nothing left to fail. -->
 
   <meta http-equiv="Content-Security-Policy" content="${csp}" />
   <meta name="referrer" content="${referrer}" />
-  <meta name="description" content="One printable A4 sheet: Parth Soni, data analyst in Dublin, his best numbers and twelve projects each with one figure and a link." />
+  <meta name="description" content="${DESCRIPTION}" />
   <link rel="canonical" href="${SITE}/proof/" />
   <meta name="theme-color" content="#ffffff" />
   <title>Proof sheet | Parth Soni</title>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          "@id": "${SITE}/proof/#webpage",
+          "url": "${SITE}/proof/",
+          "name": "Proof sheet",
+          "description": "${DESCRIPTION}",
+          "inLanguage": "en-IE",
+          "isPartOf": { "@id": "${SITE}/#website" },
+          "about": { "@id": "${SITE}/#parth-soni" },
+          "breadcrumb": { "@id": "${SITE}/proof/#breadcrumb" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "${SITE}/proof/#breadcrumb",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "${SITE}/" },
+            { "@type": "ListItem", "position": 2, "name": "Proof sheet", "item": "${SITE}/proof/" }
+          ]
+        }
+      ]
+    }
+  </script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="stylesheet" href="/proof.css" />

@@ -102,7 +102,9 @@ test("the proof sheet is one printable A4 page built from the same figures", () 
   assert.doesNotMatch(sheetCss, /font-size:\s*[0-9](\.\d+)?pt/, "no text prints smaller than 10pt");
   assert.match(sheetCss, /@media print[\s\S]*background:\s*#ffffff/, "print has no dark background");
 
-  assert.doesNotMatch(sheet, /<script\b/i, "the sheet needs no script");
+  // The one script block is JSON-LD: data, never executed. Nothing else runs here.
+  const executableScripts = sheet.match(/<script\b(?![^>]*\bapplication\/ld\+json\b)/gi) ?? [];
+  assert.deepEqual(executableScripts, [], "the sheet needs no executable script");
   assert.doesNotMatch(sheet, /<style\b/i, "the sheet carries no inline style");
 
   for (const project of projects) {

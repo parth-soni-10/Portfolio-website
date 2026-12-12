@@ -9,8 +9,9 @@
        files the project charts are drawn from) and the #projects panels in
        index.html. Edit a figure in its data file, then run:
          node tools/build-proof.mjs
-       The CSP below is copied from index.html. This page carries no script and
-       no inline style, so it prints with nothing left to fail. -->
+       The CSP below is copied from index.html. This page carries no executable
+       script and no inline style (the one script element holds JSON-LD, which
+       is data and never runs), so it prints with nothing left to fail. -->
 
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self' https://api.github.com https://contenttrackerdashboard.pages.dev https://cloudflareinsights.com; base-uri 'self'; form-action 'none'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -18,6 +19,32 @@
   <link rel="canonical" href="https://parth-portfolio-wb.pages.dev/proof/" />
   <meta name="theme-color" content="#ffffff" />
   <title>Proof sheet | Parth Soni</title>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          "@id": "https://parth-portfolio-wb.pages.dev/proof/#webpage",
+          "url": "https://parth-portfolio-wb.pages.dev/proof/",
+          "name": "Proof sheet",
+          "description": "One printable A4 sheet: Parth Soni, data analyst in Dublin, his best numbers and twelve projects each with one figure and a link.",
+          "inLanguage": "en-IE",
+          "isPartOf": { "@id": "https://parth-portfolio-wb.pages.dev/#website" },
+          "about": { "@id": "https://parth-portfolio-wb.pages.dev/#parth-soni" },
+          "breadcrumb": { "@id": "https://parth-portfolio-wb.pages.dev/proof/#breadcrumb" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "https://parth-portfolio-wb.pages.dev/proof/#breadcrumb",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://parth-portfolio-wb.pages.dev/" },
+            { "@type": "ListItem", "position": 2, "name": "Proof sheet", "item": "https://parth-portfolio-wb.pages.dev/proof/" }
+          ]
+        }
+      ]
+    }
+  </script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="stylesheet" href="/proof.css" />
