@@ -491,7 +491,15 @@
       });
   }
 
-  renderContributionGraph();
+  /* The read starts once the page has painted. It competes for the same
+     connection the hero's stylesheet and fonts need, and this card sits below
+     the first screen at every width the site is read at - so the first paint
+     comes first, and the graph follows on the next idle moment. A reader who
+     arrives on #connect directly gets the same picture a moment later. */
+  const whenIdle = (fn) =>
+    ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 240));
+  if (document.readyState === 'complete') whenIdle(renderContributionGraph);
+  else window.addEventListener('load', () => whenIdle(renderContributionGraph), { once: true });
 
   /* Init */
   positionIndicator(true);
@@ -980,7 +988,14 @@
     updateSubs(current);
   }
 
-  ensureData(); /* start the store fetch immediately, not on first scroll */
+  /* The store read starts once the page has painted. It is a 90 KB answer for
+     a section five screens down, and it competes for the same connection the
+     hero's stylesheet and fonts need; the section still fills on its first
+     scroll into view, which is where `init()` runs. */
+  const whenIdle = (fn) =>
+    ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 240));
+  if (document.readyState === 'complete') whenIdle(ensureData);
+  else window.addEventListener('load', () => whenIdle(ensureData), { once: true });
 
   if (reduceMotion()) {
     init(false);
