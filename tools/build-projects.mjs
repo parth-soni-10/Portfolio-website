@@ -36,7 +36,7 @@ import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-import { SITE, YEAR, readableDate } from './site-meta.mjs';
+import { SITE, YEAR, mailto, readableDate } from './site-meta.mjs';
 
 const ROOT = new URL('..', import.meta.url);
 
@@ -686,7 +686,7 @@ ${navLink(next, 'next')}
       <div class="pp-footer-links">
         <a href="/">Portfolio</a>
         <a href="/#projects">All projects</a>
-        <a href="mailto:soni.soni.parth@gmail.com">Get in touch</a>
+        <a href="${mailto()}">Get in touch</a>
       </div>
     </div>
   </footer>

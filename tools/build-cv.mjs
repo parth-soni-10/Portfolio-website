@@ -28,7 +28,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 import { buildAll } from './build-projects.mjs';
-import { SITE, MONTHS } from './site-meta.mjs';
+import { SITE, MONTHS, EMAIL, mailto } from './site-meta.mjs';
 
 const ROOT = new URL('..', import.meta.url);
 
@@ -39,8 +39,8 @@ const ROLE = 'Data Analyst';
 const CONTACT = [
   [
     ['Dublin, Ireland', null],
-    ['soni.soni.parth@gmail.com', 'mailto:soni.soni.parth@gmail.com'],
-    ['parth-portfolio-wb.pages.dev', SITE],
+    [EMAIL, mailto()],
+    [new URL(SITE).host, SITE],
   ],
   [
     ['linkedin.com/in/parth-soni-1a6025191', 'https://www.linkedin.com/in/parth-soni-1a6025191/'],

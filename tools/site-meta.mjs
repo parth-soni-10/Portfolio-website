@@ -17,6 +17,10 @@ export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', '
 /** The year the footer copyright and "Updated …" lines say. */
 export const YEAR = 2026;
 
+/** The one contact address and the one way a mail link is built. */
+export const EMAIL = 'soni.soni.parth@gmail.com';
+export const mailto = (address = EMAIL) => `mailto:${address}`;
+
 /** "2026-12-14" → "14 December 2026". */
 export const readableDate = (iso) => {
   const [year, month, day] = iso.split('-').map(Number);
