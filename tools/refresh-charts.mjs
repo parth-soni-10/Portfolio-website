@@ -9,7 +9,9 @@
  * the Content Tracking Dashboard's watchlist. For those the numbers are fetched
  * and counted here, by the same rule the page's text explains, so a figure is
  * never typed by hand and never drifts in method — only in time, which `readOn`
- * records.
+ * records. `readOn` moves only when a figure moves: a week in which the source
+ * reads the same writes nothing and leaves the date as it was, so a run that
+ * finds nothing can say so instead of faking a change with a new date.
  *
  * The files it writes, and where each number comes from:
  *
@@ -28,9 +30,11 @@
  * output. Those files are curated by hand and this job does not pretend
  * otherwise.
  *
- * A source that does not answer is a failure: nothing is written, the run exits
- * 1, and the message names the URL. A failed fetch never becomes a zero, which
- * is the one way a refresh job can quietly make a chart lie.
+ * A source that does not answer is a failure: nothing is written — not even the
+ * files a source before it did answer for — the run exits 1, and the message
+ * names the URL. A failed fetch never becomes a zero, which is the one way a
+ * refresh job can quietly make a chart lie, and a half-refreshed set of charts
+ * is not left behind on disk either.
  *
  *   --check   report whether every file still matches its source; write
  *             nothing, exit 1 when any of them is stale
@@ -379,44 +383,55 @@ const CURATED = {
 async function main() {
   const check = process.argv.includes('--check');
   const failures = [];
-  const changes = [];
+  const pending = [];
 
   for (const [slug, build] of SOURCES) {
     const path = `data/projects/${slug}.json`;
     try {
       const existing = JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), 'utf8'));
-      const next = chart(existing, await build(existing));
-      const text = JSON.stringify(next, null, 2) + '\n';
+      const built = chart(existing, await build(existing));
+      const headline = `${built.headline.value} ${built.headline.label}`;
       const current = await readFile(new URL(`../${path}`, import.meta.url), 'utf8');
-      if (text === current) {
-        console.log(`✓ ${slug} — current`);
+
+      /* Compare the figures, not the clock: the same source read on a later day
+         is the same chart, so it keeps the `readOn` already committed and
+         nothing is written. Only a figure that moved takes today's date. */
+      const unchanged = JSON.stringify({ ...built, readOn: existing.readOn }, null, 2) + '\n';
+      if (unchanged === current) {
+        console.log(`✓ ${slug} — current (read ${existing.readOn})`);
         continue;
       }
-      const headline = `${next.headline.value} ${next.headline.label}`;
+
       if (check) {
         console.error(`✗ ${slug} is stale — the source now reads: ${headline}`);
         failures.push(slug);
         continue;
       }
-      await writeFile(new URL(`../${path}`, import.meta.url), text);
-      console.log(`✓ ${slug} — rewrote ${path}: ${headline}`);
-      changes.push(slug);
+      pending.push({ path, text: JSON.stringify(built, null, 2) + '\n', slug, headline });
     } catch (e) {
       console.error(`✗ ${slug}: ${e.message}`);
       failures.push(slug);
     }
   }
 
+  /* Nothing is written until every source has answered, so the failure message
+     below is true: a source that timed out leaves all five files as they were. */
+  if (failures.length) {
+    console.error(`\n✗ ${failures.length} source(s) failed: ${failures.join(', ')}`);
+    console.error('  nothing was written — every chart keeps its last good figures');
+    return 1;
+  }
+
+  for (const { path, text, slug, headline } of pending) {
+    await writeFile(new URL(`../${path}`, import.meta.url), text);
+    console.log(`✓ ${slug} — rewrote ${path}: ${headline}`);
+  }
+
   for (const [slug, why] of Object.entries(CURATED)) {
     console.log(`· ${slug} — left alone: ${why}`);
   }
 
-  if (failures.length) {
-    console.error(`\n✗ ${failures.length} source(s) failed: ${failures.join(', ')}`);
-    console.error('  nothing was written — a chart keeps its last good figures');
-    return 1;
-  }
-  console.log(`\n${changes.length} file(s) rewritten, ${SOURCES.length - changes.length} already current.`);
+  console.log(`\n${pending.length} file(s) rewritten, ${SOURCES.length - pending.length} already current.`);
   return 0;
 }
 

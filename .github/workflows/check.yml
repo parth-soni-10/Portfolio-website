@@ -43,10 +43,20 @@ jobs:
           node --check tools/build-proof.mjs
           node --check project-chart.js
           node --check tools/check-css.mjs
+          node --check tools/check-headers.mjs
           node --check tools/check-browser.mjs
           node --check tools/check-live.mjs
           node --check tools/refresh-charts.mjs
           node --check tools/build-cv.mjs
+          node --check tools/check-workflows.mjs
+
+      # A workflow is YAML, so nothing parses it until GitHub runs it: `Refresh
+      # snapshots` failed on four Monday mornings in a row calling a tool that
+      # was never written, and no check here could say so. This reads every
+      # workflow, and fails when one names a tool or an npm script that the
+      # repository does not have - or a tool that the step above does not parse.
+      - name: Check the workflows only call files this repository has
+        run: node tools/check-workflows.mjs
 
       # The Content-Security-Policy exists twice on purpose: a <meta> tag cannot
       # carry frame-ancestors, so _headers holds the full set and index.html

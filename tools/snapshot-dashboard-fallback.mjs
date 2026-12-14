@@ -82,7 +82,6 @@ async function main() {
 
   const built = buildLive(await res.json());
   const taken = new Date().toISOString().slice(0, 10);
-  const next = literal(built, taken);
 
   const source = await readFile(SCRIPT, 'utf8');
   const from = source.indexOf(START_MARK);
@@ -101,18 +100,22 @@ async function main() {
     `${all.hours.toLocaleString('en-US')} hours · ${built.genres.length} genres · ` +
     `${built.yearOrder.length} years (${built.yearOrder.join(', ')})`;
 
-  if (current === next.trim()) {
-    console.log(`✓ snapshot already current — ${summary}`);
+  /* `taken` is the day the figures last moved, not the day this ran. Compare
+     against the committed date first, so a run that reads the same figures
+     writes nothing and does not fake a change with a new stamp. */
+  const committed = (current.match(/"taken":\s*"([^"]+)"/) || [])[1] || 'unknown date';
+  if (current === literal(built, committed).trim()) {
+    console.log(`✓ snapshot already current — taken ${committed}: ${summary}`);
     return 0;
   }
 
   if (check) {
-    const committed = (current.match(/"taken":\s*"([^"]+)"/) || [])[1] || 'unknown date';
     console.error(`✗ snapshot is stale — committed ${committed}; the store now holds ${taken}: ${summary}`);
     console.error('  run: node tools/snapshot-dashboard-fallback.mjs');
     return 1;
   }
 
+  const next = literal(built, taken);
   await writeFile(SCRIPT, source.slice(0, from + START_MARK.length) + '\n' + next + '\n' + source.slice(to));
   console.log(`✓ snapshot refreshed from the store — ${summary}`);
   console.log('  written into script.js');
