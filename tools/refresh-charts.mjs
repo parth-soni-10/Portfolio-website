@@ -5,8 +5,8 @@
  *
  * Each project page draws one small chart from `data/projects/<slug>.json`. Some
  * of those files describe a source this job can read: a repository's own data
- * file, a set of dataset files, a release's asset sizes, the Medium feed, and
- * the Content Tracking Dashboard's watchlist. For those the numbers are fetched
+ * file, a set of dataset files, a release's asset sizes, and the Content
+ * Tracking Dashboard's watchlist. For those the numbers are fetched
  * and counted here, by the same rule the page's text explains, so a figure is
  * never typed by hand and never drifts in method — only in time, which `readOn`
  * records. `readOn` moves only when a figure moves: a week in which the source
@@ -22,7 +22,6 @@
  *                               workbook (header included, so the rule is one
  *                               rule for both)
  *   herbarium-expense-tracker   the APK in each GitHub release, in MB
- *   formula-1-telemetry-analysis  the Medium feed, articles per month
  *   content-tracking-dashboard  the watchlist endpoint, hours per year
  *
  * A chart whose source is an app endpoint with its own shape — the visa
@@ -47,10 +46,8 @@
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { inflateRawSync } from 'node:zlib';
-import medium from '../medium-feed.js';
 import aggregate from '../dash-aggregate.js';
 
-const { FEED_SOURCE, parseFeed } = medium;
 const { buildLive, MONTH_NAMES } = aggregate;
 
 const UA = { 'user-agent': 'parth-portfolio-wb/1.0 (+chart refresh)' };
@@ -272,35 +269,6 @@ async function herbarium(existing) {
   });
 }
 
-/** Articles per month, from the feed the callout reads. */
-async function formulaOne(existing) {
-  const xml = await getText(FEED_SOURCE, "Medium's feed");
-  const posts = parseFeed(xml).filter((p) => p.pubDate);
-  if (posts.length < 2) throw new Error(`the feed carried ${posts.length} dated article(s) — ${FEED_SOURCE}`);
-  const byMonth = new Map();
-  for (const post of posts) {
-    const key = post.pubDate.slice(0, 7);
-    byMonth.set(key, (byMonth.get(key) || 0) + 1);
-  }
-  const months = [...byMonth.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-  const dates = posts.map((p) => p.pubDate).sort();
-  const first = shortDate(dates[0].replace(' ', 'T') + 'Z');
-  const last = shortDate(dates[dates.length - 1].replace(' ', 'T') + 'Z');
-  return chart(existing, {
-    question: 'How often does a race weekend become a published analysis?',
-    kind: 'bar',
-    unit: 'articles',
-    headline: { value: String(posts.length), label: `race analyses published between ${first} and ${last}` },
-    note: `The feed carries the ${posts.length} newest pieces, so it shows these weeks and not the whole season.`,
-    source: `The Medium feed for @soni.soni.parth: ${posts.length} articles, ${first} to ${last}.`,
-    sourceUrl: 'https://medium.com/@soni.soni.parth',
-    points: months.map(([key, value]) => {
-      const [y, m] = key.split('-').map(Number);
-      return { label: `${MONTHS[m - 1]} ${y}`, value, display: num(value) };
-    }),
-  });
-}
-
 /** Hours logged per year, from the store the dashboard reads. */
 async function contentTracker(existing) {
   const url = `${WATCHLIST}?_ts=${Date.now()}`;
@@ -365,7 +333,6 @@ const SOURCES = [
   ['csnl-module-picker', csnl],
   ['excel-python-eda', excel],
   ['herbarium-expense-tracker', herbarium],
-  ['formula-1-telemetry-analysis', formulaOne],
   ['content-tracking-dashboard', contentTracker],
 ];
 
