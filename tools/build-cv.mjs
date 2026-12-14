@@ -28,10 +28,9 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 import { buildAll } from './build-projects.mjs';
+import { SITE, MONTHS } from './site-meta.mjs';
 
 const ROOT = new URL('..', import.meta.url);
-const SITE = 'https://parth-portfolio-wb.pages.dev';
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /* ------------------------------------------------------------------ content */
 

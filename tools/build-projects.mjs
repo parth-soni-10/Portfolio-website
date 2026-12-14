@@ -36,8 +36,9 @@ import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
+import { SITE, readableDate } from './site-meta.mjs';
+
 const ROOT = new URL('..', import.meta.url);
-const SITE = 'https://parth-portfolio-wb.pages.dev';
 
 /** panel id → slug. URLs, so never derive these from a title. */
 const SLUGS = {
@@ -390,10 +391,16 @@ const header = () => `  <header id="site-header">
  * project without figures says so in its own file (kind: "list") rather than
  * going quietly missing from the generator's output.
  */
-const loadChart = async (slug) => {
+/** The three shapes a chart file may describe. A typo used to render as a bar. */
+const CHART_KINDS = ['bar', 'line', 'list'];
+
+export const loadChart = async (slug) => {
   const raw = await readIfExists(`data/projects/${slug}.json`);
   if (!raw) throw new Error(`no chart data at data/projects/${slug}.json`);
   const chart = JSON.parse(raw);
+  if (!CHART_KINDS.includes(chart.kind)) {
+    throw new Error(`${slug}: chart kind "${chart.kind}" is not one of ${CHART_KINDS.join(', ')}`);
+  }
   if (!chart.question || !chart.question.trim().endsWith('?')) {
     throw new Error(`${slug}: the chart title is not a question`);
   }
@@ -411,12 +418,6 @@ const loadChart = async (slug) => {
     if (!point.label || !point.display) throw new Error(`${slug}: a point has no label or display value`);
   }
   return chart;
-};
-
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const readableDate = (iso) => {
-  const [year, month, day] = iso.split('-').map(Number);
-  return `${day} ${MONTHS[month - 1]} ${year}`;
 };
 
 /**
@@ -463,6 +464,11 @@ const page = ({ project, previous, next, csp, referrer, chart }) => {
   const meta = PROJECT_META[project.slug];
   if (!meta) throw new Error(`no PROJECT_META entry for ${project.slug}`);
   if (!CASE_STUDIES[project.slug]) throw new Error(`no CASE_STUDIES entry for ${project.slug}`);
+  // Only a SoftwareApplication reads these two, so a CreativeWork that carried
+  // them would lose them without a word. Say so instead of dropping them.
+  if (meta.type !== 'SoftwareApplication' && (meta.category || meta.operatingSystem)) {
+    throw new Error(`${project.slug}: a ${meta.type} does not publish category or operatingSystem — remove them`);
+  }
   const summaryText = meta.description || summarise(decode(project.description));
   const summary = escapeAttr(summaryText);
   const ogTitle = escapeAttr(`${decode(project.title)} - Parth Soni`);
@@ -818,7 +824,9 @@ const main = async () => {
 
   if (!check) {
     for (const [path] of pages) console.log(`wrote ${path}`);
-    for (const problem of await sitemapProblems(projects)) console.warn(`warning: ${problem}`);
+    // A page the sitemap does not list is a page search engines are not told
+    // about, so a short sitemap is a failure in write mode too, not a warning.
+    problems.push(...(await sitemapProblems(projects)));
   }
 
   if (problems.length) {

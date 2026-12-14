@@ -3,16 +3,25 @@
  * Checks every external link this site publishes.
  *
  * Reads every HTML surface, collects the http(s) links in `href`, asks each
- * host for the page and fails on a response that is not a success.
+ * host for the page and fails when the final status is not 200.
+ *
+ * This is the one check that sees a link leaving the site. `check-live` reads
+ * the sitemap's own pages and the files they load, so a dead address in the
+ * "Things I built" block passed every job. This job runs in CI (a separate job
+ * in check.yml, because it needs the network and the rest does not).
+ *
+ * A slow or unsteady host gets two more tries, each with a short time limit, and
+ * only the last answer is judged: one request that timed out is not a dead link.
+ *
+ * The site's own origin is skipped: `check-live` already opens every page the
+ * sitemap publishes, and those pages answer from this deployment, not from the
+ * host an outside link points at.
  *
  * Some hosts answer a scripted request with a bot block instead of a page.
  * That is the host's choice, not a dead link. Each entry below names the
  * statuses that host returns to a script and why it does so, and only those
  * statuses are skipped: a 404 from the same host still fails the check. Never
  * widen an entry to "this host is fine" - the returned status is the evidence.
- *
- * CI does not run this: it needs the network, and the workflows here do not.
- * Run it by hand after changing a link: `node tools/check-links.mjs`.
  */
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -21,8 +30,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const UA =
   'Mozilla/5.0 (compatible; parth-portfolio-link-check/1.0; +https://parth-portfolio-wb.pages.dev/)';
-const TIMEOUT_MS = 15000;
+const TIMEOUT_MS = 10000;
+const ATTEMPTS = 3;
 const CONCURRENCY = 6;
+const SITE_ORIGIN = 'https://parth-portfolio-wb.pages.dev';
 
 const BOT_BLOCKED = new Map([
   [
@@ -62,6 +73,7 @@ async function collect(list) {
     }
     for (const match of html.matchAll(/\bhref="(https?:\/\/[^"]+)"/g)) {
       const url = match[1].replace(/&amp;/g, '&');
+      if (url.startsWith(SITE_ORIGIN)) continue;
       if (!links.has(url)) links.set(url, new Set());
       links.get(url).add(page);
     }
@@ -77,7 +89,8 @@ function allowEntry(url) {
   return null;
 }
 
-async function check(url) {
+/** One request, with a short time limit. Returns the status, or how it ended. */
+async function attempt(url) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
@@ -88,18 +101,31 @@ async function check(url) {
     });
     // The status is all this check needs; do not download the body.
     if (response.body) await response.body.cancel().catch(() => {});
-    const status = response.status;
-    if (status >= 200 && status < 300) return { url, status, result: 'ok' };
-    const allowed = allowEntry(url);
-    if (allowed && allowed.codes.includes(status)) {
-      return { url, status, result: 'skip', why: allowed.why };
-    }
-    return { url, status, result: 'fail', allowedHost: Boolean(allowed) };
+    return response.status;
   } catch (error) {
-    return { url, status: error.name === 'AbortError' ? 'timeout' : 'error', result: 'fail' };
+    return error.name === 'AbortError' ? 'timeout' : 'error';
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** The first answer that is final; a timeout, a 429 or a 5xx gets two retries. */
+async function check(url) {
+  let status = null;
+  let tries = 0;
+  for (let n = 1; n <= ATTEMPTS; n++) {
+    tries = n;
+    status = await attempt(url);
+    const final = typeof status === 'number' && status !== 429 && status < 500;
+    if (final) break;
+    if (n < ATTEMPTS) await new Promise((r) => setTimeout(r, 500 * n));
+  }
+  if (status === 200) return { url, status, tries, result: 'ok' };
+  const allowed = allowEntry(url);
+  if (allowed && allowed.codes.includes(status)) {
+    return { url, status, tries, result: 'skip', why: allowed.why };
+  }
+  return { url, status, tries, result: 'fail', allowedHost: Boolean(allowed) };
 }
 
 async function pool(items, worker) {
@@ -128,7 +154,7 @@ for (const r of results) {
   console.log(`${mark} ${String(r.status).padEnd(5)} ${r.url}`);
   if (r.why) console.log(`     ${r.why}`);
   if (r.result === 'fail') {
-    console.log(`     used on: ${[...links.get(r.url)].join(', ')}`);
+    console.log(`     after ${r.tries} ${r.tries === 1 ? 'try' : 'tries'}, used on: ${[...links.get(r.url)].join(', ')}`);
     if (r.allowedHost) {
       console.log('     allow-listed host, but this status is not its bot block - the link is broken.');
     }
