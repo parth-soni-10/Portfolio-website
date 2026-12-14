@@ -42,6 +42,8 @@ jobs:
           node --check tools/build-projects.mjs
           node --check tools/build-proof.mjs
           node --check project-chart.js
+          node --check tools/check-css.mjs
+          node --check tools/check-browser.mjs
 
       # The Content-Security-Policy exists twice on purpose: a <meta> tag cannot
       # carry frame-ancestors, so _headers holds the full set and index.html
@@ -50,6 +52,13 @@ jobs:
       # site breaks in ways that are hard to read — so the drift is checked.
       - name: Check the two CSP copies are still in step
         run: node tools/check-headers.mjs
+
+      # A class a page names with no rule behind it is a typo or a rename half
+      # done, and it is invisible: the element just goes unstyled. The reverse
+      # list (rules no page names) is printed, not failed on - it moves with
+      # design work. Run-time classes are named in the tool's RUNTIME list.
+      - name: Check the pages and the stylesheets agree on their classes
+        run: node tools/check-css.mjs
 
       # projects/<slug>/index.html is generated from the #projects panels in
       # index.html, so a panel edit without a rebuild leaves a page that quietly
