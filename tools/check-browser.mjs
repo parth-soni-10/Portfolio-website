@@ -219,7 +219,14 @@ async function launch() {
   const ws = connectWs(target.webSocketDebuggerUrl);
   await ws.ready;
   const session = devtoolsSession(ws);
-  const stop = () => { try { ws.close(); } catch {} proc.kill('SIGKILL'); rmSync(profile, { recursive: true, force: true }); };
+  /* Chrome keeps writing its profile for a moment after the kill, so a plain
+     recursive delete can throw ENOTEMPTY - and a cleanup error must never turn
+     a passing check red. Retry, then give up quietly. */
+  const stop = () => {
+    try { ws.close(); } catch { /* already gone */ }
+    try { proc.kill('SIGKILL'); } catch { /* already gone */ }
+    try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* a temp file is not a failure */ }
+  };
   return { ...session, stop };
 }
 
