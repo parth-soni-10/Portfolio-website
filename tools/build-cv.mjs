@@ -375,8 +375,14 @@ export const buildCv = async () => {
      from page 1 rather than jumping to a fresh page, so neither page is left
      half empty - a two-page CV that ends on a quarter page reads as padding. */
   doc.heading('Selected projects');
+  /* The newest figure read date, taken from the data files below. It is the
+     date the footer carries instead of the clock: a build is what turns
+     data/projects/ into this PDF, so a clock-stamped file would make `--check`
+     fail every day without a single fact having changed. */
+  let newestRead = '';
   for (const project of projects) {
     const chart = JSON.parse(await readFile(new URL(`data/projects/${project.slug}.json`, ROOT), 'utf8'));
+    if (chart.readOn > newestRead) newestRead = chart.readOn;
     const link = liveLink(project);
     // One project is one block: its title, its figure, its stack and its link
     // stay together, so a page break never leaves a link on the next page.
@@ -399,8 +405,8 @@ export const buildCv = async () => {
   doc.rule();
   doc.text(`Portfolio and live links: ${SITE.replace('https://', '')}`, { size: 8.2, color: MUTED });
   doc.y -= 10;
-  const built = new Date().toISOString().slice(0, 10).split('-').map(Number);
-  doc.text(`Built from this portfolio on ${built[2]} ${MONTHS[built[1] - 1]} ${built[0]}.`, { size: 7.8, color: MUTED });
+  const built = newestRead.split('-').map(Number);
+  doc.text(`Figures read on ${built[2]} ${MONTHS[built[1] - 1]} ${built[0]}.`, { size: 7.8, color: MUTED });
 
   return doc.toBuffer();
 };
