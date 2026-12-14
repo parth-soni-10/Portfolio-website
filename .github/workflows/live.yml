@@ -1,0 +1,44 @@
+name: Live
+
+# The checks that need the deployed site, not the files: a real browser driving
+# the home page, and (below) every published page answering 200 with its assets.
+#
+# They run after a push to main, because that push is the deploy: Cloudflare
+# Pages builds the staged directory in about a minute. The browser step retries
+# three times with a pause, so a check that lands while the new build is still
+# being served does not fail the run - and a page that is really broken fails
+# all three.
+#
+# They are not in check.yml on purpose: that workflow must pass before a merge,
+# and nothing about a pre-merge run can prove what the live site does.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 6 * * *' # once a day, to catch a host or an upstream drifting
+  workflow_dispatch: {}
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # GitHub's ubuntu runners ship Google Chrome, which is what
+      # tools/check-browser.mjs drives through the DevTools protocol. No
+      # dependencies, no npm install: the client is written in the tool.
+      - name: Check the live home page in a browser
+        run: |
+          for attempt in 1 2 3; do
+            if npm run --silent check:browser; then exit 0; fi
+            echo "attempt $attempt failed; the Pages build may still be landing"
+            sleep 30
+          done
+          exit 1

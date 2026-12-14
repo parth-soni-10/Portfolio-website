@@ -1,0 +1,352 @@
+#!/usr/bin/env node
+/**
+ * Does script.js still work on a real browser?
+ *
+ * Every other check in this repo reads files. None of them would notice the
+ * page shipping with a script that throws on line 3: the HTML is valid, the CSS
+ * is whole, the tests pass, and the live site is a blank dashboard. This one
+ * opens the page in Chrome and drives it the way a visitor does - scrolls to
+ * the dashboard, opens the menu, waits for the reads to land - then prints what
+ * it saw and exits non-zero if anything did not happen.
+ *
+ * It talks to Chrome over the DevTools protocol with a WebSocket written here
+ * in about eighty lines, because the repository has no dependencies and CI pins
+ * Node 20 (which has no global WebSocket). Chrome is found through CHROME_BIN,
+ * then the usual paths; GitHub's ubuntu runners ship Google Chrome.
+ *
+ * Run it against the live site (its default), or a local one:
+ *
+ *   node tools/check-browser.mjs
+ *   node tools/check-browser.mjs --url http://127.0.0.1:8788/
+ *
+ * It waits for each value (polls until the page answers, up to a timeout); it
+ * never sleeps a fixed number of seconds and hopes. That matters because the
+ * dashboard and the calendar fill from two reads that start after `load`.
+ */
+import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import net from 'node:net';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+const LIVE = 'https://parth-portfolio-wb.pages.dev/';
+const argUrl = process.argv.indexOf('--url');
+const URL_UNDER_TEST = argUrl > -1 ? process.argv[argUrl + 1] : LIVE;
+const WAIT_MS = 25000;
+
+/* ── Chrome ─────────────────────────────────────────────────────────────── */
+
+function findChrome() {
+  const candidates = [
+    process.env.CHROME_BIN,
+    process.env.CHROME_PATH,
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  ].filter(Boolean);
+  for (const c of candidates) if (existsSync(c)) return c;
+  throw new Error(
+    'no Chrome found: set CHROME_BIN to a Chrome or Chromium binary (CI runners have /usr/bin/google-chrome)',
+  );
+}
+
+/* ── A WebSocket client, just enough of RFC 6455 for the DevTools protocol ── */
+
+function connectWs(url) {
+  const { hostname, port, pathname, search } = new URL(url);
+  const key = randomBytes(16).toString('base64');
+  const socket = net.connect(Number(port), hostname);
+  socket.setNoDelay(true);
+
+  let buffer = Buffer.alloc(0);
+  let handshakeDone = false;
+  const handlers = { message: () => {}, close: () => {} };
+
+  socket.on('data', (chunk) => {
+    buffer = Buffer.concat([buffer, chunk]);
+    if (!handshakeDone) {
+      const end = buffer.indexOf('\r\n\r\n');
+      if (end === -1) return;
+      const head = buffer.subarray(0, end).toString('latin1');
+      if (!/^HTTP\/1\.1 101/.test(head)) throw new Error(`WebSocket handshake failed: ${head.split('\r\n')[0]}`);
+      buffer = buffer.subarray(end + 4);
+      handshakeDone = true;
+    }
+    for (;;) {
+      if (buffer.length < 2) return;
+      const opcode = buffer[0] & 0x0f;
+      const masked = (buffer[1] & 0x80) !== 0;
+      let len = buffer[1] & 0x7f;
+      let offset = 2;
+      if (len === 126) {
+        if (buffer.length < 4) return;
+        len = buffer.readUInt16BE(2);
+        offset = 4;
+      } else if (len === 127) {
+        if (buffer.length < 10) return;
+        len = Number(buffer.readBigUInt64BE(2));
+        offset = 10;
+      }
+      const maskLen = masked ? 4 : 0;
+      if (buffer.length < offset + maskLen + len) return;
+      const mask = masked ? buffer.subarray(offset, offset + 4) : null;
+      const payload = Buffer.from(buffer.subarray(offset + maskLen, offset + maskLen + len));
+      if (mask) for (let i = 0; i < payload.length; i++) payload[i] ^= mask[i & 3];
+      buffer = buffer.subarray(offset + maskLen + len);
+      if (opcode === 0x1) handlers.message(payload.toString('utf8'));
+      else if (opcode === 0x8) { handlers.close(); socket.end(); return; }
+      else if (opcode === 0x9) sendFrame(0xa, payload);
+    }
+  });
+
+  function sendFrame(opcode, payload) {
+    const data = Buffer.from(payload);
+    const mask = randomBytes(4);
+    const len = data.length;
+    let header;
+    if (len < 126) header = Buffer.from([0x80 | opcode, 0x80 | len]);
+    else if (len < 65536) {
+      header = Buffer.alloc(4);
+      header[0] = 0x80 | opcode; header[1] = 0x80 | 126; header.writeUInt16BE(len, 2);
+    } else {
+      header = Buffer.alloc(10);
+      header[0] = 0x80 | opcode; header[1] = 0x80 | 127; header.writeBigUInt64BE(BigInt(len), 2);
+    }
+    const masked = Buffer.from(data);
+    for (let i = 0; i < masked.length; i++) masked[i] ^= mask[i & 3];
+    socket.write(Buffer.concat([header, mask, masked]));
+  }
+
+  const ready = new Promise((resolve, reject) => {
+    socket.on('connect', () => {
+      socket.write(
+        `GET ${pathname}${search} HTTP/1.1\r\n` +
+        `Host: ${hostname}:${port}\r\n` +
+        'Upgrade: websocket\r\nConnection: Upgrade\r\n' +
+        `Sec-WebSocket-Key: ${key}\r\nSec-WebSocket-Version: 13\r\n\r\n`,
+        'latin1',
+      );
+      const wait = setInterval(() => {
+        if (handshakeDone) { clearInterval(wait); resolve(); }
+      }, 10);
+      setTimeout(() => { clearInterval(wait); reject(new Error('WebSocket handshake timed out')); }, 10000);
+    });
+    socket.on('error', reject);
+    socket.on('close', () => handlers.close());
+  });
+
+  return {
+    ready,
+    on: (event, fn) => { handlers[event] = fn; },
+    send: (text) => sendFrame(0x1, text),
+    close: () => socket.end(),
+  };
+}
+
+/* ── DevTools session ───────────────────────────────────────────────────── */
+
+function devtoolsSession(ws) {
+  let nextId = 0;
+  const pending = new Map();
+  const events = { exceptions: [], consoleErrors: [] };
+  ws.on('message', (text) => {
+    const msg = JSON.parse(text);
+    if (msg.id && pending.has(msg.id)) {
+      const { resolve, reject } = pending.get(msg.id);
+      pending.delete(msg.id);
+      if (msg.error) reject(new Error(`${msg.error.message} (${msg.error.code})`));
+      else resolve(msg.result);
+      return;
+    }
+    if (msg.method === 'Runtime.exceptionThrown') {
+      const d = msg.params.exceptionDetails;
+      events.exceptions.push(d.exception?.description?.split('\n')[0] || d.text);
+    }
+    if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') {
+      events.consoleErrors.push(msg.params.args.map((a) => a.value ?? a.description ?? '').join(' '));
+    }
+  });
+  const send = (method, params = {}) =>
+    new Promise((resolve, reject) => {
+      const id = ++nextId;
+      pending.set(id, { resolve, reject });
+      ws.send(JSON.stringify({ id, method, params }));
+    });
+  return { send, events };
+}
+
+async function launch() {
+  const chrome = findChrome();
+  const profile = mkdtempSync(path.join(tmpdir(), 'ps-browser-'));
+  const proc = spawn(
+    chrome,
+    [
+      '--headless=new',
+      '--no-sandbox',
+      '--disable-gpu',
+      '--disable-dev-shm-usage',
+      '--hide-scrollbars',
+      '--no-first-run',
+      '--remote-debugging-port=0',
+      `--user-data-dir=${profile}`,
+      'about:blank',
+    ],
+    { stdio: 'ignore' },
+  );
+
+  const portFile = path.join(profile, 'DevToolsActivePort');
+  let port = null;
+  for (let i = 0; i < 200 && !port; i++) {
+    await new Promise((r) => setTimeout(r, 50));
+    if (existsSync(portFile)) {
+      const [line] = readFileSync(portFile, 'utf8').split('\n');
+      if (line.trim()) port = Number(line.trim());
+    }
+  }
+  if (!port) throw new Error('Chrome started but never wrote DevToolsActivePort');
+
+  let target = null;
+  for (let i = 0; i < 100 && !target; i++) {
+    const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+    target = list.find((t) => t.type === 'page');
+    if (!target) await new Promise((r) => setTimeout(r, 100));
+  }
+  if (!target) throw new Error('Chrome has no page target');
+
+  const ws = connectWs(target.webSocketDebuggerUrl);
+  await ws.ready;
+  const session = devtoolsSession(ws);
+  const stop = () => { try { ws.close(); } catch {} proc.kill('SIGKILL'); rmSync(profile, { recursive: true, force: true }); };
+  return { ...session, stop };
+}
+
+/* ── Checks ─────────────────────────────────────────────────────────────── */
+
+const results = [];
+function record(name, ok, detail) {
+  results.push({ name, ok, detail });
+  console.log(`  ${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? ` - ${detail}` : ''}`);
+}
+
+async function main() {
+  const page = await launch();
+  const { send, events, stop } = page;
+  const evaluate = async (expression) => {
+    const res = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    if (res.exceptionDetails) throw new Error(res.exceptionDetails.exception?.description || res.exceptionDetails.text);
+    return res.result?.value;
+  };
+  const waitFor = async (expression, label) => {
+    const started = Date.now();
+    while (Date.now() - started < WAIT_MS) {
+      try { if (await evaluate(expression)) return Date.now() - started; } catch { /* page still moving */ }
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    throw new Error(`timed out after ${WAIT_MS} ms waiting for ${label}`);
+  };
+
+  try {
+    await send('Runtime.enable');
+    await send('Page.enable');
+    /* A phone first: the menu only exists below the breakpoint, and the reads
+       are slowest there. */
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 823, deviceScaleFactor: 2, mobile: true });
+    await send('Page.navigate', { url: URL_UNDER_TEST });
+    console.log(`\nchecking ${URL_UNDER_TEST}\n`);
+
+    /* 1. The opening curtain clears (it removes itself; a stuck page keeps it). */
+    const splashMs = await waitFor(
+      "document.getElementById('splash') === null && !document.body.classList.contains('is-splashing')",
+      'the splash to clear',
+    );
+    record('splash clears', true, `${splashMs} ms`);
+
+    /* 2. The menu opens and closes on the toggle the header carries. */
+    const menu = await evaluate(`(() => {
+      const t = document.getElementById('menuToggle'), n = document.getElementById('mobileNav');
+      if (!t || !n) return { error: 'no #menuToggle or #mobileNav' };
+      t.click();
+      const open = n.classList.contains('open') && t.getAttribute('aria-expanded') === 'true';
+      t.click();
+      const closed = !n.classList.contains('open') && t.getAttribute('aria-expanded') === 'false';
+      return { open, closed };
+    })()`);
+    record('menu opens and closes', menu.open === true && menu.closed === true, menu.error || `open=${menu.open} closed=${menu.closed}`);
+
+    /* 3-6. The dashboard: it builds when the section comes into view, and it
+       builds from the store read, so this is where waiting matters. */
+    await evaluate("document.getElementById('dashboard').scrollIntoView({ block: 'start' })");
+    const kpiMs = await waitFor(
+      `(() => {
+        const vals = [...document.querySelectorAll('#dashboard .dash-metric')].map(e => e.innerText.trim());
+        return vals.length > 0 && vals.every(v => /\\d/.test(v) && !/[\\u2026]/.test(v));
+      })()`,
+      'the dashboard KPIs to fill',
+    );
+    const kpis = await evaluate("[...document.querySelectorAll('#dashboard .dash-metric')].map(e => e.innerText.trim().replace(/\\s+/g, ' ')).join(' | ')");
+    record('dashboard KPIs fill', true, `${kpiMs} ms: ${kpis}`);
+
+    const picker = await evaluate(`(() => {
+      const s = document.querySelector('#dashFilters select');
+      if (!s) return { ok: false, why: 'no picker in #dashFilters' };
+      const options = [...s.options].map(o => o.value);
+      return { ok: options.length > 1 && options.includes('all'), options };
+    })()`);
+    record('period picker is built', picker.ok, picker.ok ? picker.options.join(',') : picker.why);
+
+    const bars = await evaluate(`(() => {
+      const b = [...document.querySelectorAll('#dashboard .dash-bar')];
+      const grown = b.filter(e => (e.style.transform || '').includes('scaleY')).length;
+      return { count: b.length, grown };
+    })()`);
+    record('bar chart draws', bars.count > 0 && bars.grown === bars.count, `${bars.count} bars, ${bars.grown} with a height`);
+
+    const line = await evaluate(`(() => {
+      const p = document.querySelector('#lineChart svg path');
+      const d = p ? p.getAttribute('d') || '' : '';
+      return { paths: document.querySelectorAll('#lineChart svg path').length, points: (d.match(/[ML]/g) || []).length };
+    })()`);
+    record('line chart draws', line.paths > 0 && line.points > 2, `${line.paths} paths, ${line.points} points`);
+
+    /* 7. The contribution calendar, with the month labels it draws itself. */
+    await evaluate("document.getElementById('connect').scrollIntoView({ block: 'start' })");
+    const calMs = await waitFor(
+      "(() => { const g = document.getElementById('ghGraph'); return g && g.querySelectorAll('.ga-cell').length > 200; })()",
+      'the contribution calendar to draw',
+    );
+    const calendar = await evaluate(`(() => {
+      const g = document.getElementById('ghGraph');
+      return {
+        cells: g.querySelectorAll('.ga-cell').length,
+        shaded: g.querySelectorAll('.ga-cell.is-on').length,
+        months: [...g.querySelectorAll('.ga-month')].map(m => m.textContent.trim()).filter(Boolean).length,
+      };
+    })()`);
+    record(
+      'contribution calendar draws',
+      calendar.cells > 200 && calendar.months >= 6 && calendar.shaded > 0,
+      `${calMs} ms: ${calendar.cells} cells (${calendar.shaded} shaded), ${calendar.months} month labels`,
+    );
+
+    /* An uncaught error anywhere on the page fails this check: that is the
+       difference between "the page looks right" and "the page works". */
+    record('no uncaught errors', events.exceptions.length === 0, events.exceptions.slice(0, 3).join(' / ') || 'none');
+    if (events.consoleErrors.length) {
+      console.log(`  note  ${events.consoleErrors.length} console error(s): ${events.consoleErrors.slice(0, 3).join(' / ')}`);
+    }
+  } finally {
+    stop();
+  }
+
+  const failed = results.filter((r) => !r.ok);
+  console.log(`\n${results.length} browser checks on ${URL_UNDER_TEST}: ${results.length - failed.length} passed, ${failed.length} failed\n`);
+  if (failed.length) process.exit(1);
+}
+
+main().catch((err) => {
+  console.error(`\nbrowser check could not finish: ${err.message}\n`);
+  process.exit(1);
+});
