@@ -36,7 +36,7 @@ import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-import { SITE, readableDate } from './site-meta.mjs';
+import { SITE, YEAR, mailto, AUTHOR, SITE_NAME, OG_IMAGE_ALT, readableDate } from './site-meta.mjs';
 
 const ROOT = new URL('..', import.meta.url);
 
@@ -476,7 +476,7 @@ const page = ({ project, previous, next, csp, referrer, chart }) => {
     ? `${SITE}/og-${project.slug}.jpg`
     : `${SITE}/og-card.png`;
   const imageType = image.endsWith('.png') ? 'png' : 'jpeg';
-  const imageAlt = escapeAttr(project.media?.alt || 'Parth Soni, Data Analyst in Dublin - portfolio and selected analytics projects');
+  const imageAlt = escapeAttr(project.media?.alt || OG_IMAGE_ALT);
   const workId = `${url}#work`;
   const webpageId = `${url}#webpage`;
   const outwardUrls = project.links
@@ -624,12 +624,12 @@ ${live}      </section>
   <meta http-equiv="Content-Security-Policy" content="${csp}" />
   <meta name="referrer" content="${referrer}" />
   <meta name="description" content="${summary}" />
-  <meta name="author" content="Parth Shirish Soni" />
+  <meta name="author" content="${AUTHOR}" />
   <link rel="canonical" href="${url}" />
   <meta name="theme-color" content="#f6f5f1" />
   <meta property="og:type" content="article" />
   <meta property="og:locale" content="en_IE" />
-  <meta property="og:site_name" content="Parth Soni | Data Analyst" />
+  <meta property="og:site_name" content="${SITE_NAME}" />
   <meta property="og:title" content="${ogTitle}" />
   <meta property="og:description" content="${summary}" />
   <meta property="og:url" content="${url}" />
@@ -682,11 +682,11 @@ ${navLink(next, 'next')}
 
   <footer class="pp-footer">
     <div class="pp-footer-inner">
-      <p class="pp-footer-copy">&copy; 2026 Parth Soni &bull; Dublin, Ireland</p>
+      <p class="pp-footer-copy">&copy; ${YEAR} Parth Soni &bull; Dublin, Ireland</p>
       <div class="pp-footer-links">
         <a href="/">Portfolio</a>
         <a href="/#projects">All projects</a>
-        <a href="mailto:soni.soni.parth@gmail.com">Get in touch</a>
+        <a href="${mailto()}">Get in touch</a>
       </div>
     </div>
   </footer>
@@ -743,9 +743,26 @@ const readIfExists = async (path) => {
 
 const sitemapProblems = async (projects) => {
   const sitemap = (await readIfExists('sitemap.xml')) ?? '';
-  return projects
-    .filter((project) => !sitemap.includes(`<loc>${SITE}/projects/${project.slug}/</loc>`))
-    .map((project) => `sitemap.xml is missing /projects/${project.slug}/`);
+  const problems = [];
+  const expected = projects.map((project) => `${SITE}/projects/${project.slug}/`);
+  const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
+    .map((match) => match[1].trim())
+    .filter((loc) => loc.startsWith(`${SITE}/projects/`));
+  for (const url of expected) {
+    if (!listed.includes(url)) problems.push(`sitemap.xml is missing ${new URL(url).pathname}`);
+  }
+  for (const url of listed) {
+    if (!expected.includes(url)) problems.push(`sitemap.xml lists ${new URL(url).pathname}, which has no project panel`);
+  }
+  for (const url of new Set(listed.filter((value, index) => listed.indexOf(value) !== index))) {
+    problems.push(`sitemap.xml lists ${new URL(url).pathname} more than once`);
+  }
+  const known = listed.filter((url) => expected.includes(url));
+  const wanted = expected.filter((url) => listed.includes(url));
+  if (known.join('\n') !== wanted.join('\n')) {
+    problems.push('sitemap.xml lists the project pages in a different order from the panels in index.html');
+  }
+  return problems;
 };
 
 const main = async () => {

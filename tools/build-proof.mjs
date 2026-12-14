@@ -21,9 +21,10 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 import { buildAll, loadChart } from './build-projects.mjs';
-import { SITE, readableDate } from './site-meta.mjs';
+import { SITE, EMAIL, readableDate } from './site-meta.mjs';
 
 const ROOT = new URL('..', import.meta.url);
+const HOST = new URL(SITE).host;
 
 const esc = (text) =>
   String(text).replace(/&(?![a-z#0-9]+;)/gi, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -126,7 +127,7 @@ export const buildProof = async () => {
   <main class="pf">
     <header class="pf-head">
       <h1 class="pf-name">Parth Soni</h1>
-      <p class="pf-role">Data analyst, Dublin &middot; soni.soni.parth@gmail.com &middot; parth-portfolio-wb.pages.dev</p>
+      <p class="pf-role">Data analyst, Dublin &middot; ${EMAIL} &middot; ${HOST}</p>
       <p class="pf-line">I take messy public data &mdash; scraped reports, raw CSV, forty years of climate reanalysis &mdash; and turn it into figures a reader can check, with the source beside every number.</p>
     </header>
 
@@ -146,7 +147,7 @@ ${items}
 
     <footer class="pf-foot">
       <p>Every figure is the one the project&rsquo;s own data or live site publishes, and each is shown with its source on its page. Read ${readableDate(readOn)}.</p>
-      <p><a href="${SITE}/">${SITE.replace('https://', '')}</a></p>
+      <p><a href="${SITE}/">${HOST}</a></p>
     </footer>
   </main>
 

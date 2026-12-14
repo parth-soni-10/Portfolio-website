@@ -386,7 +386,7 @@
   const copyBtn = document.getElementById('copyEmail');
   if (copyBtn) {
     copyBtn.addEventListener('click', async () => {
-      const email = 'soni.soni.parth@gmail.com';
+      const email = (document.querySelector('.connect-email-addr')?.textContent ?? '').trim();
       try {
         await navigator.clipboard.writeText(email);
       } catch (err) {

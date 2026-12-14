@@ -43,6 +43,7 @@ jobs:
           node --check tools/build-proof.mjs
           node --check project-chart.js
           node --check tools/check-css.mjs
+          node --check tools/check-internal-links.mjs
           node --check tools/check-headers.mjs
           node --check tools/check-browser.mjs
           node --check tools/check-live.mjs
@@ -74,6 +75,13 @@ jobs:
       # design work. Run-time classes are named in the tool's RUNTIME list.
       - name: Check the pages and the stylesheets agree on their classes
         run: node tools/check-css.mjs
+
+      # A page can ship with a stylesheet, image, project link or PDF that no
+      # longer exists. Every internal href/src/srcset/data-chart on every
+      # published page must resolve to a file in the repository, and a #fragment
+      # must name an id the target page has. This fails the check job on a 404.
+      - name: Check every internal link on every published page
+        run: node tools/check-internal-links.mjs
 
       # projects/<slug>/index.html is generated from the #projects panels in
       # index.html, so a panel edit without a rebuild leaves a page that quietly
