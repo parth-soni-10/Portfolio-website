@@ -7,7 +7,6 @@ Add-Type -AssemblyName System.Drawing
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $map = [ordered]@{
   'content-tracking-dashboard' = 'project-content-dashboard.jpeg'
-  'formula-1-telemetry-analysis' = 'project-f1-telemetry.jpeg'
   'job-ad-scraper' = 'project-job-ad-scraper.jpeg'
   'irish-visa-decision-tracker' = 'project-visa-tracker.jpeg'
   'excel-python-eda' = 'project-eda.jpeg'

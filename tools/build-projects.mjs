@@ -42,7 +42,6 @@ const SITE = 'https://parth-portfolio-wb.pages.dev';
 /** panel id → slug. URLs, so never derive these from a title. */
 const SLUGS = {
   '01': 'content-tracking-dashboard',
-  '02': 'formula-1-telemetry-analysis',
   '04': 'irish-visa-decision-tracker',
   '05': 'cents-expense-tracker',
   '06': 'excel-python-eda',
@@ -66,10 +65,6 @@ const PROJECT_META = {
   'content-tracking-dashboard': {
     description: 'A personal media dashboard built with vanilla JavaScript, Cloudflare Workers and D1, turning 380+ logged titles into KPIs, trends and interactive charts.',
     type: 'SoftwareApplication', category: 'DataVisualizationApplication', operatingSystem: 'Web', modified: '2026-12-14',
-  },
-  'formula-1-telemetry-analysis': {
-    description: 'Python, FastF1, pandas and NumPy turn 2026 Formula 1 telemetry into lap-time, tyre strategy and race-pace analysis, with 9+ chart types and weekly reports.',
-    type: 'CreativeWork', modified: '2026-12-14',
   },
   'job-ad-scraper': {
     description: 'Auto Apply reads Irish data analyst job ads, matches each to my skills and preferences, and records every skip with its reason. It runs locally.',
@@ -148,18 +143,6 @@ const CASE_STUDIES = {
       'The pipeline itself: collect, parse, match, then apply or close with a written reason. No counts are published here, because the working data never leaves my machine.',
     limitations:
       'Local and private: there is no hosted version and no live URL, so nothing on this page is a measured hit rate. Job sites change their markup, so the parser needs occasional repair, and no employer or personal detail is reproduced here.',
-  },
-  'formula-1-telemetry-analysis': {
-    question: 'How did each driver gain or lose time, lap by lap?',
-    contribution:
-      'I built the pipeline in Python with FastF1, pandas and NumPy \u2014 collecting, cleaning, transforming and analysing race telemetry across the 2026 season \u2014 and published weekly performance reports as 10+ articles on Medium.',
-    source: 'Race telemetry from FastF1 across the 2026 Formula 1 season.',
-    method:
-      'Clean and transform the raw timing and telemetry, then build 9+ visualisation types \u2014 lap-time evolution, tyre strategy, minisector dominance, cumulative lap delta and sector performance \u2014 as audience-friendly visual stories.',
-    evidence:
-      'Lap-time evolution across a race: tyre degradation and strategy windows read off the shape of the line.',
-    limitations:
-      'The analysis only covers sessions FastF1 publishes, and the 2026 season is still in progress; the reports describe pace and strategy, they do not predict results.',
   },
   'irish-visa-decision-tracker': {
     question: 'What has each Irish visa office decided, and how are decision dates moving?',
@@ -579,7 +562,7 @@ ${outward
   const chartHtml = chartSection(chart);
   /* Every page reads in one order: the problem, what was built, the figure, the
      stack, the live link, and what the project does not do. The six names are
-     the same on all twelve pages so a reader who has seen one can skip to the
+     the same on all eleven pages so a reader who has seen one can skip to the
      part they want on the next. */
   const live = links || '      <p>No public link is published for this project.</p>\n';
   const caseHtml = `      <section class="pp-case" aria-label="The problem">

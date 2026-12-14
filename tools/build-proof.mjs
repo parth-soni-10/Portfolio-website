@@ -37,7 +37,7 @@ const readableDate = (iso) => {
 const loadChart = async (slug) => JSON.parse(await readFile(new URL(`data/projects/${slug}.json`, ROOT), 'utf8'));
 
 const DESCRIPTION =
-  'One printable A4 sheet: Parth Soni, data analyst in Dublin, his best numbers and twelve projects each with one figure and a link.';
+  'One printable A4 sheet: Parth Soni, data analyst in Dublin, his best numbers and eleven projects each with one figure and a link.';
 
 export const buildProof = async () => {
   const index = await readFile(new URL('index.html', ROOT), 'utf8');
@@ -146,7 +146,7 @@ ${best}
     </section>
 
     <section class="pf-work" aria-label="Projects">
-      <h2 class="pf-h2">Twelve projects, one key figure each</h2>
+      <h2 class="pf-h2">Eleven projects, one key figure each</h2>
       <div class="pf-grid">
 ${items}
       </div>
