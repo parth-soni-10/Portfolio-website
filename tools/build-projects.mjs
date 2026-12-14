@@ -65,51 +65,51 @@ const SLUGS = {
 const PROJECT_META = {
   'content-tracking-dashboard': {
     description: 'A personal media dashboard built with vanilla JavaScript, Cloudflare Workers and D1, turning 380+ logged titles into KPIs, trends and interactive charts.',
-    type: 'SoftwareApplication', category: 'DataVisualizationApplication', operatingSystem: 'Web', modified: '2026-12-07',
+    type: 'SoftwareApplication', category: 'DataVisualizationApplication', operatingSystem: 'Web', modified: '2026-12-14',
   },
   'formula-1-telemetry-analysis': {
     description: 'Python, FastF1, pandas and NumPy turn 2026 Formula 1 telemetry into lap-time, tyre strategy and race-pace analysis, with 9+ chart types and weekly reports.',
-    type: 'CreativeWork', modified: '2026-12-07',
+    type: 'CreativeWork', modified: '2026-12-14',
   },
   'job-ad-scraper': {
     description: 'Auto Apply reads Irish data analyst job ads, matches each to my skills and preferences, and records every skip with its reason. It runs locally.',
-    type: 'SoftwareApplication', category: 'BusinessApplication', operatingSystem: 'Local computer', modified: '2026-12-10',
+    type: 'SoftwareApplication', category: 'BusinessApplication', operatingSystem: 'Local computer', modified: '2026-12-14',
   },
   'irish-visa-decision-tracker': {
     description: 'A live public tracker of 61,154 Irish visa decisions from six offices, with daily summaries, processing trends, Stamp 1G dates and a public correction ledger.',
-    type: 'SoftwareApplication', category: 'ReferenceApplication', operatingSystem: 'Web', modified: '2026-12-07',
+    type: 'SoftwareApplication', category: 'ReferenceApplication', operatingSystem: 'Web', modified: '2026-12-14',
   },
   'cents-expense-tracker': {
     description: 'A privacy-first expense tracker with plain-language entry, local storage, optional Cloudflare KV sync, separate profiles and PIN or biometric protection.',
-    type: 'SoftwareApplication', category: 'FinanceApplication', operatingSystem: 'Web', modified: '2026-12-07',
+    type: 'SoftwareApplication', category: 'FinanceApplication', operatingSystem: 'Web', modified: '2026-12-14',
   },
   'excel-python-eda': {
     description: 'Seven real-world datasets cleaned and analysed in Excel and pandas, from bank churn to airline delays, with Tableau charts and every workbook in the repo.',
-    type: 'CreativeWork', modified: '2026-12-07',
+    type: 'CreativeWork', modified: '2026-12-14',
   },
   'pink-eye-cnn': {
     description: 'A convolutional neural network and Flask camera app that classifies eye images as healthy or infected with conjunctivitis for early, non-diagnostic screening.',
-    type: 'SoftwareApplication', category: 'HealthApplication', operatingSystem: 'Web', modified: '2026-12-07',
+    type: 'SoftwareApplication', category: 'HealthApplication', operatingSystem: 'Web', modified: '2026-12-14',
   },
   'interactive-tableau-dashboards': {
     description: 'Two Tableau Public dashboards for customer analysis and CO2 emissions, using filters, parameters and calculated fields to let viewers explore the data.',
-    type: 'CreativeWork', modified: '2026-12-07',
+    type: 'CreativeWork', modified: '2026-12-14',
   },
   'rbi-weekly-dashboard': {
     description: 'A scheduled weekly RBI dashboard with 10/26/52-week trends, two-Friday comparisons, policy annotations, an RSS feed and offline access to the latest data.',
-    type: 'SoftwareApplication', category: 'FinanceApplication', operatingSystem: 'Web', modified: '2026-12-07',
+    type: 'SoftwareApplication', category: 'FinanceApplication', operatingSystem: 'Web', modified: '2026-12-14',
   },
   'csnl-module-picker': {
     description: 'A live UCD Computer Science module picker that builds clash-free timetables from current university data, with no hardcoded module list or class times.',
-    type: 'SoftwareApplication', category: 'EducationalApplication', operatingSystem: 'Web', modified: '2026-12-07',
+    type: 'SoftwareApplication', category: 'EducationalApplication', operatingSystem: 'Web', modified: '2026-12-14',
   },
   'terralens-earth': {
     description: 'TerraLens reads 46 years of NASA MERRA-2 data across 259 tiles and 26 signals, publishing statistical trends with uncertainty, provenance and clear limits.',
-    type: 'SoftwareApplication', category: 'DataVisualizationApplication', operatingSystem: 'Web', modified: '2026-12-07',
+    type: 'SoftwareApplication', category: 'DataVisualizationApplication', operatingSystem: 'Web', modified: '2026-12-14',
   },
   'herbarium-expense-tracker': {
     description: 'An Android expense tracker built in Kotlin and Jetpack Compose, with medicine-jar budgets, plain-sentence entry, PIN lock and a ledger kept on the phone.',
-    type: 'SoftwareApplication', category: 'FinanceApplication', operatingSystem: 'Android', modified: '2026-12-10',
+    type: 'SoftwareApplication', category: 'FinanceApplication', operatingSystem: 'Android', modified: '2026-12-14',
   },
 };
 
@@ -437,23 +437,21 @@ const readableDate = (iso) => {
 };
 
 /**
- * The chart section of a project page. The figure ships the question, the
- * headline figure and a table of every value, all built from the same JSON that
- * project-chart.js fetches, so the page reads with no script and the table can
- * never disagree with the drawing.
+ * The figure of a project page. It ships the question, the headline figure and a
+ * table of every value, all built from the same JSON that project-chart.js
+ * fetches, so the page reads with no script and the table can never disagree
+ * with the drawing. The caller wraps it in the section, so the case study reads
+ * in one order on every page.
  */
 const chartSection = (chart) => {
-  const open = `      <section class="pp-chart-wrap" aria-labelledby="project-chart-question">
-        <p class="section-kicker"><b>04</b>The numbers</p>
-        <figure class="pc" data-chart="/data/projects/${chart.slug}.json">
+  const open = `        <figure class="pc" data-chart="/data/projects/${chart.slug}.json">
           <figcaption>
-            <h2 class="pc-question" id="project-chart-question">${chart.question}</h2>
+            <h3 class="pc-question" id="project-chart-question">${chart.question}</h3>
             <p class="pc-headline"><b>${chart.headline.value}</b> ${chart.headline.label}</p>
           </figcaption>
 `;
   const tail = `          <p class="pc-source">Source: <a href="${chart.sourceUrl}" rel="noopener">${chart.source}</a> Read ${readableDate(chart.readOn)}.</p>
 ${chart.note ? `          <p class="pc-note">${chart.note}</p>\n` : ''}        </figure>
-      </section>
 `;
 
   if (chart.kind === 'list') {
@@ -579,36 +577,37 @@ ${outward
 
   const study = CASE_STUDIES[project.slug];
   const chartHtml = chartSection(chart);
-  const evidence = project.media
-    ? `        <figure>
-          <picture>
-${project.media.webpSmall ? `            <source media="(max-width: 760px)" srcset="/${project.media.webpSmall}" type="image/webp" />\n` : ''}${project.media.webp ? `            <source srcset="/${project.media.webp}" type="image/webp" />\n` : ''}            <img src="/${project.media.src}" alt="${escapeAttr(project.media.alt)}" width="${project.media.width}" height="${project.media.height}" loading="lazy" decoding="async" />
-          </picture>
-          <figcaption>${study.evidence}</figcaption>
-        </figure>`
-    : `        <p>${study.evidence}</p>`;
-  const caseHtml = `      <section class="pp-case" aria-label="Case study">
-        <h2>Question</h2>
+  /* Every page reads in one order: the problem, what was built, the figure, the
+     stack, the live link, and what the project does not do. The six names are
+     the same on all twelve pages so a reader who has seen one can skip to the
+     part they want on the next. */
+  const live = links || '      <p>No public link is published for this project.</p>\n';
+  const caseHtml = `      <section class="pp-case" aria-label="The problem">
+        <h2>The problem</h2>
         <p>${study.question}</p>
       </section>
-      <section class="pp-case" aria-label="My contribution">
-        <h2>My contribution</h2>
+      <section class="pp-case" aria-label="What I built">
+        <h2>What I built</h2>
         <p>${study.contribution}</p>
-      </section>
-      <section class="pp-case" aria-label="Data source">
-        <h2>Data source</h2>
-        <p>${study.source}</p>
-      </section>
-      <section class="pp-case" aria-label="Method">
-        <h2>Method</h2>
         <p>${study.method}</p>
       </section>
-      <section class="pp-case" aria-label="Evidence">
-        <h2>Evidence</h2>
-${evidence}
+      <section class="pp-case" aria-label="The figure">
+        <h2>The figure</h2>
+        <div class="pp-chart-wrap">
+${chartHtml}        </div>
+        <p>${study.evidence}</p>
       </section>
-      <section class="pp-case" aria-label="Limitations">
-        <h2>Limitations</h2>
+      <section class="pp-case" aria-label="The stack">
+        <h2>The stack</h2>
+        <div class="pp-tags">
+${project.tags.map((tag) => `          <span class="ptag">${tag}</span>`).join('\n')}
+        </div>
+      </section>
+      <section class="pp-case" aria-label="The live link">
+        <h2>The live link</h2>
+${live}      </section>
+      <section class="pp-case" aria-label="What it does not do">
+        <h2>What it does not do</h2>
         <p>${study.limitations}</p>
       </section>
 `;
@@ -685,11 +684,7 @@ ${header()}
         <h1 class="pp-title" id="project-title">${project.title}</h1>
 ${project.badge ? `        <span class="proj-featured-badge">${project.badge}</span>
 ` : ''}      </div>
-${media}      <p class="pp-desc">${project.description}</p>
-      <div class="pp-tags">
-${project.tags.map((tag) => `        <span class="ptag">${tag}</span>`).join('\n')}
-      </div>
-${links}${chartHtml}${caseHtml}      <nav class="pp-nav" aria-label="More projects">
+${caseHtml}${media}      <nav class="pp-nav" aria-label="More projects">
 ${navLink(previous, 'prev')}
 ${navLink(next, 'next')}
       </nav>

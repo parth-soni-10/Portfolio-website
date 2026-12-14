@@ -10,7 +10,8 @@ A single-page site about me and the tools I like to build: a data analyst and MS
 
 - **About** - a short intro, my education, and a few non-work facts
 - **Experience** - internships and what I worked on
-- **Projects** - the tools and dashboards I've built, each with its own page and a link to the live site
+- **Projects** - the tools and dashboards I've built, each with its own page in one order: the problem, what I built, the figure, the stack, the live link, and what it does not do
+- **Download CV** - a two-page PDF of real text, built from the same project panels and chart figures by `npm run cv:pdf`
 - **Dashboard demo** - a working analytics dashboard whose charts you can filter by year
 - **Skills**, **Certificates** and **Contact**
 

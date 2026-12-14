@@ -584,6 +584,9 @@ section[id], div[id], footer[id] { scroll-margin-top: 80px; }
 .about-profile strong { font-size: 18px; color: var(--ink); }
 .about-profile span { font-family: var(--data); font-size: 12px; color: var(--ink-mute); letter-spacing: .04em; }
 .about-body { font-size: 16px; color: var(--ink-soft); display: grid; gap: 18px; }
+/* The CV link closes the about text: one button, the same ghost button the
+   hero uses, so the two ways to the PDF look like the same offer. */
+.about-cv-line { margin: 4px 0 0; }
 .about-body strong { color: var(--ink); font-weight: 700; }
 .about-body em { color: var(--accent-deep); font-style: italic; }
 

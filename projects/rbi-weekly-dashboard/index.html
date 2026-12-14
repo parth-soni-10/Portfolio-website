@@ -30,7 +30,7 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="RBI Weekly Dashboard showing reserves, gold and the rupee with sources and dates" />
   <meta property="article:published_time" content="2026-10-19" />
-  <meta property="article:modified_time" content="2026-12-07" />
+  <meta property="article:modified_time" content="2026-12-14" />
   <meta property="article:author" content="https://parth-portfolio-wb.pages.dev/#parth-soni" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="RBI Weekly Dashboard - Parth Soni" />
@@ -65,7 +65,7 @@
         "height": 630
       },
       "datePublished": "2026-10-19",
-      "dateModified": "2026-12-07"
+      "dateModified": "2026-12-14"
     },
     {
       "@type": "SoftwareApplication",
@@ -84,7 +84,7 @@
         "@id": "https://parth-portfolio-wb.pages.dev/projects/rbi-weekly-dashboard/#webpage"
       },
       "datePublished": "2026-10-19",
-      "dateModified": "2026-12-07",
+      "dateModified": "2026-12-14",
       "inLanguage": "en-IE",
       "keywords": "Node.js, GitHub Actions, Cloudflare Workers, Scrapers, World Bank",
       "sameAs": [
@@ -169,30 +169,21 @@
         <h1 class="pp-title" id="project-title">RBI Weekly Dashboard</h1>
         <span class="proj-featured-badge">Live &bull; Personal Project</span>
       </div>
-      <div class="pp-media">
-        <picture>
-          <source media="(max-width: 760px)" srcset="/project-rbi-weekly-dashboard-700.webp" type="image/webp" />
-          <source srcset="/project-rbi-weekly-dashboard.webp" type="image/webp" />
-          <img src="/project-rbi-weekly-dashboard.jpeg" alt="RBI Weekly Dashboard showing reserves, gold and the rupee with sources and dates" width="1200" height="675" loading="eager" fetchpriority="high" decoding="async" />
-        </picture>
-      </div>
-      <p class="pp-desc">What moved in this week&rsquo;s RBI data &mdash; and by how much? The Reserve Bank of India publishes a new report as a raw spreadsheet every week &mdash; no history, no comparison. A scheduled job fetches each Friday's figures once the report lands (reserves, gold, the rupee against the dollar and euro, the main market indexes, crude-import estimates and FII flows, plus the World Bank's quarterly external-debt rankings) and commits whatever changed, so the dashboard shows what moved and by how much rather than one week in isolation. Trend lines and a searchable 10/26/52-week history, a tab that compares any two Fridays metric by metric, RBI MPC and Fed decisions annotated onto the rupee chart, an RSS feed of new weeks, and an installable build that still renders the last week it fetched when the network is down.</p>
-      <div class="pp-tags">
-        <span class="ptag">Node.js</span>
-        <span class="ptag">GitHub Actions</span>
-        <span class="ptag">Cloudflare Workers</span>
-        <span class="ptag">Scrapers</span>
-        <span class="ptag">World Bank</span>
-      </div>
-      <div class="pp-links">
-        <a class="spot-link" href="https://rbiweeklydashboard.pages.dev/" target="_blank" rel="noopener">Live Dashboard &rarr;</a>
-        <a class="spot-link" href="https://github.com/parth-soni-10/RBI-Weekly-Data-Dashboard" target="_blank" rel="noopener">GitHub &rarr;</a>
-      </div>
-      <section class="pp-chart-wrap" aria-labelledby="project-chart-question">
-        <p class="section-kicker"><b>04</b>The numbers</p>
+      <section class="pp-case" aria-label="The problem">
+        <h2>The problem</h2>
+        <p>What moved in this week’s Reserve Bank of India data, and by how much?</p>
+      </section>
+      <section class="pp-case" aria-label="What I built">
+        <h2>What I built</h2>
+        <p>I built the scheduled ingestion job, the historical store and the public dashboard, including week comparisons, policy annotations, RSS updates and an offline-capable installable build.</p>
+        <p>Fetch each Friday report after publication, commit only the values that changed, and compare the new week with the stored series. The dashboard exposes 10/26/52-week trends and a metric-by-metric comparison of any two Fridays.</p>
+      </section>
+      <section class="pp-case" aria-label="The figure">
+        <h2>The figure</h2>
+        <div class="pp-chart-wrap">
         <figure class="pc" data-chart="/data/projects/rbi-weekly-dashboard.json">
           <figcaption>
-            <h2 class="pc-question" id="project-chart-question">Where did the rupee go over eight Fridays?</h2>
+            <h3 class="pc-question" id="project-chart-question">Where did the rupee go over eight Fridays?</h3>
             <p class="pc-headline"><b>92.45</b> rupees per dollar on 27 November 2026</p>
           </figcaption>
           <div class="pc-plot" data-pc-plot></div>
@@ -214,38 +205,37 @@
           <p class="pc-source">Source: <a href="https://rbiweeklydashboard.pages.dev/data/forex-weekly.json" rel="noopener">RBI Weekly Dashboard, data/forex-weekly.json, which stores each Friday’s figure from the RBI Weekly Statistical Supplement: 9 October to 27 November 2026.</a> Read 11 December 2026.</p>
           <p class="pc-note">One week reverses the direction: the rate rose once, to 95.15 on 30 October, before falling again.</p>
         </figure>
+        </div>
+        <p>The live dashboard turns isolated weekly spreadsheets into a searchable history, annotates RBI MPC and Fed decisions on the rupee chart, and retains the latest fetched week offline.</p>
       </section>
-      <section class="pp-case" aria-label="Case study">
-        <h2>Question</h2>
-        <p>What moved in this week’s Reserve Bank of India data, and by how much?</p>
+      <section class="pp-case" aria-label="The stack">
+        <h2>The stack</h2>
+        <div class="pp-tags">
+          <span class="ptag">Node.js</span>
+          <span class="ptag">GitHub Actions</span>
+          <span class="ptag">Cloudflare Workers</span>
+          <span class="ptag">Scrapers</span>
+          <span class="ptag">World Bank</span>
+        </div>
       </section>
-      <section class="pp-case" aria-label="My contribution">
-        <h2>My contribution</h2>
-        <p>I built the scheduled ingestion job, the historical store and the public dashboard, including week comparisons, policy annotations, RSS updates and an offline-capable installable build.</p>
+      <section class="pp-case" aria-label="The live link">
+        <h2>The live link</h2>
+      <div class="pp-links">
+        <a class="spot-link" href="https://rbiweeklydashboard.pages.dev/" target="_blank" rel="noopener">Live Dashboard &rarr;</a>
+        <a class="spot-link" href="https://github.com/parth-soni-10/RBI-Weekly-Data-Dashboard" target="_blank" rel="noopener">GitHub &rarr;</a>
+      </div>
       </section>
-      <section class="pp-case" aria-label="Data source">
-        <h2>Data source</h2>
-        <p>The RBI’s weekly spreadsheets, covering reserves, gold, exchange rates, market indexes, crude-import estimates and FII flows, plus the World Bank’s quarterly external-debt rankings.</p>
-      </section>
-      <section class="pp-case" aria-label="Method">
-        <h2>Method</h2>
-        <p>Fetch each Friday report after publication, commit only the values that changed, and compare the new week with the stored series. The dashboard exposes 10/26/52-week trends and a metric-by-metric comparison of any two Fridays.</p>
-      </section>
-      <section class="pp-case" aria-label="Evidence">
-        <h2>Evidence</h2>
-        <figure>
-          <picture>
-            <source media="(max-width: 760px)" srcset="/project-rbi-weekly-dashboard-700.webp" type="image/webp" />
-            <source srcset="/project-rbi-weekly-dashboard.webp" type="image/webp" />
-            <img src="/project-rbi-weekly-dashboard.jpeg" alt="RBI Weekly Dashboard showing reserves, gold and the rupee with sources and dates" width="1200" height="675" loading="lazy" decoding="async" />
-          </picture>
-          <figcaption>The live dashboard turns isolated weekly spreadsheets into a searchable history, annotates RBI MPC and Fed decisions on the rupee chart, and retains the latest fetched week offline.</figcaption>
-        </figure>
-      </section>
-      <section class="pp-case" aria-label="Limitations">
-        <h2>Limitations</h2>
+      <section class="pp-case" aria-label="What it does not do">
+        <h2>What it does not do</h2>
         <p>The dashboard depends on the RBI publication schedule and source layout. It republishes and compares official figures; it does not revise them or provide investment advice.</p>
       </section>
+      <div class="pp-media">
+        <picture>
+          <source media="(max-width: 760px)" srcset="/project-rbi-weekly-dashboard-700.webp" type="image/webp" />
+          <source srcset="/project-rbi-weekly-dashboard.webp" type="image/webp" />
+          <img src="/project-rbi-weekly-dashboard.jpeg" alt="RBI Weekly Dashboard showing reserves, gold and the rupee with sources and dates" width="1200" height="675" loading="eager" fetchpriority="high" decoding="async" />
+        </picture>
+      </div>
       <nav class="pp-nav" aria-label="More projects">
         <a class="pp-nav-link" href="/projects/content-tracking-dashboard/" rel="prev">
           <span class="pp-nav-kicker">&larr; Previous project</span>

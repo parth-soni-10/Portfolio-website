@@ -30,7 +30,7 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="cents. dashboard for December 2026: €203.60 spent of a €1,100 budget, a €797.35 balance, €12.50 in Tesco paper vouchers and the month's runway figures" />
   <meta property="article:published_time" content="2026-10-19" />
-  <meta property="article:modified_time" content="2026-12-07" />
+  <meta property="article:modified_time" content="2026-12-14" />
   <meta property="article:author" content="https://parth-portfolio-wb.pages.dev/#parth-soni" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="cents.: Personal Expense Tracker - Parth Soni" />
@@ -65,7 +65,7 @@
         "height": 630
       },
       "datePublished": "2026-10-19",
-      "dateModified": "2026-12-07"
+      "dateModified": "2026-12-14"
     },
     {
       "@type": "SoftwareApplication",
@@ -84,7 +84,7 @@
         "@id": "https://parth-portfolio-wb.pages.dev/projects/cents-expense-tracker/#webpage"
       },
       "datePublished": "2026-10-19",
-      "dateModified": "2026-12-07",
+      "dateModified": "2026-12-14",
       "inLanguage": "en-IE",
       "keywords": "JavaScript, ES Modules, localStorage, Cloudflare KV, Web Auth API",
       "sameAs": [
@@ -167,29 +167,21 @@
         <h1 class="pp-title" id="project-title">cents.: Personal Expense Tracker</h1>
         <span class="proj-featured-badge">Live &bull; 2026</span>
       </div>
-      <div class="pp-media">
-        <picture>
-          <source media="(max-width: 760px)" srcset="/project-cents-expense-tracker-700.webp" type="image/webp" />
-          <source srcset="/project-cents-expense-tracker.webp" type="image/webp" />
-          <img src="/project-cents-expense-tracker.jpeg" alt="cents. dashboard for December 2026: €203.60 spent of a €1,100 budget, a €797.35 balance, €12.50 in Tesco paper vouchers and the month's runway figures" width="1200" height="675" loading="eager" fetchpriority="high" decoding="async" />
-        </picture>
-      </div>
-      <p class="pp-desc">Where did my money go this month &mdash; without my data leaving my device? Built a privacy-first personal expense tracker with no framework and no build step. Just vanilla ES modules. Type a plain-language entry like &ldquo;lidl groceries 4.47 revolut&rdquo; and it auto-parses amount, category, and payment method. Data stays on the device in localStorage, with optional cloud sync to a Cloudflare KV store and a private GitHub mirror as the backup copy, across separate profiles and locked behind a PIN or Face ID / fingerprint.</p>
-      <div class="pp-tags">
-        <span class="ptag">JavaScript</span>
-        <span class="ptag">ES Modules</span>
-        <span class="ptag">localStorage</span>
-        <span class="ptag">Cloudflare KV</span>
-        <span class="ptag">Web Auth API</span>
-      </div>
-      <div class="pp-links">
-        <a class="spot-link" href="https://cents-app.pages.dev/" target="_blank" rel="noopener">Live Site &rarr;</a>
-      </div>
-      <section class="pp-chart-wrap" aria-labelledby="project-chart-question">
-        <p class="section-kicker"><b>04</b>The numbers</p>
+      <section class="pp-case" aria-label="The problem">
+        <h2>The problem</h2>
+        <p>Where did my money go this month without my financial data leaving my device?</p>
+      </section>
+      <section class="pp-case" aria-label="What I built">
+        <h2>What I built</h2>
+        <p>I built the tracker in vanilla ES modules, including plain-language transaction parsing, separate profiles, local persistence and optional Cloudflare KV and private GitHub backups.</p>
+        <p>Parse the amount, category and payment method from a plain-language entry, store records locally in localStorage, and make cloud sync an explicit option protected by a PIN or device biometrics.</p>
+      </section>
+      <section class="pp-case" aria-label="The figure">
+        <h2>The figure</h2>
+        <div class="pp-chart-wrap">
         <figure class="pc" data-chart="/data/projects/cents-expense-tracker.json">
           <figcaption>
-            <h2 class="pc-question" id="project-chart-question">Is the month inside its budget?</h2>
+            <h3 class="pc-question" id="project-chart-question">Is the month inside its budget?</h3>
             <p class="pc-headline"><b>€203.60</b> spent of a €1,100 budget in the December 2026 screen</p>
           </figcaption>
           <div class="pc-plot" data-pc-plot></div>
@@ -205,38 +197,36 @@
           <p class="pc-source">Source: <a href="https://cents-app.pages.dev/" rel="noopener">The cents. December 2026 dashboard shown in the project image: €203.60 spent, €1,100 monthly budget.</a> Read 11 December 2026.</p>
           <p class="pc-note">Both figures are from the app’s own dashboard as it appears on the project card, not a typed example.</p>
         </figure>
+        </div>
+        <p>The live app works with local-only data and offers optional synchronisation across profiles; the implementation has no framework or build-step dependency.</p>
       </section>
-      <section class="pp-case" aria-label="Case study">
-        <h2>Question</h2>
-        <p>Where did my money go this month without my financial data leaving my device?</p>
+      <section class="pp-case" aria-label="The stack">
+        <h2>The stack</h2>
+        <div class="pp-tags">
+          <span class="ptag">JavaScript</span>
+          <span class="ptag">ES Modules</span>
+          <span class="ptag">localStorage</span>
+          <span class="ptag">Cloudflare KV</span>
+          <span class="ptag">Web Auth API</span>
+        </div>
       </section>
-      <section class="pp-case" aria-label="My contribution">
-        <h2>My contribution</h2>
-        <p>I built the tracker in vanilla ES modules, including plain-language transaction parsing, separate profiles, local persistence and optional Cloudflare KV and private GitHub backups.</p>
+      <section class="pp-case" aria-label="The live link">
+        <h2>The live link</h2>
+      <div class="pp-links">
+        <a class="spot-link" href="https://cents-app.pages.dev/" target="_blank" rel="noopener">Live Site &rarr;</a>
+      </div>
       </section>
-      <section class="pp-case" aria-label="Data source">
-        <h2>Data source</h2>
-        <p>Expenses entered by the user, such as “lidl groceries 4.47 revolut”; no bank feed or third-party transaction import is required.</p>
-      </section>
-      <section class="pp-case" aria-label="Method">
-        <h2>Method</h2>
-        <p>Parse the amount, category and payment method from a plain-language entry, store records locally in localStorage, and make cloud sync an explicit option protected by a PIN or device biometrics.</p>
-      </section>
-      <section class="pp-case" aria-label="Evidence">
-        <h2>Evidence</h2>
-        <figure>
-          <picture>
-            <source media="(max-width: 760px)" srcset="/project-cents-expense-tracker-700.webp" type="image/webp" />
-            <source srcset="/project-cents-expense-tracker.webp" type="image/webp" />
-            <img src="/project-cents-expense-tracker.jpeg" alt="cents. dashboard for December 2026: €203.60 spent of a €1,100 budget, a €797.35 balance, €12.50 in Tesco paper vouchers and the month's runway figures" width="1200" height="675" loading="lazy" decoding="async" />
-          </picture>
-          <figcaption>The live app works with local-only data and offers optional synchronisation across profiles; the implementation has no framework or build-step dependency.</figcaption>
-        </figure>
-      </section>
-      <section class="pp-case" aria-label="Limitations">
-        <h2>Limitations</h2>
+      <section class="pp-case" aria-label="What it does not do">
+        <h2>What it does not do</h2>
         <p>Local-only records can be lost if browser storage is cleared, and optional sync still requires the user to protect their credentials and devices. This is a personal tracker, not accounting software.</p>
       </section>
+      <div class="pp-media">
+        <picture>
+          <source media="(max-width: 760px)" srcset="/project-cents-expense-tracker-700.webp" type="image/webp" />
+          <source srcset="/project-cents-expense-tracker.webp" type="image/webp" />
+          <img src="/project-cents-expense-tracker.jpeg" alt="cents. dashboard for December 2026: €203.60 spent of a €1,100 budget, a €797.35 balance, €12.50 in Tesco paper vouchers and the month's runway figures" width="1200" height="675" loading="eager" fetchpriority="high" decoding="async" />
+        </picture>
+      </div>
       <nav class="pp-nav" aria-label="More projects">
         <a class="pp-nav-link" href="/projects/job-ad-scraper/" rel="prev">
           <span class="pp-nav-kicker">&larr; Previous project</span>
