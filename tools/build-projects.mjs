@@ -743,9 +743,26 @@ const readIfExists = async (path) => {
 
 const sitemapProblems = async (projects) => {
   const sitemap = (await readIfExists('sitemap.xml')) ?? '';
-  return projects
-    .filter((project) => !sitemap.includes(`<loc>${SITE}/projects/${project.slug}/</loc>`))
-    .map((project) => `sitemap.xml is missing /projects/${project.slug}/`);
+  const problems = [];
+  const expected = projects.map((project) => `${SITE}/projects/${project.slug}/`);
+  const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
+    .map((match) => match[1].trim())
+    .filter((loc) => loc.startsWith(`${SITE}/projects/`));
+  for (const url of expected) {
+    if (!listed.includes(url)) problems.push(`sitemap.xml is missing ${new URL(url).pathname}`);
+  }
+  for (const url of listed) {
+    if (!expected.includes(url)) problems.push(`sitemap.xml lists ${new URL(url).pathname}, which has no project panel`);
+  }
+  for (const url of new Set(listed.filter((value, index) => listed.indexOf(value) !== index))) {
+    problems.push(`sitemap.xml lists ${new URL(url).pathname} more than once`);
+  }
+  const known = listed.filter((url) => expected.includes(url));
+  const wanted = expected.filter((url) => listed.includes(url));
+  if (known.join('\n') !== wanted.join('\n')) {
+    problems.push('sitemap.xml lists the project pages in a different order from the panels in index.html');
+  }
+  return problems;
 };
 
 const main = async () => {
