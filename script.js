@@ -608,16 +608,16 @@
      the SNAPSHOT:START/END block below. */
   /* SNAPSHOT:START */
   const FALLBACK = {
-    "taken": "2026-12-07",
+    "taken": "2026-12-14",
     "periods": {
       "2024": {
         "name": "2024",
         "months": [143,45,82,31,106,95,63,139,74,165,59,73],
-        "titles": 130,
+        "titles": 131,
         "hours": 1073,
         "shows": 106,
-        "movies": 24,
-        "sub": ["active in period","Jan-Dec 2024","82% of titles","18% of titles"],
+        "movies": 25,
+        "sub": ["active in period","Jan-Dec 2024","81% of titles","19% of titles"],
         "monthsLabel": "Jan-Dec 2024"
       },
       "2025": {
@@ -694,11 +694,11 @@
           0,
           0
         ],
-        "titles": 395,
+        "titles": 396,
         "hours": 3092,
         "shows": 299,
-        "movies": 96,
-        "sub": ["series + movies","since Jan 2024","75.7% of titles","24.3% of titles"],
+        "movies": 97,
+        "sub": ["series + movies","since Jan 2024","75.5% of titles","24.5% of titles"],
         "monthsLabel": "Jan 2024-Apr 2027"
       }
     },
