@@ -1,27 +1,20 @@
 {
   "slug": "interactive-tableau-dashboards",
-  "question": "How long did the two dashboards take to publish?",
-  "kind": "bar",
-  "unit": "commits",
+  "question": "What did the two dashboards have to show?",
+  "kind": "list",
+  "unit": "",
   "headline": {
     "value": "24",
     "label": "loves on the customer analysis dashboard, from the Tableau community"
   },
   "featured": false,
-  "note": "The workbook repository lives in public; the dashboards themselves sit on Tableau Public.",
-  "source": "GitHub commit history for parth-soni-10/Tableau_Dashboards, commits per month, November to December 2022.",
-  "sourceUrl": "https://github.com/parth-soni-10/Tableau_Dashboards/graphs/commit-activity",
-  "readOn": "2026-12-11",
-  "points": [
-    {
-      "label": "Nov 2022",
-      "value": 6,
-      "display": "6"
-    },
-    {
-      "label": "Dec 2022",
-      "value": 1,
-      "display": "1"
-    }
+  "note": "Tableau Public reports views and loves per dashboard, not per month, and the workbook repository has no readable series. I will not type a monthly figure I cannot show.",
+  "source": "The two workbooks in parth-soni-10/Tableau_Dashboards, as published on Tableau Public.",
+  "sourceUrl": "https://github.com/parth-soni-10/Tableau_Dashboards",
+  "readOn": "2026-12-14",
+  "points": [],
+  "list": [
+    "Customer analysis: who buys, and when",
+    "Sales and service reporting, rebuilt in IBM Cognos"
   ]
 }

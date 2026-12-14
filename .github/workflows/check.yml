@@ -45,6 +45,7 @@ jobs:
           node --check tools/check-css.mjs
           node --check tools/check-browser.mjs
           node --check tools/check-live.mjs
+          node --check tools/refresh-charts.mjs
 
       # The Content-Security-Policy exists twice on purpose: a <meta> tag cannot
       # carry frame-ancestors, so _headers holds the full set and index.html

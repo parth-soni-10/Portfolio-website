@@ -465,7 +465,7 @@ ${tail}`;
 
   const last = chart.points[chart.points.length - 1];
   return `${open}          <div class="pc-plot" data-pc-plot></div>
-          <p class="pc-read" data-pc-read aria-live="polite">Latest &middot; ${last.label}: ${last.display} ${chart.unit}</p>
+          <p class="pc-read" data-pc-read aria-live="polite">${chart.read || 'Latest &middot; '}${last.label}: ${last.display} ${chart.unit}</p>
           <table class="pc-table">
             <caption>Every value in the chart</caption>
             <thead><tr><th scope="col">${chart.kind === 'line' ? 'Friday' : 'Point'}</th><th scope="col">${chart.unit || 'Value'}</th></tr></thead>

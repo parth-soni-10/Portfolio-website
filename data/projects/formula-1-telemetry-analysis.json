@@ -5,13 +5,13 @@
   "unit": "articles",
   "headline": {
     "value": "10",
-    "label": "race analyses published between 9 November and 7 December 2026"
+    "label": "race analyses published between 9 Nov 2026 and 7 Dec 2026"
   },
   "featured": false,
-  "note": "The feed carries the ten newest pieces, so it shows these five weeks and not the whole season.",
-  "source": "The Medium feed for @soni.soni.parth, read through this site’s own /api/medium: ten articles, 9 November to 7 December 2026.",
+  "note": "The feed carries the 10 newest pieces, so it shows these weeks and not the whole season.",
+  "source": "The Medium feed for @soni.soni.parth: 10 articles, 9 Nov 2026 to 7 Dec 2026.",
   "sourceUrl": "https://medium.com/@soni.soni.parth",
-  "readOn": "2026-12-11",
+  "readOn": "2026-12-14",
   "points": [
     {
       "label": "November 2026",
@@ -19,7 +19,7 @@
       "display": "8"
     },
     {
-      "label": "December 2026 to 7 Dec",
+      "label": "December 2026",
       "value": 2,
       "display": "2"
     }

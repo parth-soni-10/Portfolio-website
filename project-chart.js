@@ -189,7 +189,7 @@
       marker.style.display = 'none';
       value.style.display = 'none';
       bars.forEach((bar) => bar.classList.remove('is-on'));
-      read.textContent = `Latest · ${sentence(data, points[points.length - 1])}`;
+      read.textContent = `${data.read || 'Latest · '}${sentence(data, points[points.length - 1])}`;
     }
 
     const indexAt = (clientX) => {
