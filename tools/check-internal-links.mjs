@@ -9,6 +9,10 @@
  * when the target file is missing - or when a #fragment names an id the target
  * page does not have.
  *
+ * It also reads the same-origin file links in llms.txt and the agent documents
+ * (the resume PDF, the CV, the sitemap) so a linked file cannot be deleted and
+ * turn a published link into a 404.
+ *
  * External URLs (http, https, mailto, tel, data) are not fetched here; the
  * links job checks outside addresses and check-live checks the deployed pages.
  *
@@ -18,7 +22,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { MARKDOWN_ALIASES } from '../functions/_agent-docs.js';
+import { HOME_MARKDOWN, PRIVACY_MARKDOWN, MARKDOWN_ALIASES } from '../functions/_agent-docs.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -125,14 +129,46 @@ export function checkInternalLinks(root = ROOT) {
   return { pages, links, problems };
 }
 
+/** Same-origin file links in llms.txt and the agent documents must exist in the repository. */
+export function checkLinkedFiles(root = ROOT) {
+  const origin = 'https://parth-portfolio-wb.pages.dev';
+  const surfaces = [
+    ['llms.txt', readFileSync(join(root, 'llms.txt'), 'utf8')],
+    ['functions/_agent-docs.js', `${HOME_MARKDOWN}\n${PRIVACY_MARKDOWN}`],
+  ];
+  const problems = [];
+  let links = 0;
+  for (const [where, text] of surfaces) {
+    for (const match of text.matchAll(/https:\/\/parth-portfolio-wb\.pages\.dev(\/[^\s)\]]*)?/g)) {
+      const url = match[0].replace(/[.,;:]+$/, '');
+      const path = new URL(url).pathname;
+      if (MARKDOWN_ALIASES.has(path)) continue;
+      links += 1;
+      const last = path.split('/').pop() ?? '';
+      if (last.includes('.')) {
+        if (!existsSync(join(root, path.slice(1))) || !statSync(join(root, path.slice(1))).isFile()) {
+          problems.push(`${where}: links ${url}, but ${path.slice(1)} does not exist`);
+        }
+      } else if (!resolve(root, 'index.html', path)) {
+        problems.push(`${where}: links ${url}, which is not a published page`);
+      }
+    }
+  }
+  return { links, problems };
+}
+
 const main = () => {
   const { pages, links, problems } = checkInternalLinks();
-  if (problems.length) {
-    console.error(`\ninternal link check FAILED (${problems.length} problem${problems.length === 1 ? '' : 's'})`);
-    for (const problem of problems) console.error(`  - ${problem}`);
+  const files = checkLinkedFiles();
+  const all = [...problems, ...files.problems];
+  if (all.length) {
+    console.error(`\ninternal link check FAILED (${all.length} problem${all.length === 1 ? '' : 's'})`);
+    for (const problem of all) console.error(`  - ${problem}`);
     process.exit(1);
   }
-  console.log(`internal link check OK (${pages.length} pages, ${links} internal links)`);
+  console.log(
+    `internal link check OK (${pages.length} pages, ${links} page links, ${files.links} agent file links)`,
+  );
 };
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
