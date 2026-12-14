@@ -20,21 +20,13 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
-import { buildAll } from './build-projects.mjs';
+import { buildAll, loadChart } from './build-projects.mjs';
+import { SITE, readableDate } from './site-meta.mjs';
 
 const ROOT = new URL('..', import.meta.url);
-const SITE = 'https://parth-portfolio-wb.pages.dev';
 
 const esc = (text) =>
   String(text).replace(/&(?![a-z#0-9]+;)/gi, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const readableDate = (iso) => {
-  const [year, month, day] = iso.split('-').map(Number);
-  return `${day} ${MONTHS[month - 1]} ${year}`;
-};
-
-const loadChart = async (slug) => JSON.parse(await readFile(new URL(`data/projects/${slug}.json`, ROOT), 'utf8'));
 
 const DESCRIPTION =
   'One printable A4 sheet: Parth Soni, data analyst in Dublin, his best numbers and eleven projects each with one figure and a link.';

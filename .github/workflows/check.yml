@@ -46,6 +46,8 @@ jobs:
           node --check tools/check-headers.mjs
           node --check tools/check-browser.mjs
           node --check tools/check-live.mjs
+          node --check tools/check-links.mjs
+          node --check tools/site-meta.mjs
           node --check tools/refresh-charts.mjs
           node --check tools/build-cv.mjs
           node --check tools/check-workflows.mjs
@@ -97,3 +99,23 @@ jobs:
       # and the privacy page. The tests import the same middleware Pages runs.
       - name: Test the agent surfaces
         run: node --test tests/*.test.mjs
+
+  # The one check that leaves the site. `check-live` reads the sitemap's own
+  # pages and the files they load, so a dead address in the "Things I built"
+  # block passed every job above. This reads the home page and the project
+  # pages, asks every outside address, tries twice more when a host is slow,
+  # and fails when the last answer is not 200. It is its own job because it
+  # needs the network and nothing above does.
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check every outside link answers 200
+        run: node tools/check-links.mjs

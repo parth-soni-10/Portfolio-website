@@ -48,6 +48,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { inflateRawSync } from 'node:zlib';
 import aggregate from '../dash-aggregate.js';
 
+import { MONTHS } from './site-meta.mjs';
+
 const { buildLive, MONTH_NAMES } = aggregate;
 
 const UA = { 'user-agent': 'parth-portfolio-wb/1.0 (+chart refresh)' };
@@ -56,9 +58,6 @@ const API = (repo, path) => `https://api.github.com/repos/parth-soni-10/${repo}/
 const WATCHLIST = 'https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist';
 
 /** Long month names, for a label that reads as prose. */
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December'];
-
 const today = () => new Date().toISOString().slice(0, 10);
 const num = (n) => n.toLocaleString('en-US');
 
