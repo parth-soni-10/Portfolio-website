@@ -31,6 +31,18 @@ jobs:
         with:
           node-version: '20'
 
+      # Every page the sitemap publishes: 200, a plausible size, a title, and
+      # every same-origin asset it loads answering 200. It runs first because
+      # it is quick and it names the page that is broken.
+      - name: Check every published page and its assets
+        run: |
+          for attempt in 1 2 3; do
+            if npm run --silent check:live; then exit 0; fi
+            echo "attempt $attempt failed; the Pages build may still be landing"
+            sleep 30
+          done
+          exit 1
+
       # GitHub's ubuntu runners ship Google Chrome, which is what
       # tools/check-browser.mjs drives through the DevTools protocol. No
       # dependencies, no npm install: the client is written in the tool.
