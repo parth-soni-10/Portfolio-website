@@ -446,7 +446,7 @@ const chartSection = (chart) => {
   const open = `      <section class="pp-chart-wrap" aria-labelledby="project-chart-question">
         <p class="section-kicker"><b>04</b>The numbers</p>
         <figure class="pc" data-chart="/data/projects/${chart.slug}.json">
-          <figcaption class="pc-cap">
+          <figcaption>
             <h2 class="pc-question" id="project-chart-question">${chart.question}</h2>
             <p class="pc-headline"><b>${chart.headline.value}</b> ${chart.headline.label}</p>
           </figcaption>

@@ -281,12 +281,12 @@ async function main() {
     await evaluate("document.getElementById('dashboard').scrollIntoView({ block: 'start' })");
     const kpiMs = await waitFor(
       `(() => {
-        const vals = [...document.querySelectorAll('#dashboard .dash-metric')].map(e => e.innerText.trim());
+        const vals = [...document.querySelectorAll('#dashboard .dash-metrics .dash-card')].map(e => e.innerText.trim());
         return vals.length > 0 && vals.every(v => /\\d/.test(v) && !/[\\u2026]/.test(v));
       })()`,
       'the dashboard KPIs to fill',
     );
-    const kpis = await evaluate("[...document.querySelectorAll('#dashboard .dash-metric')].map(e => e.innerText.trim().replace(/\\s+/g, ' ')).join(' | ')");
+    const kpis = await evaluate("[...document.querySelectorAll('#dashboard .dash-metrics .dash-card')].map(e => e.innerText.trim().replace(/\\s+/g, ' ')).join(' | ')");
     record('dashboard KPIs fill', true, `${kpiMs} ms: ${kpis}`);
 
     const picker = await evaluate(`(() => {
