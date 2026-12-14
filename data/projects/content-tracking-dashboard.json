@@ -8,10 +8,10 @@
     "label": "hours logged across 396 titles since 2024"
   },
   "featured": true,
-  "note": "2026 counts to 22 November, the last logged watch date.",
-  "source": "Content Tracking Dashboard’s own watchlist endpoint: 396 rows, each screentime in minutes, summed per year and divided by 60.",
+  "note": "2027 holds a single row with no logged screentime, so it draws at zero; 2026 counts to 22 November.",
+  "source": "Content Tracking Dashboard's own watchlist endpoint: 396 rows, each screentime in minutes, summed per year and divided by 60.",
   "sourceUrl": "https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist",
-  "readOn": "2026-12-11",
+  "readOn": "2026-12-14",
   "points": [
     {
       "label": "2024",
@@ -24,9 +24,14 @@
       "display": "1,336"
     },
     {
-      "label": "2026 to 22 Nov",
+      "label": "2026",
       "value": 683,
       "display": "683"
+    },
+    {
+      "label": "2027",
+      "value": 0,
+      "display": "0"
     }
   ]
 }

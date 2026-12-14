@@ -1,27 +1,20 @@
 {
   "slug": "pink-eye-cnn",
-  "question": "How much of the CNN work sits in the repository?",
-  "kind": "bar",
-  "unit": "commits",
+  "question": "What do the two trained models decide?",
+  "kind": "list",
+  "unit": "",
   "headline": {
     "value": "2",
     "label": "trained Keras models, one for conjunctivitis and one for grading"
   },
   "featured": false,
-  "note": "The model and the Flask camera app share one repository, so the commits cover both.",
-  "source": "GitHub commit history for parth-soni-10/Flask_webapp, commits per month since March 2023.",
-  "sourceUrl": "https://github.com/parth-soni-10/Flask_webapp/graphs/commit-activity",
-  "readOn": "2026-12-11",
-  "points": [
-    {
-      "label": "Apr 2023",
-      "value": 10,
-      "display": "10"
-    },
-    {
-      "label": "Mar 2026",
-      "value": 1,
-      "display": "1"
-    }
+  "note": "The repository holds the two models and the camera app, not a log of images read, so there is no series to draw. The labels each model was trained on are the only counts it can show.",
+  "source": "The label files and the two trained models in parth-soni-10/Flask_webapp.",
+  "sourceUrl": "https://github.com/parth-soni-10/Flask_webapp",
+  "readOn": "2026-12-14",
+  "points": [],
+  "list": [
+    "Conjunctivitis: red or white eye, 2 classes",
+    "Severity: low, mid or high grade, 3 classes"
   ]
 }

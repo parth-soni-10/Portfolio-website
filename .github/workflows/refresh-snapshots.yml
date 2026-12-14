@@ -1,8 +1,9 @@
 name: Refresh the snapshots
 
-# The two lists this site bakes into its own pages — the dashboard section's
-# figures (script.js) and the Writing-on-Medium list (index.html) — are
-# snapshots: frozen copies a page falls back to when its live read fails. A
+# The lists and figures this site bakes into its own pages — the dashboard
+# section's figures (script.js), the Writing-on-Medium list (index.html) and the
+# project charts (data/projects/) — are snapshots: frozen copies a page falls
+# back to, or reads, when its live read fails. A
 # snapshot is exactly how a page ends up quietly disagreeing with the thing it
 # describes, which is why both tools carry a `--check` that says so.
 #
@@ -52,6 +53,9 @@ jobs:
       # Each tool runs the page's own shaping function over a live read, so what
       # it writes and what the page would render cannot drift in method — only in
       # time, which is what the block's `taken` field records.
+      - name: Refresh the project charts from their sources
+        run: node tools/refresh-charts.mjs
+
       - name: Refresh the dashboard snapshot from the store
         run: node tools/snapshot-dashboard-fallback.mjs
 
@@ -61,23 +65,24 @@ jobs:
       # Not decoration: this is the step that would have caught the 13 Oct drift.
       # If a tool wrote something its own check rejects, the run fails and the
       # bad snapshot is never committed.
-      - name: Check both snapshots are current
+      - name: Check every snapshot is current
         run: |
           node tools/snapshot-dashboard-fallback.mjs --check
           node tools/snapshot-medium-fallback.mjs --check
+          node tools/refresh-charts.mjs --check
 
       - name: Commit the refreshed snapshots (if changed)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # -u, not -A: the two tracked files these tools rewrite, and nothing
-          # else. A file a run created that the repository does not track is not
-          # this job's to add.
+          # -u, not -A: the tracked files these tools rewrite, and nothing else.
+          # A file a run created that the repository does not track is not this
+          # job's to add.
           git add -u
           if git diff --cached --quiet; then
             echo "Snapshots already current — nothing to commit."
           else
-            git commit -m "chore(snapshots): refresh from the store and the feed"
+            git commit -m "chore(snapshots): refresh from the store, the feed and the repositories"
             # A manual push can land on main while this run is fetching, which
             # would reject the push as non-fast-forward. Rebase our single commit
             # onto origin/main first; retry once on a fresh race.

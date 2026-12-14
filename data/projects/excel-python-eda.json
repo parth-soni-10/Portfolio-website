@@ -1,37 +1,58 @@
 {
   "slug": "excel-python-eda",
-  "question": "When were the seven datasets actually worked through?",
+  "question": "How many rows does each cleaned dataset carry?",
   "kind": "bar",
-  "unit": "commits",
+  "unit": "rows",
+  "read": "Largest · ",
   "headline": {
-    "value": "7",
-    "label": "real-world datasets cleaned in Excel and pandas"
+    "value": "36,193",
+    "label": "rows across the 8 dataset files in the repository"
   },
   "featured": false,
-  "note": "One burst in late 2022, then a second pass in 2025 when the workbooks were tidied up.",
-  "source": "GitHub commit history for parth-soni-10/Excel_EDA, commits per month since November 2022.",
-  "sourceUrl": "https://github.com/parth-soni-10/Excel_EDA/graphs/commit-activity",
-  "readOn": "2026-12-11",
+  "note": "Every row in every file counts, header included, and the fleet inventory counts from its finished second part; US airline delays is the largest at 21,404.",
+  "source": "The dataset files in parth-soni-10/Excel_EDA, counted from each CSV and the first sheet of each workbook: Bank churners 10,128, Car sales by model 1,201, Fleet inventory 19, Lufthansa flights 172, Pizza sales 1,005, Sleep and lifestyle 45, BMTC buses 2,219, US airline delays 21,404.",
+  "sourceUrl": "https://github.com/parth-soni-10/Excel_EDA",
+  "readOn": "2026-12-14",
   "points": [
     {
-      "label": "Nov 2022",
-      "value": 5,
-      "display": "5"
+      "label": "US airline delays",
+      "value": 21404,
+      "display": "21,404"
     },
     {
-      "label": "Dec 2022",
-      "value": 1,
-      "display": "1"
+      "label": "Bank churners",
+      "value": 10128,
+      "display": "10,128"
     },
     {
-      "label": "Jul 2025",
-      "value": 1,
-      "display": "1"
+      "label": "BMTC buses",
+      "value": 2219,
+      "display": "2,219"
     },
     {
-      "label": "Aug 2025",
-      "value": 1,
-      "display": "1"
+      "label": "Car sales by model",
+      "value": 1201,
+      "display": "1,201"
+    },
+    {
+      "label": "Pizza sales",
+      "value": 1005,
+      "display": "1,005"
+    },
+    {
+      "label": "Lufthansa flights",
+      "value": 172,
+      "display": "172"
+    },
+    {
+      "label": "Sleep and lifestyle",
+      "value": 45,
+      "display": "45"
+    },
+    {
+      "label": "Fleet inventory",
+      "value": 19,
+      "display": "19"
     }
   ]
 }

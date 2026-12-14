@@ -1,42 +1,43 @@
 {
   "slug": "csnl-module-picker",
-  "question": "How did the picker get built, month by month?",
+  "question": "Which theme carries most of the CSNL catalogue?",
   "kind": "bar",
-  "unit": "commits",
+  "unit": "courses",
+  "read": "Largest · ",
   "headline": {
-    "value": "50",
-    "label": "commits in October 2026, its busiest month"
+    "value": "28",
+    "label": "courses in the machine learning and data theme, the largest of 5"
   },
   "featured": false,
-  "note": "Commits measure the work committed, not the quality of it.",
-  "source": "GitHub commit history for parth-soni-10/UCD-CSNL-Module_Picker, commits per month since the repository opened in August 2026.",
-  "sourceUrl": "https://github.com/parth-soni-10/UCD-CSNL-Module_Picker/graphs/commit-activity",
-  "readOn": "2026-12-11",
+  "note": "A course counts once, in the theme the picker lists it under; credits are not weighted.",
+  "source": "modules.json in parth-soni-10/UCD-CSNL-Module_Picker, the catalogue the picker reads: 76 courses across 5 themes.",
+  "sourceUrl": "https://github.com/parth-soni-10/UCD-CSNL-Module_Picker/blob/main/modules.json",
+  "readOn": "2026-12-14",
   "points": [
     {
-      "label": "Aug 2026",
-      "value": 27,
-      "display": "27"
+      "label": "Machine learning and data",
+      "value": 28,
+      "display": "28"
     },
     {
-      "label": "Sep 2026",
+      "label": "Networks and distributed",
+      "value": 14,
+      "display": "14"
+    },
+    {
+      "label": "Info and communication",
       "value": 12,
       "display": "12"
     },
     {
-      "label": "Oct 2026",
-      "value": 50,
-      "display": "50"
+      "label": "Artificial intelligence",
+      "value": 11,
+      "display": "11"
     },
     {
-      "label": "Nov 2026",
-      "value": 4,
-      "display": "4"
-    },
-    {
-      "label": "Dec 2026",
-      "value": 7,
-      "display": "7"
+      "label": "Software engineering",
+      "value": 11,
+      "display": "11"
     }
   ]
 }
