@@ -9,6 +9,8 @@
     "check:browser": "node tools/check-browser.mjs",
     "check:css": "node tools/check-css.mjs",
     "check:live": "node tools/check-live.mjs",
-    "check:charts": "node tools/refresh-charts.mjs --check"
+    "check:charts": "node tools/refresh-charts.mjs --check",
+    "cv:pdf": "node tools/build-cv.mjs",
+    "check:cv": "node tools/build-cv.mjs --check"
   }
 }

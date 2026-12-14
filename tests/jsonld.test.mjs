@@ -57,9 +57,11 @@ const nodesOf = (data) => {
 };
 
 test("the sitemap lists exactly the pages this rule covers", () => {
-  const listed = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) =>
-    match[1].replace(SITE, ""),
-  );
+  const listed = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)]
+    .map((match) => match[1].replace(SITE, ""))
+    // /cv.pdf is a published file, not a page: the sitemap lists it so a crawler
+    // can index the PDF, and a PDF carries no structured data to check.
+    .filter((path) => !path.endsWith(".pdf"));
   assert.deepEqual(listed.sort(), Object.keys(PAGES).sort());
 });
 

@@ -103,6 +103,15 @@ const results = await Promise.all(
     if (body.length < PAGE_MIN) row.problems.push(`body is ${body.length} B, below the ${PAGE_MIN} B floor`);
     if (body.length > PAGE_MAX) row.problems.push(`body is ${body.length} B, above the ${PAGE_MAX} B ceiling`);
 
+    // The sitemap also lists the CV, which is a file rather than a page: it has
+    // no title and no assets. What can be said about it is that it is a PDF and
+    // that it is not empty, so that is what is checked.
+    if (/\.pdf$/.test(path)) {
+      if (!body.subarray(0, 5).toString('latin1').startsWith('%PDF-')) row.problems.push('is not a PDF (no %PDF- header)');
+      row.title = `PDF, ${Math.round(body.length / 1024)} KB`;
+      return row;
+    }
+
     const html = body.toString('utf8');
     row.title = titleOf(html);
     if (!row.title) row.problems.push('has no <title>');
