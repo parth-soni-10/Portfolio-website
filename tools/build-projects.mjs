@@ -36,7 +36,7 @@ import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-import { SITE, YEAR, mailto, readableDate } from './site-meta.mjs';
+import { SITE, YEAR, mailto, AUTHOR, SITE_NAME, OG_IMAGE_ALT, readableDate } from './site-meta.mjs';
 
 const ROOT = new URL('..', import.meta.url);
 
@@ -476,7 +476,7 @@ const page = ({ project, previous, next, csp, referrer, chart }) => {
     ? `${SITE}/og-${project.slug}.jpg`
     : `${SITE}/og-card.png`;
   const imageType = image.endsWith('.png') ? 'png' : 'jpeg';
-  const imageAlt = escapeAttr(project.media?.alt || 'Parth Soni, Data Analyst in Dublin - portfolio and selected analytics projects');
+  const imageAlt = escapeAttr(project.media?.alt || OG_IMAGE_ALT);
   const workId = `${url}#work`;
   const webpageId = `${url}#webpage`;
   const outwardUrls = project.links
@@ -624,12 +624,12 @@ ${live}      </section>
   <meta http-equiv="Content-Security-Policy" content="${csp}" />
   <meta name="referrer" content="${referrer}" />
   <meta name="description" content="${summary}" />
-  <meta name="author" content="Parth Shirish Soni" />
+  <meta name="author" content="${AUTHOR}" />
   <link rel="canonical" href="${url}" />
   <meta name="theme-color" content="#f6f5f1" />
   <meta property="og:type" content="article" />
   <meta property="og:locale" content="en_IE" />
-  <meta property="og:site_name" content="Parth Soni | Data Analyst" />
+  <meta property="og:site_name" content="${SITE_NAME}" />
   <meta property="og:title" content="${ogTitle}" />
   <meta property="og:description" content="${summary}" />
   <meta property="og:url" content="${url}" />
