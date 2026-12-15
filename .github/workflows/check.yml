@@ -52,6 +52,7 @@ jobs:
           node --check tools/check-live.mjs
           node --check tools/check-links.mjs
           node --check tools/site-meta.mjs
+          node --check tools/file-text.mjs
           node --check tools/refresh-charts.mjs
           node --check tools/build-cv.mjs
           node --check tools/check-workflows.mjs
