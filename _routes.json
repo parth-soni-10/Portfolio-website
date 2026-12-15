@@ -10,6 +10,7 @@
     "/script.js",
     "/state-machine.js",
     "/app-machines.js",
+    "/site-contracts.js",
     "/dash-aggregate.js",
     "/medium-feed.js",
     "/glide-select.js",

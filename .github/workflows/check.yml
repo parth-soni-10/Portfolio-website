@@ -29,6 +29,7 @@ jobs:
       # CLAUDE.md on refreshing a snapshot).
       - name: Syntax-check the scripts
         run: |
+          node --check site-contracts.js
           node --check dash-aggregate.js
           node --check medium-feed.js
           node --check motion-init.js

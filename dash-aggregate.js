@@ -9,13 +9,23 @@
  * exact function over the store's rows. One implementation means the live figures
  * and the snapshot cannot disagree about how a row is counted.
  *
- * Loaded as a plain <script> (it attaches window.DashAggregate) and require()d by
- * that tool under Node - hence the small UMD wrapper at the bottom. No DOM, no
- * fetch, no globals beyond its own.
+ * Loaded as a plain <script> (it attaches the browser global named in
+ * site-contracts.js) and require()d by that tool under Node - hence the small
+ * UMD wrapper at the bottom. The wrapper reads its global name and export list
+ * from site-contracts.js, so the contract and the exports cannot drift apart.
+ * No DOM, no fetch, no globals beyond its own.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.DashAggregate = factory();
+  const node = typeof module === 'object' && module.exports;
+  const contracts = node ? require('./site-contracts.js') : root.SiteContracts;
+  const contract = contracts && contracts.shims['dash-aggregate.js'];
+  if (!contract) throw new Error('dash-aggregate.js: site-contracts.js must load before this script');
+  const api = factory();
+  for (const name of contract.exports) {
+    if (!(name in api)) throw new Error(`dash-aggregate.js: "${name}" is named in site-contracts.js but not exported`);
+  }
+  if (node) module.exports = api;
+  else root[contract.global] = api;
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 

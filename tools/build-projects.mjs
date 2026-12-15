@@ -37,8 +37,12 @@ import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 import { SITE, YEAR, mailto, AUTHOR, SITE_NAME, OG_IMAGE_ALT, readableDate } from './site-meta.mjs';
+import contracts from '../site-contracts.js';
 
 const ROOT = new URL('..', import.meta.url);
+const PANEL = contracts.panelClasses;
+const escapePattern = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const hasClass = (html, name) => new RegExp(`class="[^"]*\\b${escapePattern(name)}\\b`).test(html);
 
 /** panel id → slug. URLs, so never derive these from a title. */
 const SLUGS = {
@@ -273,41 +277,47 @@ const attr = (html, pattern, name) => {
 };
 
 const panelChunks = (html) => {
-  const start = html.indexOf('<div class="spot-panels"');
-  const end = html.indexOf('<p class="spot-hint">', start);
+  const start = html.indexOf(`<div class="${PANEL.panels}"`);
+  const end = html.indexOf(`<p class="${PANEL.hint}">`, start);
   if (start < 0 || end < 0) throw new Error('could not find the #projects panels in index.html');
   const body = html.slice(start, end);
+  const missing = [PANEL.num, PANEL.title, PANEL.desc, PANEL.media, PANEL.tags, PANEL.tag, PANEL.links, PANEL.link, PANEL.badge]
+    .filter((name) => !hasClass(body, name));
+  if (missing.length) {
+    throw new Error(`index.html #projects has no .${missing.join(', .')} from the panel class contract in site-contracts.js`);
+  }
   return body
-    .split(/(?=<div class="spot-card)/)
-    .filter((chunk) => chunk.startsWith('<div class="spot-card'));
+    .split(new RegExp(`(?=<div class="${escapePattern(PANEL.card)})`))
+    .filter((chunk) => chunk.startsWith(`<div class="${PANEL.card}`));
 };
 
 const parsePanel = (chunk) => {
-  const id = attr(chunk, /<div class="spot-card[^>]*>/, 'id')?.match(/spotPanel-(\d+)/)?.[1];
-  const num = chunk.match(/<span class="sc-num">(\d+)<\/span>/)?.[1];
-  const title = chunk.match(/<h3 class="sc-title">([\s\S]*?)<\/h3>/)?.[1];
+  const card = escapePattern(PANEL.card);
+  const id = attr(chunk, new RegExp(`<div class="${card}[^>]*>`), 'id')?.match(/spotPanel-(\d+)/)?.[1];
+  const num = chunk.match(new RegExp(`<span class="${escapePattern(PANEL.num)}">(\\d+)<\\/span>`))?.[1];
+  const title = chunk.match(new RegExp(`<h3 class="${escapePattern(PANEL.title)}">([\\s\\S]*?)<\\/h3>`))?.[1];
   if (!id || !num || !title) throw new Error(`unreadable project panel: ${chunk.slice(0, 120)}`);
 
-  const media = chunk.match(/<div class="sc-media">([\s\S]*?)<\/div>/)?.[1] ?? '';
+  const media = chunk.match(new RegExp(`<div class="${escapePattern(PANEL.media)}">([\\s\\S]*?)<\\/div>`))?.[1] ?? '';
   const img = media.match(/<img\b[^>]*>/)?.[0] ?? '';
   const webp = media.match(/<source\b(?![^>]*media=)[^>]*srcset="([^"]+)"[^>]*type="image\/webp"/)?.[1] ?? null;
   const webpSmall = media.match(/<source\b[^>]*media="[^"]*"[^>]*srcset="([^"]+)"[^>]*type="image\/webp"/)?.[1] ?? null;
-  const tags = [...(chunk.match(/<div class="sc-tags">([\s\S]*?)<\/div>/)?.[1] ?? '')
-    .matchAll(/<span class="ptag">([\s\S]*?)<\/span>/g)].map((m) => collapse(m[1]));
+  const tags = [...(chunk.match(new RegExp(`<div class="${escapePattern(PANEL.tags)}">([\\s\\S]*?)<\\/div>`))?.[1] ?? '')
+    .matchAll(new RegExp(`<span class="${escapePattern(PANEL.tag)}">([\\s\\S]*?)<\\/span>`, 'g'))].map((m) => collapse(m[1]));
 
-  const links = [...(chunk.match(/<div class="spot-links">([\s\S]*?)<\/div>/)?.[1] ?? '')
-    .matchAll(/<a class="spot-link" href="([^"]+)"([^>]*)>([\s\S]*?)<\/a>/g)]
+  const links = [...(chunk.match(new RegExp(`<div class="${escapePattern(PANEL.links)}">([\\s\\S]*?)<\\/div>`))?.[1] ?? '')
+    .matchAll(new RegExp(`<a class="${escapePattern(PANEL.link)}" href="([^"]+)"([^>]*)>([\\s\\S]*?)<\\/a>`, 'g'))]
     .map((m) => ({ href: m[1], attrs: m[2], label: collapse(m[3]) }));
 
-  const desc = chunk.match(/<p class="sc-desc">([\s\S]*?)<\/p>/)?.[1];
-  if (!desc) throw new Error(`project panel ${id} has no .sc-desc`);
+  const desc = chunk.match(new RegExp(`<p class="${escapePattern(PANEL.desc)}">([\\s\\S]*?)<\\/p>`))?.[1];
+  if (!desc) throw new Error(`project panel ${id} has no .${PANEL.desc}`);
 
   return {
     id,
     slug: SLUGS[id],
     num,
     title: collapse(title),
-    badge: chunk.match(/<span class="proj-featured-badge">([\s\S]*?)<\/span>/)?.[1]?.trim() ?? null,
+    badge: chunk.match(new RegExp(`<span class="${escapePattern(PANEL.badge)}">([\\s\\S]*?)<\\/span>`))?.[1]?.trim() ?? null,
     description: collapse(desc),
     tags,
     links,
@@ -557,7 +567,7 @@ ${project.media.webpSmall ? `          <source media="(max-width: 760px)" srcset
 ${outward
   .map(
     (link) =>
-      `        <a class="spot-link" href="${link.href}"${link.attrs ? link.attrs : ''}>${link.label}</a>`,
+      `        <a class="${PANEL.link}" href="${link.href}"${link.attrs ? link.attrs : ''}>${link.label}</a>`,
   )
   .join('\n')}
       </div>
@@ -589,7 +599,7 @@ ${chartHtml}        </div>
       <section class="pp-case" aria-label="The stack">
         <h2>The stack</h2>
         <div class="pp-tags">
-${project.tags.map((tag) => `          <span class="ptag">${tag}</span>`).join('\n')}
+${project.tags.map((tag) => `          <span class="${PANEL.tag}">${tag}</span>`).join('\n')}
         </div>
       </section>
       <section class="pp-case" aria-label="The live link">
@@ -669,9 +679,9 @@ ${header()}
       <a class="pp-back" href="/#projects"><span aria-hidden="true">&larr;</span> All projects</a>
       <p class="section-kicker"><b>03</b>Projects</p>
       <div class="pp-head">
-        <span class="sc-num">${project.num}</span>
+        <span class="${PANEL.num}">${project.num}</span>
         <h1 class="pp-title" id="project-title">${project.title}</h1>
-${project.badge ? `        <span class="proj-featured-badge">${project.badge}</span>
+${project.badge ? `        <span class="${PANEL.badge}">${project.badge}</span>
 ` : ''}      </div>
 ${caseHtml}${media}      <nav class="pp-nav" aria-label="More projects">
 ${navLink(previous, 'prev')}
@@ -788,8 +798,8 @@ const main = async () => {
     // Both published totals must agree with the panels they count, or the page
     // contradicts itself the moment a project is added or removed.
     const home = await readIfExists('index.html');
-    const heading = home?.match(/<span class="proj-count-label">(\d+) works<\/span>/)?.[1];
-    const footer = home?.match(/<div class="footer-grey-num" data-project-count>(\d+)<\/div>/)?.[1];
+    const heading = home?.match(new RegExp(`<span class="${escapePattern(PANEL.countLabel)}">(\\d+) works<\\/span>`))?.[1];
+    const footer = home?.match(new RegExp(`<div class="${escapePattern(PANEL.countNum)}" data-project-count>(\\d+)<\\/div>`))?.[1];
     if (heading !== String(projects.length)) {
       problems.push(`index.html heading says "${heading ?? '(missing)'} works" for ${projects.length} project panels`);
     }

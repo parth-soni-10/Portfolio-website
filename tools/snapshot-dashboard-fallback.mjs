@@ -26,8 +26,10 @@
 
 import { readFile, writeFile } from 'node:fs/promises';
 import aggregate from '../dash-aggregate.js';
+import contracts from '../site-contracts.js';
 
 const { buildLive } = aggregate;
+const FALLBACK_KEYS = contracts.fallback;
 
 const HERE = new URL('..', import.meta.url);
 const SCRIPT = new URL('script.js', HERE);
@@ -59,14 +61,19 @@ function format(value, depth = 0) {
 
 /** The snapshot statement, indented to sit inside script.js's IIFE. */
 function literal(built, taken) {
+  for (const key of Object.values(FALLBACK_KEYS)) {
+    if (key !== FALLBACK_KEYS.taken && !(key in built)) {
+      throw new Error(`buildLive() did not return "${key}", named in site-contracts.js as a FALLBACK key`);
+    }
+  }
   const value = {
-    taken,
-    periods: built.periods,
-    genres: built.genres,
-    genreYears: built.genreYears,
-    startYear: built.startYear,
-    startC: built.startC,
-    yearOrder: built.yearOrder,
+    [FALLBACK_KEYS.taken]: taken,
+    [FALLBACK_KEYS.periods]: built[FALLBACK_KEYS.periods],
+    [FALLBACK_KEYS.genres]: built[FALLBACK_KEYS.genres],
+    [FALLBACK_KEYS.genreYears]: built[FALLBACK_KEYS.genreYears],
+    [FALLBACK_KEYS.startYear]: built[FALLBACK_KEYS.startYear],
+    [FALLBACK_KEYS.startC]: built[FALLBACK_KEYS.startC],
+    [FALLBACK_KEYS.yearOrder]: built[FALLBACK_KEYS.yearOrder],
   };
   return `  const FALLBACK = ${format(value, 1)};`;
 }
@@ -103,7 +110,7 @@ async function main() {
   /* `taken` is the day the figures last moved, not the day this ran. Compare
      against the committed date first, so a run that reads the same figures
      writes nothing and does not fake a change with a new stamp. */
-  const committed = (current.match(/"taken":\s*"([^"]+)"/) || [])[1] || 'unknown date';
+  const committed = (current.match(new RegExp(`"${FALLBACK_KEYS.taken}":\\s*"([^"]+)"`)) || [])[1] || 'unknown date';
   if (current === literal(built, committed).trim()) {
     console.log(`✓ snapshot already current — taken ${committed}: ${summary}`);
     return 0;
