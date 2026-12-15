@@ -79,10 +79,13 @@
   --ag-radius:    14px;
   --ag-open:      3.6;
   --ag-ink:       #fffaf1;
-  --ag-ink-soft:  rgba(255, 250, 241, .74);
+  /* The issuer line, the badge and the scrim sit over certificate photos, so
+     the text stays nearly opaque and the dark layers stay dense enough to
+     keep 4.5:1 on the brightest of them. */
+  --ag-ink-soft:  rgba(255, 250, 241, .96);
   --ag-veil:      rgba(20, 16, 11, .52);
-  --ag-scrim:     rgba(20, 16, 11, .84);
-  --ag-badge-bg:  rgba(20, 16, 11, .55);
+  --ag-scrim:     rgba(20, 16, 11, .92);
+  --ag-badge-bg:  rgba(20, 16, 11, .88);
   --ag-accent:    var(--accent);
   --ag-mono:      var(--data);
   --ag-panel-bg:  var(--paper);
