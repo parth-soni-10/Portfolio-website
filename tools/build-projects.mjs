@@ -20,7 +20,7 @@
  * Slugs are keyed by the panel's own id, not by its position: the panels are
  * numbered in display order but their ids are not sequential, and a slug is a
  * URL someone may have linked to. Adding a project means adding its panel and
- * one line to SLUGS.
+ * one line to SLUGS in project-copy.mjs.
  *
  * The exceptions to "everything comes from the panel" are PROJECT_META and
  * CASE_STUDIES in project-copy.mjs: every project page carries a complete search description,
@@ -37,82 +37,13 @@ import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 import { SITE, YEAR, mailto, AUTHOR, SITE_NAME, OG_IMAGE_ALT, readableDate } from './site-meta.mjs';
-import { SLUGS, PROJECT_META, PAGE_PUBLISHED, CASE_STUDIES } from './project-copy.mjs';
+import { PROJECT_META, PAGE_PUBLISHED, CASE_STUDIES } from './project-copy.mjs';
+import { readProjects } from './project-panels.mjs';
 import contracts from '../site-contracts.js';
 
 const ROOT = new URL('..', import.meta.url);
 const PANEL = contracts.panelClasses;
 const escapePattern = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const hasClass = (html, name) => new RegExp(`class="[^"]*\\b${escapePattern(name)}\\b`).test(html);
-
-const collapse = (html) => html.replace(/\s+/g, ' ').trim();
-
-/** Attribute value of the first tag matching `pattern`. */
-const attr = (html, pattern, name) => {
-  const tag = html.match(pattern);
-  if (!tag) return null;
-  const found = tag[0].match(new RegExp(`${name}="([^"]*)"`));
-  return found ? found[1] : null;
-};
-
-const panelChunks = (html) => {
-  const start = html.indexOf(`<div class="${PANEL.panels}"`);
-  const end = html.indexOf(`<p class="${PANEL.hint}">`, start);
-  if (start < 0 || end < 0) throw new Error('could not find the #projects panels in index.html');
-  const body = html.slice(start, end);
-  const missing = [PANEL.num, PANEL.title, PANEL.desc, PANEL.media, PANEL.tags, PANEL.tag, PANEL.links, PANEL.link, PANEL.badge]
-    .filter((name) => !hasClass(body, name));
-  if (missing.length) {
-    throw new Error(`index.html #projects has no .${missing.join(', .')} from the panel class contract in site-contracts.js`);
-  }
-  return body
-    .split(new RegExp(`(?=<div class="${escapePattern(PANEL.card)})`))
-    .filter((chunk) => chunk.startsWith(`<div class="${PANEL.card}`));
-};
-
-const parsePanel = (chunk) => {
-  const card = escapePattern(PANEL.card);
-  const id = attr(chunk, new RegExp(`<div class="${card}[^>]*>`), 'id')?.match(/spotPanel-(\d+)/)?.[1];
-  const num = chunk.match(new RegExp(`<span class="${escapePattern(PANEL.num)}">(\\d+)<\\/span>`))?.[1];
-  const title = chunk.match(new RegExp(`<h3 class="${escapePattern(PANEL.title)}">([\\s\\S]*?)<\\/h3>`))?.[1];
-  if (!id || !num || !title) throw new Error(`unreadable project panel: ${chunk.slice(0, 120)}`);
-
-  const media = chunk.match(new RegExp(`<div class="${escapePattern(PANEL.media)}">([\\s\\S]*?)<\\/div>`))?.[1] ?? '';
-  const img = media.match(/<img\b[^>]*>/)?.[0] ?? '';
-  const webp = media.match(/<source\b(?![^>]*media=)[^>]*srcset="([^"]+)"[^>]*type="image\/webp"/)?.[1] ?? null;
-  const webpSmall = media.match(/<source\b[^>]*media="[^"]*"[^>]*srcset="([^"]+)"[^>]*type="image\/webp"/)?.[1] ?? null;
-  const tags = [...(chunk.match(new RegExp(`<div class="${escapePattern(PANEL.tags)}">([\\s\\S]*?)<\\/div>`))?.[1] ?? '')
-    .matchAll(new RegExp(`<span class="${escapePattern(PANEL.tag)}">([\\s\\S]*?)<\\/span>`, 'g'))].map((m) => collapse(m[1]));
-
-  const links = [...(chunk.match(new RegExp(`<div class="${escapePattern(PANEL.links)}">([\\s\\S]*?)<\\/div>`))?.[1] ?? '')
-    .matchAll(new RegExp(`<a class="${escapePattern(PANEL.link)}" href="([^"]+)"([^>]*)>([\\s\\S]*?)<\\/a>`, 'g'))]
-    .map((m) => ({ href: m[1], attrs: m[2], label: collapse(m[3]) }));
-
-  const desc = chunk.match(new RegExp(`<p class="${escapePattern(PANEL.desc)}">([\\s\\S]*?)<\\/p>`))?.[1];
-  if (!desc) throw new Error(`project panel ${id} has no .${PANEL.desc}`);
-
-  return {
-    id,
-    slug: SLUGS[id],
-    num,
-    title: collapse(title),
-    badge: chunk.match(new RegExp(`<span class="${escapePattern(PANEL.badge)}">([\\s\\S]*?)<\\/span>`))?.[1]?.trim() ?? null,
-    description: collapse(desc),
-    tags,
-    links,
-    media: img
-      ? {
-          src: attr(img, /<img\b[^>]*>/, 'src'),
-          webp,
-          webpSmall,
-          alt: attr(img, /<img\b[^>]*>/, 'alt') ?? '',
-          width: attr(img, /<img\b[^>]*>/, 'width') ?? '800',
-          height: attr(img, /<img\b[^>]*>/, 'height') ?? '450',
-        }
-      : null,
-  };
-};
-
 const decode = (text) =>
   text
     .replace(/<[^>]+>/g, ' ')
@@ -493,19 +424,7 @@ export const buildAll = async () => {
   const referrer = index.match(/<meta\s+name="referrer"\s+content="([^"]+)"/i)?.[1];
   if (!csp || !referrer) throw new Error('index.html has no meta CSP / referrer to copy');
 
-  const projects = panelChunks(index).map(parsePanel).sort((a, b) => Number(a.num) - Number(b.num));
-
-  const missing = projects.filter((project) => !project.slug);
-  if (missing.length) {
-    throw new Error(
-      `no slug for panel(s) ${missing.map((project) => project.id).join(', ')} — add them to SLUGS`,
-    );
-  }
-  const seen = new Set();
-  for (const project of projects) {
-    if (seen.has(project.slug)) throw new Error(`two panels share the slug "${project.slug}"`);
-    seen.add(project.slug);
-  }
+  const projects = readProjects(index);
 
   const charts = new Map();
   for (const project of projects) charts.set(project.slug, await loadChart(project.slug));

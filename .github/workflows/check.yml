@@ -42,6 +42,7 @@ jobs:
           node --check tools/snapshot-medium-fallback.mjs
           node --check tools/build-projects.mjs
           node --check tools/project-copy.mjs
+          node --check tools/project-panels.mjs
           node --check tools/build-proof.mjs
           node --check project-chart.js
           node --check tools/check-css.mjs
