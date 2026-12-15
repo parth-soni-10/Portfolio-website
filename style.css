@@ -967,18 +967,23 @@ section[id], div[id], footer[id] { scroll-margin-top: 80px; }
 }
 
 /* Bar chart - vertical columns (JS grows scaleY from the bottom and floats
-   each value above the bar tip via an inline bottom offset). */
+   each value above the bar tip via an inline bottom offset). Each column is
+   as wide as its genre label, never narrower: the figure scrolls sideways
+   rather than ellipsizing a name. */
 .dash-bar-figure {
   height: 220px;
   display: flex;
   align-items: flex-end;
   gap: 8px;
   padding-top: 26px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
 }
 .dash-bar-col {
-  flex: 1;
+  flex: 1 0 auto;
   height: 100%;
-  min-width: 0;
+  min-width: 44px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1021,9 +1026,6 @@ section[id], div[id], footer[id] { scroll-margin-top: 80px; }
   font-weight: 500; color: #6f6f6f;
   text-align: center;
   white-space: nowrap;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* ===================== SKILLS ===================== */
@@ -1397,14 +1399,6 @@ body.is-splashing { overflow: hidden; }
   #hero { padding: 48px var(--pad) 48px; }
   .hero-h1 { font-size: clamp(38px, 11vw, 52px); }
   .dash-metrics { grid-template-columns: 1fr; }
-  /* Same idea for the bar chart: give each column enough room for its
-     genre label and scroll the card instead of crushing them */
-  .dash-bar-figure .dash-bar-col { min-width: 78px; }
-  /* The columns now add up to more than a phone is wide, so the figure itself
-     is the scroller. Without this the page itself scrolled sideways (1591px
-     wide at a 390px viewport). y is hidden so the figure never grows a
-     vertical scrollbar around the value labels. */
-  .dash-bar-figure { overflow: auto hidden; }
   .cert-grid { grid-template-columns: 1fr; }
   .connect-body { padding: 22px 18px 24px; }
   .spot-panels { padding: 24px 20px; }

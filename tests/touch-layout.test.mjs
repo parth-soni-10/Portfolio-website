@@ -69,3 +69,19 @@ test("certificate captions and badges keep their contrast over bright images", (
   assert.ok(alpha("--ag-scrim") >= 0.9, "caption scrim stays dense");
   assert.ok(alpha("--ag-badge-bg") >= 0.85, "index badge stays dark enough for white digits");
 });
+
+test("the dashboard bar chart never clips a genre label", () => {
+  const css = read("style.css");
+  const figure = declarations(css, ".dash-bar-figure");
+  assert.match(figure, /overflow-x:\s*auto/);
+  assert.match(figure, /overflow-y:\s*hidden/);
+
+  const column = declarations(css, ".dash-bar-col");
+  assert.match(column, /flex:\s*1 0 auto/);
+  assert.ok(!/min-width:\s*0\b/.test(column), "columns do not shrink below their label");
+
+  const genre = declarations(css, ".dash-bar-genre");
+  assert.ok(!/text-overflow/.test(genre), "genre labels are not ellipsized");
+  assert.ok(!/overflow:\s*hidden/.test(genre), "genre labels are not clipped");
+  assert.ok(!/max-width:\s*100%/.test(genre), "genre labels keep their full width");
+});
