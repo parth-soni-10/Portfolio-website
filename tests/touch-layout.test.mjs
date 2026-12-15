@@ -29,19 +29,6 @@ function declarations(css, selector) {
   return blocks.join(";");
 }
 
-/** The selector appears in at least one rule. */
-function hasRule(css, selector) {
-  const clean = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  const wanted = selector.replace(/\s+/g, " ").trim();
-  for (const match of clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const selectors = match[1]
-      .split(",")
-      .map((part) => part.replace(/\s+/g, " ").trim());
-    if (selectors.includes(wanted)) return true;
-  }
-  return false;
-}
-
 const between = (text, start, end) => {
   const from = text.indexOf(start);
   assert.ok(from >= 0, `found ${start}`);
@@ -84,4 +71,50 @@ test("the dashboard bar chart never clips a genre label", () => {
   assert.ok(!/text-overflow/.test(genre), "genre labels are not ellipsized");
   assert.ok(!/overflow:\s*hidden/.test(genre), "genre labels are not clipped");
   assert.ok(!/max-width:\s*100%/.test(genre), "genre labels keep their full width");
+});
+
+test("every home-page tap target keeps a 44px box", () => {
+  const css = read("style.css");
+  const island = read("scroll-island.css");
+  const has = (sheet, selector, pattern, label) => {
+    const text = declarations(sheet, selector);
+    assert.ok(text, `${selector} has a rule`);
+    assert.match(text, pattern, `${selector} ${label}`);
+  };
+
+  // Controls with a direct minimum box.
+  has(css, "#site-header nav a", /min-height:\s*44px/, "is at least 44px tall");
+  has(css, ".menu-toggle", /width:\s*44px/, "is 44px wide");
+  has(css, ".menu-toggle", /height:\s*44px/, "is 44px tall");
+  // Jelly Radio shrinks an idle chip to 0.97, and the open menu is scaled to
+  // 0.96, so these two declare 46px to land at 44px on screen.
+  has(css, ".connect-tab", /min-height:\s*46px/, "stays 44px after the chip shrink");
+  has(css, ".spot-item", /min-height:\s*44px/, "is at least 44px tall");
+  has(css, ".medium-recent a", /min-height:\s*44px/, "is at least 44px tall");
+  has(css, ".proof-cta", /min-height:\s*44px/, "is at least 44px tall");
+  has(css, ".glide-select .glide-select__trigger", /height:\s*44px/, "is 44px tall");
+  has(css, ".glide-select .glide-select__trigger", /min-width:\s*44px/, "is at least 44px wide");
+  has(css, ".glide-select__option", /height:\s*46px/, "lands at 44px inside the scaled menu");
+  has(css, ".dash-reset", /min-height:\s*44px/, "is at least 44px tall");
+  has(css, ".dash-len .stp", /--stp-btn:\s*44px/, "makes both stepper buttons 44px");
+  has(css, ".dash-len .stp-value", /min-height:\s*44px/, "is at least 44px tall");
+  has(css, ".dash-len .stp-value", /min-width:\s*44px/, "is at least 44px wide");
+  has(css, ".footer-link", /min-height:\s*44px/, "is at least 44px tall");
+  has(css, ".footer-motion .squish-switch", /padding:\s*10px 0/, "puts 44px around the 24px track");
+  has(island, ".si-item", /min-height:\s*44px/, "is at least 44px tall");
+  has(island, ".si-trigger", /width:\s*44px/, "is at least 44px wide");
+  has(island, ".si-trigger", /height:\s*44px/, "is at least 44px tall");
+
+  // Inline text links keep their line layout and grow their own hit box with
+  // padding that an equal negative margin gives back to the flow.
+  has(css, ".skip-link", /padding:\s*12px 18px/, "is at least 44px tall");
+  has(css, ".hero-text-link", /padding:\s*8px 0 11px/, "grows its hit box");
+  has(css, ".hero-text-link", /margin:\s*-8px 0 -8px/, "gives the extra padding back to the layout");
+  has(css, ".proj-analysis-link a", /padding:\s*10px 0 13px/, "grows its hit box");
+  has(css, ".proj-analysis-link a", /margin:\s*-10px 0/, "gives the extra padding back to the layout");
+  has(css, ".spot-link", /padding:\s*10px 0 11px/, "grows its hit box");
+  has(css, ".spot-link", /margin:\s*-10px 0 -11px/, "gives the extra padding back to the layout");
+  has(css, ".spot-links", /gap:\s*22px/, "keeps wrapped link hit boxes apart");
+  has(css, ".footer-copy a", /padding:\s*15px 1px/, "grows its hit box");
+  has(css, ".footer-copy a", /margin:\s*-15px 0/, "gives the extra padding back to the layout");
 });
