@@ -40,8 +40,8 @@ import { SITE, YEAR, mailto, AUTHOR, SITE_NAME, OG_IMAGE_ALT, readableDate } fro
 import { PROJECT_META, PAGE_PUBLISHED, CASE_STUDIES } from './project-copy.mjs';
 import { readProjects } from './project-panels.mjs';
 import contracts from '../site-contracts.js';
+import { ROOT, readIfExists } from './file-text.mjs';
 
-const ROOT = new URL('..', import.meta.url);
 const PANEL = contracts.panelClasses;
 const escapePattern = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const decode = (text) =>
@@ -439,14 +439,6 @@ export const buildAll = async () => {
     );
   });
   return { pages, projects, csp };
-};
-
-const readIfExists = async (path) => {
-  try {
-    return await readFile(new URL(path, ROOT), 'utf8');
-  } catch {
-    return null;
-  }
 };
 
 const sitemapProblems = async (projects) => {
