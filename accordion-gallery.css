@@ -224,8 +224,11 @@
 }
 
 /* A phone cannot show ten columns: the row becomes a snap scroller, one card
-   per screen, and the height comes back to the picture's own ratio. */
-@media (max-width: 760px) {
+   per screen, and the height comes back to the picture's own ratio. A touch
+   tablet has the same problem for the opposite reason: no hover means every
+   caption is shown, and narrow collapsed slices cannot hold them. It gets the
+   same scroller rather than a row of clipped captions. */
+@media (max-width: 760px), (hover: none) {
   .ag-gallery[data-accordion-gallery] {
     height: auto;
     overflow-x: auto;
