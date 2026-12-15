@@ -526,7 +526,9 @@
   // than on the next reload.
   const reduceMotion = () => document.documentElement.dataset.motion === 'reduce';
 
-  const AGG = window.DashAggregate;
+  const DASH_CONTRACT = window.SiteContracts;
+  const AGG = window[DASH_CONTRACT.shims['dash-aggregate.js'].global];
+  const FALLBACK_KEYS = DASH_CONTRACT.fallback;
   const MONTH_NAMES = AGG.MONTH_NAMES;
 
   /* Live source: the Content Tracking Dashboard's own read endpoint - the rows
@@ -582,19 +584,19 @@
     if (!el) return;
     el.hidden = !on;
     el.textContent = on && FALLBACK
-      ? 'Snapshot - the dashboard store could not be reached from this page, so these are the figures captured on ' + FALLBACK.taken + '.'
+      ? 'Snapshot - the dashboard store could not be reached from this page, so these are the figures captured on ' + FALLBACK[FALLBACK_KEYS.taken] + '.'
       : '';
   }
 
   /* Apply one built data set - live rows or the snapshot - to module state. */
   function applyBuilt(built, isSnapshot) {
     if (!built) return;
-    PERIODS     = built.periods;
-    GENRES      = built.genres;
-    GENRE_YEARS = built.genreYears;
-    START_YEAR  = built.startYear;
-    START_C     = built.startC;
-    YEAR_ORDER  = built.yearOrder;
+    PERIODS     = built[FALLBACK_KEYS.periods];
+    GENRES      = built[FALLBACK_KEYS.genres];
+    GENRE_YEARS = built[FALLBACK_KEYS.genreYears];
+    START_YEAR  = built[FALLBACK_KEYS.startYear];
+    START_C     = built[FALLBACK_KEYS.startC];
+    YEAR_ORDER  = built[FALLBACK_KEYS.yearOrder];
     const count = document.getElementById('dashTotalTitles');
     if (count) count.textContent = PERIODS.all.titles.toLocaleString('en-US') + '+';
     noteSnapshot(isSnapshot);
@@ -1033,8 +1035,10 @@
   'use strict';
 
   const list = document.querySelector('.medium-recent');
-  if (!list || !window.MediumFeed) return;
-  const { FEED_URL, latestPosts } = window.MediumFeed;
+  if (!list) return;
+  const feed = window[window.SiteContracts.shims['medium-feed.js'].global];
+  if (!feed) return;
+  const { FEED_URL, latestPosts } = feed;
   const note = document.getElementById('mediumSnapshotNote');
 
   /* Hidden in the markup, shown only when the live read fails. During a load the

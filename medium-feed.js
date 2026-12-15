@@ -23,13 +23,24 @@
  * on screen and the three baked into the page cannot be chosen two ways, and the
  * snapshot cannot disagree with the feed it claims to summarise.
  *
- * Loaded as a plain <script> (attaches window.MediumFeed), imported by the Pages
- * Function, and require()d by that tool under Node - hence the small UMD wrapper
- * at the bottom. No DOM, no fetch, no state beyond its own.
+ * Loaded as a plain <script> (attaches the browser global named in
+ * site-contracts.js), imported by the Pages Function, and require()d by that
+ * tool under Node - hence the small UMD wrapper at the bottom. The wrapper
+ * reads its global name and export list from site-contracts.js, so the contract
+ * and the exports cannot drift apart.
+ * No DOM, no fetch, no state beyond its own.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.MediumFeed = factory();
+  const node = typeof module === 'object' && module.exports;
+  const contracts = node ? require('./site-contracts.js') : root.SiteContracts;
+  const contract = contracts && contracts.shims['medium-feed.js'];
+  if (!contract) throw new Error('medium-feed.js: site-contracts.js must load before this script');
+  const api = factory();
+  for (const name of contract.exports) {
+    if (!(name in api)) throw new Error(`medium-feed.js: "${name}" is named in site-contracts.js but not exported`);
+  }
+  if (node) module.exports = api;
+  else root[contract.global] = api;
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 

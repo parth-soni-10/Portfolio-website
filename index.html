@@ -1496,6 +1496,10 @@
     </div>
   </footer>
 
+  <!-- The names the two shared scripts, the dashboard snapshot and the panel
+       generator must agree on. Must load before dash-aggregate.js and
+       medium-feed.js (and script.js), which read their browser globals here. -->
+  <script src="site-contracts.js" defer></script>
   <!-- The section's row→figure shaping, in its own file because
        tools/snapshot-dashboard-fallback.mjs runs the same function under Node
        when it regenerates the embedded snapshot - so the live figures and the
