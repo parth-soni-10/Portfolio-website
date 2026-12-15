@@ -168,6 +168,7 @@
   align-items: center;
   gap: 9px;
   width: 100%;
+  min-height: 44px;
   padding: 7px 9px;
   border: 0;
   border-radius: 9px;
@@ -261,8 +262,8 @@
     bottom: var(--si-bottom, 16px);
   }
   .si-trigger {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
   }
 }
 
