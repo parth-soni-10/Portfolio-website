@@ -57,3 +57,15 @@ test("the certificate gallery's stacked scroller covers touch tablets", () => {
   const noHover = between(css, "@media (hover: none) {", "@media (max-width: 760px)");
   assert.match(noHover, /\.ag-spine \{ display: none; \}/);
 });
+
+test("certificate captions and badges keep their contrast over bright images", () => {
+  const tokens = declarations(read("style.css"), ":root");
+  const alpha = (property) => {
+    const match = tokens.match(new RegExp(`${property}:\\s*rgba\\([^)]*,\\s*([0-9.]+)\\)`));
+    assert.ok(match, `${property} is an rgba token`);
+    return Number(match[1]);
+  };
+  assert.ok(alpha("--ag-ink-soft") >= 0.96, "issuer line stays nearly opaque");
+  assert.ok(alpha("--ag-scrim") >= 0.9, "caption scrim stays dense");
+  assert.ok(alpha("--ag-badge-bg") >= 0.85, "index badge stays dark enough for white digits");
+});
