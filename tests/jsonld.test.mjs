@@ -4,6 +4,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
+import { readProjects } from "../tools/project-panels.mjs";
+
 /**
  * The JSON-LD invariant, decided 12 Dec 2026:
  *
@@ -101,6 +103,7 @@ test("every block parses as JSON and points at its own page", () => {
 });
 
 test("each page node names the right type, and a project page carries its work", () => {
+  const panels = new Map(readProjects(read("index.html")).map((panel) => [panel.slug, panel]));
   for (const [path, page] of Object.entries(PAGES)) {
     if (page.type === null) continue;
     const url = `${SITE}${path}`;
@@ -114,7 +117,16 @@ test("each page node names the right type, and a project page carries its work",
         [].concat(node["@type"] ?? []).some((type) => type === "SoftwareApplication" || type === "CreativeWork"),
       );
       assert.ok(work, `${path}: the project itself is a node`);
-      assert.equal(work.url, url, `${path}: the work names this page`);
+      const slug = path.split("/")[2];
+      const outward = panels
+        .get(slug)
+        .links.map((link) => link.href)
+        .filter((href) => /^https:\/\//.test(href) && !href.startsWith("https://medium.com/@"));
+      assert.equal(
+        work.url,
+        outward[0] ?? url,
+        `${path}: the work names its live address (or this page when it has no outward link)`,
+      );
       assert.equal(work["@id"], `${url}#work`);
     } else {
       assert.equal(pageNode.isPartOf["@id"], `${SITE}/#website`, `${path}: the page belongs to the site`);

@@ -20,8 +20,10 @@
  * Some hosts answer a scripted request with a bot block instead of a page.
  * That is the host's choice, not a dead link. Each entry below names the
  * statuses that host returns to a script and why it does so, and only those
- * statuses are skipped: a 404 from the same host still fails the check. Never
- * widen an entry to "this host is fine" - the returned status is the evidence.
+ * statuses are skipped. LinkedIn's edge sometimes answers 404 instead of its
+ * usual 999, so both are listed for that host; a 404 from any other host still
+ * fails the check. Never widen an entry to "this host is fine" - the returned
+ * status is the evidence.
  *
  * A <link> whose rel is preconnect, dns-prefetch or prefetch is a browser
  * hint, not a page the visitor opens. The hint host may rate-limit the runner,
@@ -51,8 +53,8 @@ const BOT_BLOCKED = new Map([
   [
     'www.linkedin.com',
     {
-      codes: [999],
-      why: 'LinkedIn answers 999 to scripted requests on purpose; the profile opens in a browser.',
+      codes: [999, 404],
+      why: 'LinkedIn answers 999, or sometimes 404, to scripted requests on purpose; the profile opens in a browser.',
     },
   ],
 ]);
@@ -132,6 +134,16 @@ async function attempt(url) {
   }
 }
 
+/** Judge one answered status for one URL. */
+export function verdict(url, status) {
+  if (status === 200) return { result: 'ok' };
+  const allowed = allowEntry(url);
+  if (allowed && allowed.codes.includes(status)) {
+    return { result: 'skip', why: allowed.why };
+  }
+  return { result: 'fail', allowedHost: Boolean(allowed) };
+}
+
 /** The first answer that is final; a timeout, a 429 or a 5xx gets two retries. */
 async function check(url) {
   let status = null;
@@ -143,12 +155,7 @@ async function check(url) {
     if (final) break;
     if (n < ATTEMPTS) await new Promise((r) => setTimeout(r, 500 * n));
   }
-  if (status === 200) return { url, status, tries, result: 'ok' };
-  const allowed = allowEntry(url);
-  if (allowed && allowed.codes.includes(status)) {
-    return { url, status, tries, result: 'skip', why: allowed.why };
-  }
-  return { url, status, tries, result: 'fail', allowedHost: Boolean(allowed) };
+  return { url, status, tries, ...verdict(url, status) };
 }
 
 async function pool(items, worker) {

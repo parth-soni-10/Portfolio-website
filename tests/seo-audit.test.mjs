@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,6 +47,9 @@ test("the entity schema names a real headshot, education, credentials and logo",
   assert.equal(person.email, "soni.soni.parth@gmail.com");
   assert.equal(person.alumniOf.length, 2);
   assert.equal(person.hasCredential.length, 5);
+  for (const skill of ["Excel", "Snowflake"]) {
+    assert.ok(person.knowsAbout.includes(skill), `Person knowsAbout lists ${skill}`);
+  }
   assert.equal(person.image.width, 400);
   assert.equal(person.image.height, 400);
   assert.equal(organization.logo.width, 512);
@@ -120,8 +124,102 @@ test("every sitemap URL carries a real lastmod date and llms.txt describes the M
   const llms = read("llms.txt").replace(/\r\n/g, "\n");
   assert.ok(llms.includes("Project pages are\nHTML only"));
   assert.ok(llms.includes("seven-dataset Excel and Python"));
-  assert.ok(llms.includes(`${SITE}/parth-soni-resume.pdf`));
+  assert.ok(llms.includes(`[CV PDF](${SITE}/cv.pdf)`));
   assert.equal([...llms.matchAll(/https:\/\/parth-portfolio-wb\.pages\.dev\/projects\/[^)]+\//g)].length, 11);
+});
+
+test("sitemap.xml parses as XML", () => {
+  assert.doesNotThrow(
+    () =>
+      execFileSync(
+        "python3",
+        ["-c", "import sys, xml.etree.ElementTree as ET; ET.parse(sys.argv[1])", join(root, "sitemap.xml")],
+        { stdio: "pipe" },
+      ),
+    "sitemap.xml is well-formed XML",
+  );
+});
+
+test("every sitemap lastmod equals the page file's last commit date", () => {
+  const sitemap = read("sitemap.xml");
+  const blocks = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)];
+  assert.equal(blocks.length, 16, "the sitemap lists all 16 URLs");
+  for (const [, block] of blocks) {
+    const loc = block.match(/<loc>([^<]+)<\/loc>/)?.[1];
+    const lastmod = block.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+    assert.ok(loc && lastmod, `complete sitemap entry: ${block}`);
+    const path = new URL(loc).pathname;
+    const file =
+      path === "/"
+        ? "index.html"
+        : path.endsWith("/")
+          ? `${path.slice(1)}index.html`
+          : path.endsWith(".pdf")
+            ? path.slice(1)
+            : `${path.slice(1)}.html`;
+    const committed = execFileSync("git", ["log", "-1", "--format=%cs", "--", file], {
+      cwd: root,
+      encoding: "utf8",
+    }).trim();
+    assert.ok(committed, `${file} has a last commit date`);
+    assert.equal(lastmod, committed, `${loc}: lastmod ${lastmod} is the last commit date of ${file}`);
+  }
+});
+
+test("the hero, availability pane, LinkedIn pane and footer use the four target roles and remote or on-site", () => {
+  const home = read("index.html");
+  const clean = (text) => text.replace(/\s+/g, " ").trim();
+  const hero = clean(home.match(/<p class="hero-sub">([\s\S]*?)<\/p>/)?.[1] ?? "");
+  assert.equal(
+    hero,
+    "From raw CSV files to clear dashboards. Open to Data Analyst, Business Analyst, BI Developer and Insights Analyst roles in Dublin, remote or on-site.",
+  );
+  const linkedin = clean(
+    home.match(/id="pane-linkedin"[\s\S]*?<p class="connect-pane-desc">([\s\S]*?)<\/p>/)?.[1] ?? "",
+  );
+  assert.ok(
+    linkedin.includes("Open to Data Analyst, Business Analyst, BI Developer and Insights Analyst roles, remote or on-site."),
+    "the LinkedIn pane names the four roles and remote or on-site",
+  );
+  const availability = clean(
+    home.match(/id="pane-availability"[\s\S]*?<p class="connect-pane-desc">([\s\S]*?)<\/p>/)?.[1] ?? "",
+  );
+  for (const role of ["Data Analyst", "Business Analyst", "BI Developer", "Insights Analyst"]) {
+    assert.ok(availability.includes(role), `the availability pane names ${role}`);
+  }
+  assert.ok(availability.includes("remote or on-site"), "the availability pane says remote or on-site");
+  const footer = clean(home.match(/<p class="footer-sub">([\s\S]*?)<\/p>/)?.[1] ?? "");
+  assert.ok(footer.includes("Open to Data Analyst, Business Analyst, BI Developer and Insights Analyst roles."));
+  assert.ok(footer.includes("remote or on-site"));
+  for (const stale of ["boardroom-ready", "available globally", "remote OK", "worldwide"]) {
+    assert.ok(!home.includes(stale), `the home page no longer says "${stale}"`);
+  }
+});
+
+test("each home project link names its project", () => {
+  const home = read("index.html");
+  assert.ok(!home.includes(">Project page &rarr;</a>"), "no home project link still says Project page");
+  for (const project of projects) {
+    const anchor = home.match(
+      new RegExp(`<a class="spot-link" href="/projects/${project.slug}/">([^<]+)</a>`),
+    );
+    assert.ok(anchor, `${project.slug}: the home card links its case study`);
+    assert.ok(anchor[1].startsWith(`${project.title} `), `${project.slug}: link text "${anchor[1]}" names ${project.title}`);
+    assert.ok(anchor[1].endsWith("case study &rarr;"), `${project.slug}: link text names the case study`);
+  }
+});
+
+test("the Pink Eye card ends on its learning-project limit and Content Tracking says eight views", () => {
+  const home = read("index.html");
+  assert.ok(home.includes("for real-time camera input, as a learning project, not a diagnosis."));
+  assert.ok(!home.includes("self-screen and take timely action"));
+  for (const [where, text] of [
+    ["llms.txt", read("llms.txt")],
+    ["functions/_agent-docs.js", read("functions/_agent-docs.js")],
+  ]) {
+    assert.ok(text.includes("across eight views"), `${where} says eight views`);
+    assert.ok(!text.includes("across six pages"), `${where} has no six-page claim`);
+  }
 });
 
 test("duplicate and utility surfaces have explicit noindex and assets have the intended cache rules", () => {
