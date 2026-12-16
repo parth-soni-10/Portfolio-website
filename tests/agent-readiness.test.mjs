@@ -274,19 +274,20 @@ test("the home page advertises its Markdown and agent description", () => {
   assert.match(index, /<a href="\/privacy">Privacy<\/a>/);
 });
 
-test("the Organization node has a contact point and a postal address", () => {
+test("the Organization node is the portfolio itself, with a contact point and a postal address", () => {
   const graph = jsonLd(index)["@graph"];
   const org = graph.find((node) => node["@type"] === "Organization");
   assert.ok(org, "Organization is present");
+  assert.equal(org.name, "Parth Soni Portfolio");
   assert.ok(org.contactPoint);
   assert.ok(org.contactPoint.email);
-  assert.ok(org.contactPoint.contactType);
+  assert.equal(org.contactPoint.contactType, "portfolio contact");
   assert.equal(org.address["@type"], "PostalAddress");
   assert.equal(org.address.addressLocality, "Dublin");
   assert.equal(org.address.addressCountry, "IE");
 
   const person = graph.find((node) => node["@type"] === "Person");
-  assert.deepEqual(person.worksFor, { "@id": `${SITE}/#organization` });
+  assert.equal(person.worksFor, undefined, "Person no longer claims to work for the portfolio organization");
 });
 
 test("the single H1 names the person, the role and the portfolio", () => {

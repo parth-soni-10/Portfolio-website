@@ -104,3 +104,18 @@ test("every published page's meta and Open Graph tags agree with the page", () =
     assert.equal(pageNode.description, description, `${page}: structured-data description is the page description`);
   }
 });
+
+test("the proof sheet carries Open Graph and Twitter preview tags", () => {
+  const html = read("proof/index.html");
+  const title = "Proof sheet | Parth Soni";
+  assert.equal(meta(html, "og:title"), title);
+  assert.equal(meta(html, "twitter:title"), title);
+  assert.equal(meta(html, "og:description"), meta(html, "description"));
+  assert.equal(meta(html, "twitter:description"), meta(html, "description"));
+  assert.equal(meta(html, "og:url"), `${SITE}/proof/`);
+  assert.equal(meta(html, "og:image"), `${SITE}/og-card.png`);
+  assert.equal(meta(html, "og:image:width"), "1200");
+  assert.equal(meta(html, "og:image:height"), "630");
+  assert.equal(meta(html, "twitter:image"), `${SITE}/og-card.png`);
+  assert.equal(meta(html, "twitter:card"), "summary_large_image");
+});

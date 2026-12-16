@@ -21,7 +21,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 import { buildAll, loadChart } from './build-projects.mjs';
-import { SITE, EMAIL, readableDate } from './site-meta.mjs';
+import { SITE, EMAIL, SITE_NAME, OG_IMAGE_ALT, readableDate } from './site-meta.mjs';
 
 const ROOT = new URL('..', import.meta.url);
 const HOST = new URL(SITE).host;
@@ -88,6 +88,22 @@ export const buildProof = async () => {
   <meta name="referrer" content="${referrer}" />
   <meta name="description" content="${DESCRIPTION}" />
   <link rel="canonical" href="${SITE}/proof/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="en_IE" />
+  <meta property="og:site_name" content="${SITE_NAME}" />
+  <meta property="og:title" content="Proof sheet | Parth Soni" />
+  <meta property="og:description" content="${DESCRIPTION}" />
+  <meta property="og:url" content="${SITE}/proof/" />
+  <meta property="og:image" content="${SITE}/og-card.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="${OG_IMAGE_ALT}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Proof sheet | Parth Soni" />
+  <meta name="twitter:description" content="${DESCRIPTION}" />
+  <meta name="twitter:image" content="${SITE}/og-card.png" />
+  <meta name="twitter:image:alt" content="${OG_IMAGE_ALT}" />
   <meta name="theme-color" content="#ffffff" />
   <title>Proof sheet | Parth Soni</title>
   <script type="application/ld+json">

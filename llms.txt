@@ -57,7 +57,7 @@ about anyone other than Parth.
   requests it makes and how email is handled.
 - [Privacy as Markdown](https://parth-portfolio-wb.pages.dev/privacy.md)
 - [Sitemap](https://parth-portfolio-wb.pages.dev/sitemap.xml): every published URL.
-- [Resume PDF](https://parth-portfolio-wb.pages.dev/parth-soni-resume.pdf): the current self-hosted resume.
+- [CV PDF](https://parth-portfolio-wb.pages.dev/cv.pdf): the current self-hosted CV.
 
 ## Experience
 
@@ -79,7 +79,7 @@ dashboard and several tools are live.
   correction ledger.
 - [Content Tracking Dashboard](https://parth-portfolio-wb.pages.dev/projects/content-tracking-dashboard/)
   - personal media analytics over a D1-backed watchlist: KPIs, year-over-year comparisons,
-  filters and charts across six pages. Live: https://contenttrackerdashboard.pages.dev/
+  filters and charts across eight views. Live: https://contenttrackerdashboard.pages.dev/
 - [RBI Weekly Dashboard](https://parth-portfolio-wb.pages.dev/projects/rbi-weekly-dashboard/)
   - a scheduled weekly refresh of Reserve Bank of India figures with week-over-week comparisons.
 - [TerraLens: NASA Earth Trend Explorer](https://parth-portfolio-wb.pages.dev/projects/terralens-earth/)

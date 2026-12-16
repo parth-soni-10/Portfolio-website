@@ -33,6 +33,8 @@ test("the CV and the resume are real PDFs linked from the site, so their links c
   const links = [...home.matchAll(/href="(\/cv\.pdf)"/g)].map((match) => match[1]);
   assert.ok(links.length >= 3, `the home page links /cv.pdf ${links.length} times`);
   assert.ok(read("sitemap.xml").includes(`<loc>${SITE}/cv.pdf</loc>`), "the sitemap lists /cv.pdf");
-  assert.ok(read("llms.txt").includes(`${SITE}/parth-soni-resume.pdf`), "llms.txt links the resume PDF");
-  assert.ok(HOME_MARKDOWN.includes(`${SITE}/parth-soni-resume.pdf`), "the Markdown home links the resume PDF");
+  assert.ok(read("llms.txt").includes(`[CV PDF](${SITE}/cv.pdf)`), "llms.txt links the CV PDF");
+  assert.ok(HOME_MARKDOWN.includes(`**CV PDF:** ${SITE}/cv.pdf`), "the Markdown home links the CV PDF");
+  assert.ok(!read("llms.txt").includes("parth-soni-resume.pdf"), "llms.txt no longer links the retired resume");
+  assert.ok(!HOME_MARKDOWN.includes("parth-soni-resume.pdf"), "the Markdown home no longer links the retired resume");
 });

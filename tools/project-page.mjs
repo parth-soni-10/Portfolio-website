@@ -107,7 +107,7 @@ export const page = ({ project, previous, next, csp, referrer, chart }) => {
     '@id': workId,
     name: decode(project.title),
     description: summaryText,
-    url,
+    url: outwardUrls[0] ?? url,
     image,
     author: { '@id': `${SITE}/#parth-soni` },
     isPartOf: { '@id': `${SITE}/#website` },
