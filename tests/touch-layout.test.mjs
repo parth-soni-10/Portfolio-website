@@ -57,6 +57,57 @@ test("certificate captions and badges keep their contrast over bright images", (
   assert.ok(alpha("--ag-badge-bg") >= 0.85, "index badge stays dark enough for white digits");
 });
 
+test("the desktop certificate spine keeps 4.5:1 over the lightest certificate", () => {
+  const tokens = declarations(read("style.css"), ":root");
+  const spine = declarations(read("accordion-gallery.css"), ".ag-spine");
+
+  const rgbaToken = (property) => {
+    const match = tokens.match(
+      new RegExp(`${property}:\\s*rgba\\(\\s*([0-9.]+),\\s*([0-9.]+),\\s*([0-9.]+),\\s*([0-9.]+)\\s*\\)`),
+    );
+    assert.ok(match, `${property} is an rgba token`);
+    return { r: Number(match[1]), g: Number(match[2]), b: Number(match[3]), a: Number(match[4]) };
+  };
+  const hexToken = (property) => {
+    const match = tokens.match(new RegExp(`${property}:\\s*#([0-9a-fA-F]{6})\\b`));
+    assert.ok(match, `${property} is a hex token`);
+    const value = parseInt(match[1], 16);
+    return { r: (value >> 16) & 255, g: (value >> 8) & 255, b: value & 255 };
+  };
+
+  const inkVariable = spine.match(/color:\s*var\((--ag-[\w-]+)/);
+  assert.ok(inkVariable, ".ag-spine takes its colour from an --ag- token");
+  const ink = hexToken(inkVariable[1]);
+  const opacityMatch = spine.match(/(?:^|;)\s*opacity:\s*([0-9.]+)/);
+  const opacity = opacityMatch ? Number(opacityMatch[1]) : 1;
+  const veil = rgbaToken("--ag-veil");
+
+  // The brightest certificate is white. A collapsed panel shows the full veil
+  // over it, and the bottom scrim is ignored on purpose so this is the worst
+  // point behind the spine, not the easiest.
+  const over = (top, alpha, bottom) => ({
+    r: alpha * top.r + (1 - alpha) * bottom.r,
+    g: alpha * top.g + (1 - alpha) * bottom.g,
+    b: alpha * top.b + (1 - alpha) * bottom.b,
+  });
+  const linear = (channel) => {
+    const s = channel / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = ({ r, g, b }) =>
+    0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+
+  const background = over(veil, veil.a, { r: 255, g: 255, b: 255 });
+  const text = over(ink, opacity, background);
+  const [lighter, darker] = [luminance(text), luminance(background)].sort((a, b) => b - a);
+  const ratio = (lighter + 0.05) / (darker + 0.05);
+
+  assert.ok(
+    ratio >= 4.5,
+    `spine text over the lightest certificate is ${ratio.toFixed(2)}:1, below 4.5:1`,
+  );
+});
+
 test("the dashboard bar chart never clips a genre label", () => {
   const css = read("style.css");
   const figure = declarations(css, ".dash-bar-figure");
