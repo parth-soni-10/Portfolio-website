@@ -138,9 +138,10 @@ export const buildProof = async () => {
 </head>
 <body>
 
+  <main>
   <p class="pf-screen-note">This page is one A4 sheet. Print it, or save it as a PDF, and pass it on.</p>
 
-  <main class="pf">
+  <div class="pf">
     <header class="pf-head">
       <h1 class="pf-name">Parth Soni</h1>
       <p class="pf-role">Data analyst, Dublin &middot; ${EMAIL} &middot; ${HOST}</p>
@@ -165,6 +166,7 @@ ${items}
       <p>Every figure is the one the project&rsquo;s own data or live site publishes, and each is shown with its source on its page. Read ${readableDate(readOn)}.</p>
       <p><a href="${SITE}/">${HOST}</a></p>
     </footer>
+  </div>
   </main>
 
 </body>
