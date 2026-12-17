@@ -241,6 +241,7 @@
 
   let activeIndex = 0;
   let switching   = false;
+  let switchTimer = null;
   let timer       = null;
   let visible     = false; // corrected by IntersectionObserver's first callback
 
@@ -262,12 +263,26 @@
     }
   }
 
+  /* Finish an in-flight swap and clear its inline animation state. Called at
+     the start of every swap so rapid key presses are never dropped: the old
+     timer would otherwise leave focus on a tab that was not selected. */
+  function settleSwitch() {
+    if (switchTimer) { window.clearTimeout(switchTimer); switchTimer = null; }
+    panes.forEach((pane) => {
+      pane.style.transform = '';
+      pane.style.opacity   = '';
+    });
+    body.classList.remove('switching');
+    body.style.height = '';
+    switching = false;
+  }
+
   /* Swap the visible pane with a directional fly + fade */
   function switchTo(next) {
     const n = tabs.length;
     if (next < 0) next = n - 1;
     if (next >= n) next = 0;
-    if (switching || next === activeIndex) return;
+    if (next === activeIndex) return;
 
     const forward  = next > activeIndex || (activeIndex === n - 1 && next === 0);
     const dir      = forward ? 1 : -1;
@@ -289,10 +304,12 @@
     activeIndex = next;
 
     if (reduceMotion()) {
+      settleSwitch();
       positionIndicator(false);
       return;
     }
 
+    settleSwitch();
     switching = true;
 
     /* Lock body height to the taller pane so nothing clips mid-flight;
@@ -316,14 +333,9 @@
 
     positionIndicator(false);
 
-    window.setTimeout(() => {
-      oldPane.style.transform = '';
-      oldPane.style.opacity   = '';
-      newPane.style.transform = '';
-      newPane.style.opacity   = '';
-      body.classList.remove('switching');
-      body.style.height = '';
-      switching = false;
+    switchTimer = window.setTimeout(() => {
+      switchTimer = null;
+      settleSwitch();
     }, DURATION_MS + 60);
   }
 
@@ -931,7 +943,8 @@
     if (animate && !reduceMotion()) requestAnimationFrame(() => requestAnimationFrame(grow));
     else grow();
 
-    fig.setAttribute('aria-label', 'Bar chart: hours watched by genre, ' + PERIODS[period].name);
+    fig.setAttribute('aria-label', 'Bar chart: hours watched by genre, ' + PERIODS[period].name + '. ' +
+      entries.map(e => e.name + ': ' + e.v + ' hours').join('; ') + '.')
   }
 
   /* ── Filters ── */
