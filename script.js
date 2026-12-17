@@ -72,6 +72,15 @@
         menuToggle.setAttribute('aria-expanded', 'false');
       }
     });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileNav.classList.contains('open')) {
+        mobileNav.classList.remove('open');
+        menuToggle.innerHTML = '&#9776;';
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.focus();
+      }
+    });
   }
 
   /* ── SCROLL FADE-IN (Relay-style blur + rise) ────── */
@@ -1186,6 +1195,8 @@
 
   wrap.addEventListener('pointerenter', stopRotation, { passive: true });
   wrap.addEventListener('pointerleave', () => { if (!interacted) startRotation(); }, { passive: true });
+  wrap.addEventListener('focusin', stopRotation);
+  wrap.addEventListener('focusout', () => { if (!interacted) startRotation(); });
 
   /* Rotation is the one loop that would keep moving after the footer switch is
      turned on, so the switch's event stops it - and turning motion back on

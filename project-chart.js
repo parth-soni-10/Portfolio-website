@@ -134,16 +134,34 @@
     value.style.display = 'none';
     svg.appendChild(value);
 
-    // Axis labels: every label where they fit, the ends always.
+    // Axis labels: the ends always, and a middle label only when it clears
+    // the ends and every label already placed.
+    const edge = !line && width < 460;
+    const boxes = [];
+    const addLabel = (point, i) => {
+      const last = i === points.length - 1;
+      const anchor = i === 0 ? 'start' : last ? 'end' : 'middle';
+      const x = i === 0 ? (edge ? 2 : pad.left) : last ? (edge ? width - 2 : width - pad.right) : centre(i);
+      const text = el('text', { class: 'pc-axis', x: x.toFixed(1), y: height - 10, 'text-anchor': anchor }, point.label);
+      svg.appendChild(text);
+      const w = text.getComputedTextLength() || point.label.length * 7;
+      const left = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+      const box = { left, right: left + w };
+      if (i !== 0 && !last && boxes.some((b) => box.left < b.right + 6 && box.right > b.left - 6)) {
+        text.remove();
+        return;
+      }
+      boxes.push(box);
+    };
+    if (points.length) addLabel(points[0], 0);
+    if (points.length > 1) addLabel(points[points.length - 1], points.length - 1);
     const room = Math.max(2, Math.floor(innerW / 52));
     const every = Math.ceil(points.length / room);
     points.forEach((point, i) => {
-      const last = i === points.length - 1;
-      if (i % every !== 0 && !last) return;
-      if (i !== 0 && !last && points.length - 1 - i < every) return; // no crowd at the end
-      const anchor = i === 0 ? 'start' : last ? 'end' : 'middle';
-      const x = i === 0 ? pad.left : last ? width - pad.right : centre(i);
-      svg.appendChild(el('text', { class: 'pc-axis', x: x.toFixed(1), y: height - 10, 'text-anchor': anchor }, point.label));
+      if (i === 0 || i === points.length - 1) return;
+      if (i % every !== 0) return;
+      if (points.length - 1 - i < every) return; // no crowd at the end
+      addLabel(point, i);
     });
 
     // The hit area is the whole plot, so a tap anywhere answers.

@@ -101,7 +101,7 @@ dashboard and several tools are live.
 - [Interactive Tableau Dashboards](https://parth-portfolio-wb.pages.dev/projects/interactive-tableau-dashboards/)
 - [Excel & Python EDA](https://parth-portfolio-wb.pages.dev/projects/excel-python-eda/)
 - [Pink Eye Detection: CNN](https://parth-portfolio-wb.pages.dev/projects/pink-eye-cnn/) - a CNN
-  classifier wrapped in a Flask app for real-time camera self-screening.
+  classifier wrapped in a Flask app for real-time camera input, as a learning project and not a diagnosis.
 
 ## Writing
 
@@ -123,7 +123,7 @@ from timing and telemetry data.
   pages are HTML only. Unmatched paths return HTTP 404, with a Markdown body when one is requested.
 - Facts in this file come from the portfolio pages and its structured data, both published by
   Parth. If this file and a project page disagree, the project page is more specific; if either
-  disagrees with the resume, ask Parth by email.
+  disagrees with the CV, ask Parth by email.
 
 ## Page state
 

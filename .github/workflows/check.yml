@@ -63,6 +63,21 @@ jobs:
           node --check tools/refresh-charts.mjs
           node --check tools/build-cv.mjs
           node --check tools/check-workflows.mjs
+          node --check tools/deploy-pages.mjs
+          node --check state-machine.js
+          node --check app-machines.js
+          node --check glide-select.js
+          node --check jelly-radio.js
+          node --check rubber-segment.js
+          node --check squish-switch.js
+          node --check accordion-gallery.js
+          node --check github-activity.js
+          node --check analytics-chart.js
+          node --check gooey-nav.js
+          node --check time-undo.js
+          node --check stepper.js
+          node --check scroll-island.js
+          node --check functions/projects/ucd-policybot.js
 
       # A workflow is YAML, so nothing parses it until GitHub runs it: `Refresh
       # snapshots` failed on four Monday mornings in a row calling a tool that

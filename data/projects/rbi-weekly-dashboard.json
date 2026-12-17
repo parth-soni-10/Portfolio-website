@@ -8,7 +8,7 @@
     "label": "rupees per dollar on 27 November 2026"
   },
   "featured": false,
-  "note": "One week reverses the direction: the rate rose once, to 95.15 on 30 October, before falling again.",
+  "note": "The rate rose over the two weeks to 30 October, to 95.15, before falling again.",
   "source": "RBI Weekly Dashboard, data/forex-weekly.json, which stores each Friday’s figure from the RBI Weekly Statistical Supplement: 9 October to 27 November 2026.",
   "sourceUrl": "https://rbiweeklydashboard.pages.dev/data/forex-weekly.json",
   "readOn": "2026-12-11",

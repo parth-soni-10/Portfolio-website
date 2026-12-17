@@ -216,4 +216,5 @@ body {
   .pf-screen-note { max-width: none; margin: 4mm 4mm 0; }
   .pf-grid { grid-template-columns: 1fr; }
   .pf-best-grid { grid-template-columns: 1fr; gap: 4mm; }
+  .pf-item-link a, .pf-foot a { display: inline-flex; align-items: center; min-height: 44px; }
 }

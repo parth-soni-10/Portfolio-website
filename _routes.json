@@ -2,6 +2,10 @@
   "version": 1,
   "include": ["/*"],
   "exclude": [
+    "/*.css",
+    "/*.js",
+    "/*.json",
+    "/data/projects/*.json",
     "/style.css",
     "/glide-select.css",
     "/404.css",

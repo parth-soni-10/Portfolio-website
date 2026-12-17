@@ -65,6 +65,7 @@ code {
   border: 1px solid var(--line);
   border-radius: 4px;
   padding: 1px 5px;
+  overflow-wrap: anywhere;
 }
 
 .legal-header { border-bottom: 1px solid var(--line); background: var(--paper); }
@@ -78,6 +79,7 @@ code {
   gap: 24px;
 }
 .legal-logo {
+  position: relative;
   font-family: var(--data);
   font-size: 15px;
   font-weight: 700;
@@ -86,6 +88,7 @@ code {
   text-decoration: none;
   white-space: nowrap;
 }
+.legal-logo::after { content: ""; position: absolute; inset: -11px 0; }
 .legal-logo sup {
   font-size: 9px;
   font-weight: 600;
@@ -95,11 +98,13 @@ code {
   margin-left: 6px;
 }
 .legal-back {
+  position: relative;
   font-size: 13.5px;
   font-weight: 500;
   color: var(--ink-soft);
   text-decoration: none;
 }
+.legal-back::after { content: ""; position: absolute; inset: -11px 0; }
 .legal-back:hover { color: var(--ink); }
 
 .legal-main {
@@ -196,6 +201,8 @@ code {
 
 @media (max-width: 640px) {
   .legal-main { padding-top: 48px; }
+  .legal-toc li { padding: 0; }
+  .legal-toc a { display: block; padding: 8px 0; }
   .legal-lede { font-size: 18px; }
   .legal-footer { flex-direction: column; gap: 8px; }
 }

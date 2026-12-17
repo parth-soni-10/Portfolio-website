@@ -144,7 +144,7 @@ export const buildProof = async () => {
     <header class="pf-head">
       <h1 class="pf-name">Parth Soni</h1>
       <p class="pf-role">Data analyst, Dublin &middot; ${EMAIL} &middot; ${HOST}</p>
-      <p class="pf-line">I take messy public data &mdash; scraped reports, raw CSV, forty years of climate reanalysis &mdash; and turn it into figures a reader can check, with the source beside every number.</p>
+      <p class="pf-line">I take messy public data &mdash; scraped reports, raw CSV, 46 years of climate reanalysis &mdash; and turn it into figures a reader can check, with the source beside every number.</p>
     </header>
 
     <section class="pf-best" aria-label="Best numbers">
