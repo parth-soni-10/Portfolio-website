@@ -163,7 +163,7 @@ export const page = ({ project, previous, next, csp, referrer, chart }) => {
         <picture>
 ${project.media.webpSmall ? `          <source media="(max-width: 760px)" srcset="/${project.media.webpSmall}" type="image/webp" />
 ` : ''}${project.media.webp ? `          <source srcset="/${project.media.webp}" type="image/webp" />
-` : ''}          <img src="/${project.media.src}" alt="${escapeAttr(project.media.alt)}" width="${project.media.width}" height="${project.media.height}" loading="eager" fetchpriority="high" decoding="async" />
+` : ''}          <img src="/${project.media.src}" alt="${escapeAttr(project.media.alt)}" width="${project.media.width}" height="${project.media.height}" loading="lazy" decoding="async" />
         </picture>
       </div>
 `
@@ -274,7 +274,6 @@ ${structuredData}
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="preload" href="/fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/fonts/dmsans-italic.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/style.css" />
 </head>

@@ -44,6 +44,9 @@
 /privacy.md
   X-Robots-Tag: noindex
 
+/parth-soni-resume.pdf
+  X-Robots-Tag: noindex
+
 /api/*
   X-Robots-Tag: noindex
 

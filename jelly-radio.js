@@ -39,6 +39,7 @@
  *   data-jelly-stiffness="580"     base spring stiffness
  *   data-jelly-pad="1"             add room for the swell (default: none)
  *   data-jelly-disabled            disable the whole group
+ *   data-jelly-keys="page"        the host handles arrow keys; do not add a second handler
  *
  * No inline script and no inline style attributes are written by the page, so
  * a `script-src 'self'; style-src 'self'` policy needs no hash and no
@@ -97,6 +98,7 @@
     this.clickAt = 0;
     this.raf = 0;
     this.lastFrame = 0;
+    this.pageKeys = (opts.keys || group.getAttribute('data-jelly-keys')) === 'page';
 
     var size = opts.size || group.getAttribute('data-jelly-size') || 'md';
     var s = SIZES[size] || SIZES.md;
@@ -190,6 +192,8 @@
       // Let the page's own handler update its state, then follow it.
       requestAnimationFrame(function () { self.sync(true); });
     });
+
+    if (this.pageKeys) return;
 
     this.group.addEventListener('keydown', function (e) {
       var chip = e.target.closest ? e.target.closest('.jelly-radio__chip') : null;

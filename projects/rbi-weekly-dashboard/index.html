@@ -127,7 +127,6 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="preload" href="/fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/fonts/dmsans-italic.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/style.css" />
 </head>
@@ -203,7 +202,7 @@
             </tbody>
           </table>
           <p class="pc-source">Source: <a href="https://rbiweeklydashboard.pages.dev/data/forex-weekly.json" rel="noopener">RBI Weekly Dashboard, data/forex-weekly.json, which stores each Friday’s figure from the RBI Weekly Statistical Supplement: 9 October to 27 November 2026.</a> Read 11 December 2026.</p>
-          <p class="pc-note">One week reverses the direction: the rate rose once, to 95.15 on 30 October, before falling again.</p>
+          <p class="pc-note">The rate rose over the two weeks to 30 October, to 95.15, before falling again.</p>
         </figure>
         </div>
         <p>The live dashboard turns isolated weekly spreadsheets into a searchable history, annotates RBI MPC and Fed decisions on the rupee chart, and retains the latest fetched week offline.</p>
@@ -233,7 +232,7 @@
         <picture>
           <source media="(max-width: 760px)" srcset="/project-rbi-weekly-dashboard-700.webp" type="image/webp" />
           <source srcset="/project-rbi-weekly-dashboard.webp" type="image/webp" />
-          <img src="/project-rbi-weekly-dashboard.jpeg" alt="RBI Weekly Dashboard showing reserves, gold and the rupee with sources and dates" width="1200" height="675" loading="eager" fetchpriority="high" decoding="async" />
+          <img src="/project-rbi-weekly-dashboard.jpeg" alt="RBI Weekly Dashboard showing reserves, gold and the rupee with sources and dates" width="1200" height="675" loading="lazy" decoding="async" />
         </picture>
       </div>
       <nav class="pp-nav" aria-label="More projects">

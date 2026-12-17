@@ -23,7 +23,7 @@ test("every file linked from llms.txt and the agent documents exists", () => {
   assert.deepEqual(problems, []);
 });
 
-test("the CV and the resume are real PDFs linked from the site, so their links cannot 404", () => {
+test("the CV is a real PDF linked from the site, and the retired resume URL still resolves", () => {
   for (const file of ["cv.pdf", "parth-soni-resume.pdf"]) {
     const path = join(root, file);
     assert.ok(statSync(path).size > 1000, `${file} is not empty`);

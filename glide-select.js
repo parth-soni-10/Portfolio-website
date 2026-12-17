@@ -144,6 +144,7 @@
     this.menu = document.createElement('div');
     this.menu.className = 'glide-select__menu';
     this.menu.dataset.state = 'closed';
+    this.menu.style.display = 'none';
     this.menu.dataset.side = opts.placement || el.getAttribute('data-glide-side') || 'bottom';
     this.menu.dataset.align = 'left';
     this.list = document.createElement('div');
