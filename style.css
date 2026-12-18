@@ -91,6 +91,32 @@
   --ag-panel-bg:  var(--paper);
 }
 
+/* Dark theme: the same warm ink/paper roles, turned over. Light is still the
+   default in :root above; only a stored or explicit choice sets data-theme. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper:        #12100c;
+  --paper-raise:  #1b1813;
+  --ink:          #f6f5f1;
+  --ink-soft:     #d8d2c6;
+  --ink-mute:     #a79e8e;
+  --line:         #332e26;
+  --line-strong:  #51493d;
+  --accent:       #e85d04;
+  --accent-deep:  #ff9a57;
+  --accent-active: #ffb27a;
+  --accent-soft:  #2a1a0f;
+  --si-muted:     rgba(246, 245, 241, .22);
+  --si-shadow:    rgba(0, 0, 0, .5);
+  --green:        #4ade80;
+  --amber:        #fbbf24;
+  --shadow-card:  0 1px 2px rgba(0,0,0,.35), 0 10px 30px -14px rgba(0,0,0,.6);
+  --ag-panel-bg:  var(--paper);
+  --ag-panel-bg-strong: var(--paper-raise);
+  --ag-ink-solid: var(--ink);
+  --ag-ink-solid-soft: var(--ink-mute);
+}
+
 html { scroll-behavior: smooth; color-scheme: light; }
 
 body {
@@ -227,10 +253,25 @@ section[id], div[id], footer[id] { scroll-margin-top: 80px; }
 }
 #site-header nav a:hover { color: var(--ink); background: rgba(22,19,14,.05); }
 
+.theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; padding: 0; flex: none;
+  background: transparent; color: var(--ink-soft);
+  border: 1px solid transparent; border-radius: 8px;
+  transition: color .2s ease, background-color .2s ease, border-color .2s ease;
+}
+.theme-toggle:hover { color: var(--ink); background: rgba(22,19,14,.05); border-color: var(--line); }
+.theme-toggle:active { transform: scale(.96); }
+.theme-toggle .theme-icon { width: 18px; height: 18px; }
+.theme-toggle .theme-icon-sun { display: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+html[data-theme="dark"] .theme-toggle .theme-icon-moon { display: none; }
+html[data-theme="dark"] .theme-toggle .theme-icon-sun { display: inline-block; }
+html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08); }
+
 .menu-toggle {
   display: none;
   align-items: center; justify-content: center;
-  width: 44px; height: 44px; padding: 0;
+  width: 44px; height: 44px; padding: 0; flex: none;
   background: none; border: 0; color: var(--ink);
   font-size: 22px; line-height: 1;
 }
@@ -1779,5 +1820,88 @@ svg.icon {
   .pc { padding: 14px 12px 12px; }
   .pc-question { font-size: 15.5px; }
   .pc-headline b { font-size: 18px; }
+}
+
+/* ===================== DARK THEME ===================== */
+/* A handful of rules in this sheet name literal light values rather than a
+   token. They are re-toned here so the dark page is consistent end to end;
+   everything driven by the tokens above changes by itself. */
+html[data-theme="dark"] #site-header.is-scrolled {
+  box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 28px -14px rgba(0,0,0,.55);
+}
+html[data-theme="dark"] .header-blur span { background: rgba(18,16,12,.90); }
+html[data-theme="dark"] #site-header nav { --gn-fill: color-mix(in srgb, var(--accent) 26%, var(--paper)); }
+html[data-theme="dark"] #site-header nav a:hover,
+html[data-theme="dark"] .mobile-link:hover,
+html[data-theme="dark"] .spot-item:hover { background: rgba(246,245,241,.07); }
+html[data-theme="dark"] .mobile-nav { box-shadow: 0 20px 40px -24px rgba(0,0,0,.55); }
+html[data-theme="dark"] #hero::before {
+  background-image: radial-gradient(rgba(246,245,241,.12) 1px, transparent 1.4px);
+}
+html[data-theme="dark"] .btn-editorial,
+html[data-theme="dark"] .connect-btn-solid,
+html[data-theme="dark"] .btn-footer-contact { color: var(--paper); }
+html[data-theme="dark"] .connect-gh-graph {
+  --ga-0: #2a251e;
+  --ga-1: #5a2f13;
+  --ga-2: #8f4313;
+  --ga-3: #c8570d;
+  --ga-4: var(--accent-deep);
+}
+html[data-theme="dark"] .medium-recent span { color: var(--ink-mute); }
+html[data-theme="dark"] .dash-chart-title { color: var(--ink); }
+html[data-theme="dark"] .dash-chart-sub,
+html[data-theme="dark"] .dash-bar-val,
+html[data-theme="dark"] .dash-bar-genre { color: var(--ink-mute); }
+html[data-theme="dark"] .dash-len .stp {
+  --stp-line: var(--line);
+  --stp-bg: var(--paper-raise);
+  --stp-btn-bg: var(--paper);
+  --stp-btn-hover: var(--line);
+  color: var(--ink);
+}
+html[data-theme="dark"] .dash-len .stp-unit { --stp-unit-ink: var(--ink-mute); }
+html[data-theme="dark"] .dash-line-host {
+  --ac-area: rgba(232, 93, 4, .18);
+  --ac-grid: var(--line);
+  --ac-ink: var(--ink-mute);
+  --ac-tip-bg: var(--ink);
+  --ac-tip-ink: var(--paper);
+}
+html[data-theme="dark"] .footer-motion .squish-switch {
+  --ss-track: #6f6658;
+  --ss-thumb-color: #f6f5f1;
+}
+html[data-theme="dark"] .cert-card { box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="dark"] .dash-card:hover,
+  html[data-theme="dark"] .dash-chart-card:hover,
+  html[data-theme="dark"] .cert-card:hover,
+  html[data-theme="dark"] .connect-card:hover {
+    box-shadow: 0 2px 4px rgba(0,0,0,.35), 0 20px 44px -18px rgba(0,0,0,.65);
+  }
+}
+html[data-theme="dark"] .edge-blur {
+  background: linear-gradient(to top,
+    rgba(18,16,12,.94) 0%,
+    rgba(18,16,12,.70) 38%,
+    rgba(18,16,12,0) 100%);
+}
+
+/* Commit the new palette in one paint while the symbiote covers the page. */
+html.theme-instant *, html.theme-instant *::before, html.theme-instant *::after { transition: none !important; }
+
+/* The symbiote's full-viewport canvas. Decoration only: it never receives a
+   pointer event, so the page underneath stays usable while it plays. */
+.symbiote-veil {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  display: block; z-index: 500; pointer-events: none;
+}
+
+@media (max-width: 380px) {
+  .header-inner { gap: 4px; }
+}
+@media (max-width: 340px) {
+  .header-inner { padding: 0 16px; gap: 2px; }
 }
 

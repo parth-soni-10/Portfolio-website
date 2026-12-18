@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
- * The motion preference, decided before first paint.
+ * The motion and theme preferences, decided before first paint.
  *
  * The site honours the operating system's reduce-motion setting in CSS and in
  * script.js. The footer's switch lets a visitor ask for the same calm page on a
@@ -57,6 +57,20 @@
     if (mq.addEventListener) mq.addEventListener('change', onChange);
     else if (mq.addListener) mq.addListener(onChange);
   }
+
+  /* The theme is the visitor's own choice, never the OS setting: the site is
+     light by default, and only a stored dark choice turns the lights off.
+     Writing data-theme here keeps a dark visit from flashing light first. */
+  var THEME_KEY = 'ps-theme';
+  var theme = 'light';
+  try {
+    if (localStorage.getItem(THEME_KEY) === 'dark') theme = 'dark';
+  } catch (e) {
+    /* private mode: stay on the light default */
+  }
+  document.documentElement.dataset.theme = theme;
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.setAttribute('content', theme === 'dark' ? '#12100c' : '#f6f5f1');
 
   var flipAsyncCss = function () {
     var sheets = document.querySelectorAll('link[data-async-css]');
