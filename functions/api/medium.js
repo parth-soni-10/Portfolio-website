@@ -39,6 +39,9 @@ const { FEED_SOURCE, parseFeed } = feed;
 /** How long one colo cache entry is reused, in seconds. */
 const CACHE_SECONDS = 600;
 
+/** Give a slow or silent feed 8 seconds, then use the existing 502 path. */
+const FETCH_TIMEOUT_MS = 8000;
+
 /** The entry's key. Deliberately not the request URL: the query string is not
     part of what this endpoint answers, so a cache-busting `?t=` from a client
     must not be able to force an upstream fetch. */
@@ -82,18 +85,24 @@ export const onRequestGet = async (context) => {
   if (hit) return withNoIndex(hit);
 
   let res;
+  let body;
   try {
-    res = await fetch(FEED_SOURCE, { headers: UPSTREAM_HEADERS, redirect: 'follow' });
+    res = await fetch(FEED_SOURCE, {
+      headers: UPSTREAM_HEADERS,
+      redirect: 'follow',
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    if (!res.ok) {
+      console.error(`medium feed answered HTTP ${res.status}`);
+      return json({ error: `medium feed HTTP ${res.status}` }, 502);
+    }
+    body = await res.text();
   } catch (error) {
     console.error('medium feed fetch failed:', (error && error.stack) || error);
     return json({ error: 'medium feed unreachable' }, 502);
   }
-  if (!res.ok) {
-    console.error(`medium feed answered HTTP ${res.status}`);
-    return json({ error: `medium feed HTTP ${res.status}` }, 502);
-  }
 
-  const items = parseFeed(await res.text());
+  const items = parseFeed(body);
   if (!items.length) {
     console.error('medium feed parsed to zero items');
     return json({ error: 'medium feed had no items' }, 502);

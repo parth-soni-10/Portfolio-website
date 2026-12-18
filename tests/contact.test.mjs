@@ -63,3 +63,14 @@ test("the copy button reads the address from the page, not a second copy", () =>
   assert.ok(script.includes("document.querySelector('.connect-email-addr')"));
   assert.ok(!script.includes(EMAIL), "script.js does not type the address again");
 });
+
+test("the copy button reports success only after a copy really succeeds", () => {
+  const script = read("script.js");
+  const start = script.indexOf("const copyBtn = document.getElementById('copyEmail')");
+  const end = script.indexOf("/* Live GitHub stats", start);
+  assert.ok(start >= 0 && end > start, "the copy handler is present");
+  const handler = script.slice(start, end);
+  assert.ok(handler.includes("copied = document.execCommand('copy') === true"), "the fallback checks the execCommand return value");
+  assert.ok(handler.includes("if (!copied)"), "a failed copy has its own path");
+  assert.ok(handler.indexOf("if (!copied)") < handler.indexOf("Copied \\u2713"), "the success label comes after the failure return");
+});

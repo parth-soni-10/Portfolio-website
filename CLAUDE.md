@@ -1,7 +1,7 @@
 # Portfolio Website - Project Instructions
 
 ## Overview
-Single-page personal portfolio for Parth Soni (Data Analyst). Fully hand-coded: pure HTML/CSS/JS, no framework, no build step. Live metrics (GitHub contribution graph, content-dashboard stats) are fetched at runtime; the graph is drawn by the vendored `github-activity.js` kit; webfonts are self-hosted.
+Single-page personal portfolio for Parth Soni (Data Analyst). Fully hand-coded: pure HTML/CSS/JS, no framework and no bundler; Node tools in `tools/` generate the project pages, proof sheet and `cv.pdf`. Live metrics (GitHub contribution graph, content-dashboard stats) are fetched at runtime; the graph is drawn by the vendored `github-activity.js` kit; webfonts are self-hosted.
 
 ## Tech Stack
 - Vanilla HTML + CSS + JS - no framework, no runtime dependencies. `package.json` holds the check, build and test scripts; `functions/package.json` marks the Pages Functions as ES modules for Node without changing the module type of the browser scripts
@@ -92,7 +92,7 @@ tools/      → check-headers.mjs (the two CSP copies must stay in step), check-
 
 ## The project charts (`data/projects/`)
 - Each project page draws one small chart from its own file in `data/projects/`. `tools/build-projects.mjs` writes the question, the headline figure, the table of every value and the source line into the page from that same file, so the page reads with no script and the table cannot disagree with the drawing. A project with no publishable series says so there instead: `kind: "list"`, no points, and the list of what it checks.
-- Five of those files are rebuilt from their sources by `tools/refresh-charts.mjs` (`--check` reports staleness and writes nothing, exit 1): the CSNL catalogue's `modules.json` (courses per theme), the Excel_EDA dataset files (rows per file), the herbarium releases (APK size), the Medium feed (articles per month) and the watchlist store (hours per year). The rest name a source with no machine-readable endpoint - the visa tracker, RBI, Terralens, Cents - and are curated by hand. A source that does not answer fails the run and writes nothing - not even the files an earlier source did answer for - so a failed fetch can never become a zero.
+- Five of those files are rebuilt from their sources by `tools/refresh-charts.mjs` (`--check` reports staleness and writes nothing, exit 1): the CSNL catalogue's `modules.json` (courses per theme), the Excel_EDA dataset files (rows per file), the herbarium releases (APK size), the watchlist store (hours per year) and the RBI dashboard's weekly JSON (USD/INR per Friday). The rest are curated by hand: the visa tracker, Terralens and Cents name a source with no machine-readable endpoint, and the list projects name no series. A source that does not answer fails the run and writes nothing - not even the files an earlier source did answer for - so a failed fetch can never become a zero.
 - **Never chart commits.** A count of commits measures the work committed, not the work or its quality. Two charts that did (Tableau, pink-eye) were replaced by lists on 14 Dec 2026; the other two became the catalogue and dataset charts above.
 
 ## The two Pages Functions (`functions/api/`)
@@ -110,7 +110,7 @@ tools/      → check-headers.mjs (the two CSP copies must stay in step), check-
 - The weekly `refresh-snapshots` workflow refreshes it too, behind a `--check` that fails the run rather than committing a snapshot the tool itself rejects. An article published between runs is worth pressing **Run workflow** for: the list goes stale on publish, not on a schedule.
 
 ## Build & Run
-- No build step. Serve the folder with any static server (`python -m http.server`) and open `index.html`. Font Awesome + runtime APIs require network.
+- No bundler or install step is needed to serve the site. Serve the folder with any static server (`python -m http.server`) and open `index.html`; runtime APIs require network, and icons are inline SVG so no icon CDN is loaded. Rebuild generated output with `node tools/build-projects.mjs`, `node tools/build-proof.mjs` and `node tools/build-cv.mjs`; tests run with `node --test tests/*.test.mjs`.
 
 ## Deploy
 - The site is **one Cloudflare Pages project** named `parth-portfolio-wb` (`parth-portfolio-wb.pages.dev`), and that address is the only one: every link and self-reference in the repo names it - the manifest, sitemap and robots here, and the portfolio links in the portal and UCD. The static-assets-only Worker that used to mirror it (a second hostname, `portfolio.parth10.workers.dev`, that nothing pointed at) is deleted, and with it the config that could have republished it: there is no worker script here, so a push is a Pages build and nothing else.

@@ -23,11 +23,11 @@
  *                               rule for both)
  *   herbarium-expense-tracker   the APK in each GitHub release, in MB
  *   content-tracking-dashboard  the watchlist endpoint, hours per year
+ *   rbi-weekly-dashboard        the RBI dashboard’s weekly JSON, USD/INR per Friday
  *
  * A chart whose source is an app endpoint with its own shape — the visa
- * tracker, the RBI dashboard, Terralens, Cents — is left alone and named in the
- * output. Those files are curated by hand and this job does not pretend
- * otherwise.
+ * tracker, Terralens, Cents — is left alone and named in the output. Those
+ * files are curated by hand and this job does not pretend otherwise.
  *
  * A source that does not answer is a failure: nothing is written — not even the
  * files a source before it did answer for — the run exits 1, and the message
@@ -56,6 +56,7 @@ const UA = { 'user-agent': 'parth-portfolio-wb/1.0 (+chart refresh)' };
 const RAW = (repo, path) => `https://raw.githubusercontent.com/parth-soni-10/${repo}/main/${path}`;
 const API = (repo, path) => `https://api.github.com/repos/parth-soni-10/${repo}/${path}`;
 const WATCHLIST = 'https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist';
+const RBI_FOREX = 'https://rbiweeklydashboard.pages.dev/data/forex-weekly.json';
 
 /** Long month names, for a label that reads as prose. */
 const today = () => new Date().toISOString().slice(0, 10);
@@ -146,7 +147,7 @@ function chart(existing, fields) {
     featured: existing.featured,
     note: fields.note,
     source: fields.source,
-    sourceUrl: fields.sourceUrl,
+    ...(fields.sourceUrl ? { sourceUrl: fields.sourceUrl } : {}),
     readOn: today(),
     points: fields.points,
   };
@@ -326,6 +327,61 @@ function lastWatchDate(rows, year) {
   return `${best.day} ${MONTHS[best.month]}`;
 }
 
+/** The RBI dashboard's weekly USD/INR series, one point per Friday. */
+async function rbi(existing) {
+  const url = RBI_FOREX;
+  const data = await getJson(url, 'the RBI dashboard’s weekly JSON');
+  if (!data || typeof data !== 'object' || !Array.isArray(data.records) || data.records.length < 2) {
+    throw new Error(`the RBI dashboard’s weekly JSON carries fewer than two records — ${url}`);
+  }
+  const records = data.records
+    .map((record) => {
+      const iso = record && typeof record.iso === 'string' ? record.iso : '';
+      const when = new Date(`${iso}T00:00:00Z`);
+      const value = record && record.usd_inr;
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(iso) ||
+        Number.isNaN(when.getTime()) ||
+        when.toISOString().slice(0, 10) !== iso ||
+        typeof value !== 'number' ||
+        !Number.isFinite(value) ||
+        value <= 0
+      ) {
+        throw new Error(`the RBI dashboard’s weekly JSON carries a bad record — ${url}`);
+      }
+      const rounded = Math.round(value * 100) / 100;
+      return {
+        iso,
+        label: `${when.getUTCDate()} ${MONTHS[when.getUTCMonth()].slice(0, 3)}`,
+        value: rounded,
+        display: rounded.toFixed(2),
+      };
+    })
+    .sort((a, b) => a.iso.localeCompare(b.iso));
+
+  if (new Set(records.map((r) => r.label)).size !== records.length) {
+    throw new Error(`the RBI dashboard’s weekly JSON repeats a Friday — ${url}`);
+  }
+
+  const first = records[0];
+  const last = records[records.length - 1];
+  const high = records.reduce((a, b) => (b.value > a.value ? b : a));
+  const low = records.reduce((a, b) => (b.value < a.value ? b : a));
+  const start = first.iso.slice(0, 4) === last.iso.slice(0, 4)
+    ? longDate(first.iso).replace(/ \d{4}$/, '')
+    : longDate(first.iso);
+
+  return chart(existing, {
+    kind: 'line',
+    unit: 'rupees per dollar',
+    headline: { value: last.display, label: `rupees per dollar on ${longDate(last.iso)}` },
+    note: `The rate moved from ${first.display} on ${longDate(first.iso)} to ${last.display} on ${longDate(last.iso)}, with a high of ${high.display} on ${longDate(high.iso)} and a low of ${low.display} on ${longDate(low.iso)}.`,
+    source: `RBI Weekly Dashboard, data/forex-weekly.json, which stores each Friday’s figure from the RBI Weekly Statistical Supplement: ${start} to ${longDate(last.iso)}.`,
+    sourceUrl: url,
+    points: records.map(({ label, value, display }) => ({ label, value, display })),
+  });
+}
+
 /* -------------------------------------------------------------------- write */
 
 const SOURCES = [
@@ -333,12 +389,12 @@ const SOURCES = [
   ['excel-python-eda', excel],
   ['herbarium-expense-tracker', herbarium],
   ['content-tracking-dashboard', contentTracker],
+  ['rbi-weekly-dashboard', rbi],
 ];
 
 /** The charts this job does not own, and why. Printed, never written. */
 const CURATED = {
   'irish-visa-decision-tracker': 'the tracker’s own data file, read by hand',
-  'rbi-weekly-dashboard': 'the RBI dashboard’s weekly JSON, read by hand',
   'terralens-earth': 'the Terralens app’s summary JSON, read by hand',
   'cents-expense-tracker': 'the Cents app, read by hand',
   'job-ad-scraper': 'a list, not a series',
@@ -381,7 +437,7 @@ async function main() {
   }
 
   /* Nothing is written until every source has answered, so the failure message
-     below is true: a source that timed out leaves all five files as they were. */
+     below is true: a source that timed out leaves every chart file as it was. */
   if (failures.length) {
     console.error(`\n✗ ${failures.length} source(s) failed: ${failures.join(', ')}`);
     console.error('  nothing was written — every chart keeps its last good figures');

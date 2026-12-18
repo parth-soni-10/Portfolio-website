@@ -58,7 +58,10 @@ export const chartSection = (chart) => {
             <p class="pc-headline"><b>${chart.headline.value}</b> ${chart.headline.label}</p>
           </figcaption>
 `;
-  const tail = `          <p class="pc-source">Source: <a href="${chart.sourceUrl}" rel="noopener">${chart.source}</a> Read ${readableDate(chart.readOn)}.</p>
+  const source = chart.sourceUrl
+    ? `<a href="${chart.sourceUrl}" rel="noopener">${chart.source}</a>`
+    : chart.source;
+  const tail = `          <p class="pc-source">Source: ${source} Read ${readableDate(chart.readOn)}.</p>
 ${chart.note ? `          <p class="pc-note">${chart.note}</p>\n` : ''}        </figure>
 `;
 

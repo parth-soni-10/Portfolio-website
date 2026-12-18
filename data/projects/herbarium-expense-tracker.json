@@ -4,19 +4,19 @@
   "kind": "bar",
   "unit": "MB",
   "headline": {
-    "value": "2.39 MB",
+    "value": "2.40 MB",
     "label": "APK download for the stable release"
   },
   "featured": false,
-  "note": "Both are the APK itself, not the 5.29 MB Android app bundle that Play would deliver.",
-  "source": "GitHub release assets for parth-soni-10/herbarium-expense-tracker: herbarium-stable.apk (7 December 2026) and herbarium-preview.apk (9 December 2026), at 2.39 MB and 2.28 MB.",
+  "note": "Both are the APK itself, not the 5.30 MB Android app bundle that Play would deliver.",
+  "source": "GitHub release assets for parth-soni-10/herbarium-expense-tracker: herbarium-stable.apk (7 December 2026) and herbarium-preview.apk (9 December 2026), at 2.40 MB and 2.28 MB.",
   "sourceUrl": "https://github.com/parth-soni-10/herbarium-expense-tracker/releases",
-  "readOn": "2026-12-14",
+  "readOn": "2026-12-18",
   "points": [
     {
       "label": "7 Dec 2026 stable",
-      "value": 2.39,
-      "display": "2.39"
+      "value": 2.4,
+      "display": "2.40"
     },
     {
       "label": "9 Dec 2026 preview",

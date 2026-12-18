@@ -32,7 +32,24 @@ const SOURCE = `https://github-contributions-api.jogruber.de/v4/${LOGIN}`;
 /** 12 hours: the upstream counts days, not minutes. */
 const CACHE_SECONDS = 43200;
 
+/** Give a slow or silent upstream 8 seconds, then fail with no-store 502. */
+const FETCH_TIMEOUT_MS = 8000;
+
 const CACHE_KEY = 'https://github-contributions.internal/api/contributions';
+
+/** The part of the upstream answer the page reads: a non-empty list of dated counts. */
+function validCalendar(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+  if (!Array.isArray(data.contributions) || data.contributions.length === 0) return false;
+  return data.contributions.every((day) =>
+    day &&
+    typeof day === 'object' &&
+    typeof day.date === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(day.date) &&
+    typeof day.count === 'number' &&
+    Number.isFinite(day.count) &&
+    day.count >= 0);
+}
 
 // A cached entry written before the noindex contract must not keep serving the
 // old header set for the rest of its twelve-hour lifetime.
@@ -50,7 +67,10 @@ export const onRequestGet = async (context) => {
 
   let upstream;
   try {
-    upstream = await fetch(SOURCE, { headers: { accept: 'application/json' } });
+    upstream = await fetch(SOURCE, {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
   } catch (error) {
     console.error('contributions fetch failed:', (error && error.stack) || error);
     return json({ error: 'contributions unreachable' }, 502);
@@ -60,9 +80,24 @@ export const onRequestGet = async (context) => {
     return json({ error: `contributions HTTP ${upstream.status}` }, 502);
   }
 
-  // Passed through as-is: the page reads `contributions[].date/.count`, and this
-  // endpoint's job is to own the fetch, not to reshape what the upstream means.
-  const response = new Response(await upstream.text(), {
+  let body;
+  let data;
+  try {
+    body = await upstream.text();
+    data = JSON.parse(body);
+  } catch (error) {
+    console.error('contributions answered bad JSON:', (error && error.stack) || error);
+    return json({ error: 'contributions returned bad data' }, 502);
+  }
+  if (!validCalendar(data)) {
+    console.error('contributions answered an unexpected JSON shape');
+    return json({ error: 'contributions returned bad data' }, 502);
+  }
+
+  // Passed through as-is after validation: the page reads
+  // `contributions[].date/.count`, and this endpoint's job is to own the fetch,
+  // not to reshape what the upstream means.
+  const response = new Response(body, {
     status: 200,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',

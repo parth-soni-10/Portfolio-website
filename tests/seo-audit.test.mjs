@@ -265,4 +265,9 @@ test("the direct error document returns 404/noindex and www redirects to the ape
   const redirect = await middlewareRequest("/privacy?q=1", { host: "www.parth-portfolio-wb.pages.dev" });
   assert.equal(redirect.status, 301);
   assert.equal(redirect.headers.get("location"), `${SITE}/privacy?q=1`);
+  const customRedirect = await middlewareRequest("/privacy?q=1", { host: "www.portfolio.example" });
+  assert.equal(customRedirect.status, 301);
+  assert.equal(customRedirect.headers.get("location"), "https://portfolio.example/privacy?q=1");
+  const otherHost = await middlewareRequest("/privacy", { host: "www2.portfolio.example" });
+  assert.equal(otherHost.status, 200, "only a www. host redirects");
 });
