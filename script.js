@@ -1362,3 +1362,322 @@
   if (document.readyState === 'complete') idle();
   else window.addEventListener('load', idle);
 })();
+
+/* ── SYMBIOTE THEME SWITCH ─────────────────────────── */
+/* Light is the default. A stored choice (ps-theme) or the header toggle turns
+   the warm paper palette into its dark counterpart. When motion is allowed and
+   canvas is available, a black symbiote bursts out of the toggle, carries
+   branching tendrils across the viewport, flips the theme while the page is
+   covered, and draws back into the button. The overlay never takes a pointer
+   event, and reduced motion or a failing canvas switches instantly. */
+(function () {
+  'use strict';
+
+  const root = document.documentElement;
+  const btn = document.getElementById('themeToggle');
+  if (!btn) return;
+  const KEY = 'ps-theme';
+  const reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  let run = null;
+  let drawBroken = false;
+
+  const isDark = () => root.getAttribute('data-theme') === 'dark';
+  const wantsCalm = () => (reduceQuery && reduceQuery.matches) || root.dataset.motion === 'reduce';
+
+  function paintTheme(dark) {
+    root.classList.add('theme-instant');
+    try {
+      root.setAttribute('data-theme', dark ? 'dark' : 'light');
+      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', dark ? '#12100c' : '#f6f5f1');
+      void root.offsetWidth;
+    } finally {
+      root.classList.remove('theme-instant');
+    }
+  }
+
+  function save(dark) {
+    try { localStorage.setItem(KEY, dark ? 'dark' : 'light'); } catch (e) { /* private mode */ }
+  }
+
+  function stopRun(applyTarget) {
+    if (!run) return;
+    const state = run;
+    run = null;
+    cancelAnimationFrame(state.frame);
+    if (state.cleanup) state.cleanup();
+    if (state.canvas && state.canvas.parentNode) state.canvas.remove();
+    if (applyTarget) paintTheme(state.targetDark);
+  }
+
+  function makeArms(mobile, far, w, h) {
+    let seed = ((Date.now() & 0xffff) ^ (w << 4) ^ (h << 8)) >>> 0;
+    const rand = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const count = mobile ? 20 : 34;
+    const arms = [];
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2 + (rand() - 0.5) * 0.34;
+      arms.push({
+        angle,
+        length: far * (0.16 + rand() * 0.24) + (mobile ? 24 : 36),
+        width: (mobile ? 9 : 14) + rand() * (mobile ? 7 : 11),
+        phase: rand() * Math.PI * 2,
+        sway: 0.7 + rand() * 1.1,
+        curl: (rand() - 0.5) * 2.2,
+        forks: [
+          { at: 0.38 + rand() * 0.16, side: rand() < 0.5 ? -1 : 1, len: 0.34 + rand() * 0.2, bend: 0.24 + rand() * 0.34 },
+          { at: 0.58 + rand() * 0.16, side: rand() < 0.5 ? -1 : 1, len: 0.26 + rand() * 0.22, bend: 0.3 + rand() * 0.4 }
+        ]
+      });
+    }
+    return arms;
+  }
+
+  /* One tendril, drawn as a filled ribbon whose width tapers to the tip. */
+  function ribbon(ctx, pts, fill, offset, scale) {
+    const n = pts.length;
+    if (n < 2) return;
+    const left = new Array(n);
+    const right = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const prev = pts[Math.max(0, i - 1)];
+      const next = pts[Math.min(n - 1, i + 1)];
+      let dx = next.x - prev.x;
+      let dy = next.y - prev.y;
+      const len = Math.hypot(dx, dy) || 1;
+      dx /= len;
+      dy /= len;
+      const nx = -dy;
+      const ny = dx;
+      const half = pts[i].r * scale;
+      const shift = pts[i].r * offset;
+      const mx = pts[i].x + nx * shift;
+      const my = pts[i].y + ny * shift;
+      left[i] = { x: mx + nx * half, y: my + ny * half };
+      right[i] = { x: mx - nx * half, y: my - ny * half };
+    }
+    ctx.beginPath();
+    ctx.moveTo(left[0].x, left[0].y);
+    for (let i = 1; i < n; i++) ctx.lineTo(left[i].x, left[i].y);
+    for (let i = n - 1; i >= 0; i--) ctx.lineTo(right[i].x, right[i].y);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+
+  function drawSymbiote(state, p, elapsed) {
+    const { ctx, w, h, origin, mobile, arms } = state;
+    const cx = origin.x;
+    const cy = origin.y;
+    const far = state.far;
+    const smooth = (u) => u * u * (3 - 2 * u);
+    const spread = p < 0.5 ? smooth(p * 2) : smooth((1 - p) * 2);
+    const time = elapsed / 1000;
+    const wave = time * 5.2;
+    const baseR = spread * (far + 70);
+    const wobbleAmp = 50 * spread;
+    const boundary = (a) => {
+      const wob = Math.sin(a * 5 + wave * 0.7) * 0.45
+        + Math.sin(a * 9 - wave * 0.5) * 0.3
+        + Math.sin(a * 15 + wave) * 0.15
+        + Math.sin(a * 23 - wave * 1.3) * 0.1;
+      return Math.max(0, baseR + wob * wobbleAmp);
+    };
+
+    ctx.clearRect(0, 0, w, h);
+    if (spread <= 0.001) return;
+
+    const steps = mobile ? 96 : 144;
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const a = (i / steps) * Math.PI * 2;
+      const r = boundary(a);
+      const px = cx + Math.cos(a) * r;
+      const py = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = '#050609';
+    ctx.fill();
+
+    const sheen = ctx.createRadialGradient(cx, cy, Math.max(0, baseR * 0.5), cx, cy, Math.max(1, baseR + wobbleAmp));
+    sheen.addColorStop(0, 'rgba(70,82,100,0)');
+    sheen.addColorStop(0.72, 'rgba(70,82,100,0.06)');
+    sheen.addColorStop(0.92, 'rgba(105,120,142,0.22)');
+    sheen.addColorStop(1, 'rgba(150,166,188,0.32)');
+    ctx.fillStyle = sheen;
+    ctx.fill();
+
+    const armGrow = Math.min(1, spread * 2);
+    const widthScale = Math.min(1, spread * 2.2);
+    const detail = mobile ? 12 : 16;
+    const forkDetail = mobile ? 8 : 11;
+
+    for (const arm of arms) {
+      const a = arm.angle + Math.sin(time * 0.9 + arm.phase) * 0.035;
+      const edge = boundary(a);
+      const startR = Math.max(0, edge - (mobile ? 18 : 28));
+      const reach = arm.length * armGrow * (0.45 + 0.55 * spread)
+        * (0.85 + 0.15 * Math.sin(time * 2.2 + arm.phase));
+      const tipR = edge + reach;
+      if (tipR <= startR + 3) continue;
+      const pts = [];
+      for (let i = 0; i <= detail; i++) {
+        const u = i / detail;
+        const r = startR + (tipR - startR) * u;
+        const lateral = (Math.sin(u * Math.PI * 1.7 + arm.phase + time * arm.sway) * 0.72
+          + Math.sin(u * Math.PI * 4.1 + arm.phase * 1.7 - time * 1.8) * 0.28)
+          * (mobile ? 24 : 42) * u * (0.55 + 0.45 * spread)
+          + arm.curl * u * u * (mobile ? 28 : 54);
+        const ang = a + lateral / Math.max(50, r);
+        const taper = Math.pow(1 - u, 1.25);
+        const width = Math.max(0.55, arm.width * widthScale * taper
+          * (0.78 + 0.22 * Math.sin(u * 9 + arm.phase + time * 3)));
+        pts.push({
+          x: cx + Math.cos(ang) * r - Math.sin(ang) * lateral * 0.3,
+          y: cy + Math.sin(ang) * r + Math.cos(ang) * lateral * 0.3,
+          r: width
+        });
+      }
+      ribbon(ctx, pts, '#050609', 0, 1);
+      ribbon(ctx, pts, 'rgba(122,138,160,0.22)', -0.28, 0.24);
+
+      for (const fork of arm.forks) {
+        const idx = Math.min(detail - 1, Math.max(1, Math.round(fork.at * detail)));
+        const base = pts[idx];
+        const baseR = Math.hypot(base.x - cx, base.y - cy);
+        const baseAng = Math.atan2(base.y - cy, base.x - cx);
+        const fLen = reach * fork.len;
+        const fPts = [];
+        for (let j = 0; j <= forkDetail; j++) {
+          const v = j / forkDetail;
+          const r = baseR + fLen * v;
+          const ang = baseAng + fork.side * fork.bend * v
+            + Math.sin(v * 5 + arm.phase + time * 2.4) * 0.08 * v;
+          const width = Math.max(0.45, base.r * 0.62 * Math.pow(1 - v, 1.2));
+          fPts.push({ x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r, r: width });
+        }
+        ribbon(ctx, fPts, '#050609', 0, 1);
+        ribbon(ctx, fPts, 'rgba(122,138,160,0.18)', 0.26, 0.22);
+      }
+    }
+  }
+
+  function start(nextDark) {
+    if (run) stopRun(true);
+    save(nextDark);
+    if (wantsCalm() || document.hidden || drawBroken || !window.requestAnimationFrame) {
+      paintTheme(nextDark);
+      return;
+    }
+    const rect = btn.getBoundingClientRect();
+    const w = root.clientWidth || window.innerWidth;
+    const h = root.clientHeight || window.innerHeight;
+    if (!w || !h) {
+      paintTheme(nextDark);
+      return;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.className = 'symbiote-veil';
+    canvas.setAttribute('aria-hidden', 'true');
+    let ctx = null;
+    try { ctx = canvas.getContext('2d'); } catch (e) { ctx = null; }
+    if (!ctx) {
+      drawBroken = true;
+      paintTheme(nextDark);
+      return;
+    }
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineJoin = 'round';
+    document.body.appendChild(canvas);
+
+    const origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    const far = Math.hypot(Math.max(origin.x, w - origin.x), Math.max(origin.y, h - origin.y));
+    const mobile = w < 768;
+    const state = {
+      targetDark: nextDark,
+      canvas,
+      ctx,
+      w,
+      h,
+      origin,
+      far,
+      mobile,
+      arms: makeArms(mobile, far, w, h),
+      duration: mobile ? 1250 : 1600,
+      started: performance.now(),
+      flipped: false,
+      frame: 0
+    };
+    run = state;
+
+    const onResize = () => stopRun(true);
+    const onVisibility = () => { if (document.hidden) stopRun(true); };
+    const onCalm = () => { if (wantsCalm()) stopRun(true); };
+    const onLost = () => { drawBroken = true; stopRun(true); };
+    window.addEventListener('resize', onResize, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
+    document.addEventListener('motionchange', onCalm);
+    if (reduceQuery) {
+      if (reduceQuery.addEventListener) reduceQuery.addEventListener('change', onCalm);
+      else if (reduceQuery.addListener) reduceQuery.addListener(onCalm);
+    }
+    canvas.addEventListener('contextlost', onLost);
+    state.cleanup = () => {
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('motionchange', onCalm);
+      if (reduceQuery) {
+        if (reduceQuery.removeEventListener) reduceQuery.removeEventListener('change', onCalm);
+        else if (reduceQuery.removeListener) reduceQuery.removeListener(onCalm);
+      }
+      canvas.removeEventListener('contextlost', onLost);
+    };
+
+    const tick = (now) => {
+      if (run !== state) return;
+      const p = Math.min(1, (now - state.started) / state.duration);
+      if (!state.flipped && p >= 0.5) {
+        state.flipped = true;
+        paintTheme(nextDark);
+      }
+      try {
+        drawSymbiote(state, p, now - state.started);
+      } catch (e) {
+        drawBroken = true;
+        stopRun(true);
+        return;
+      }
+      if (p >= 1) {
+        if (!state.flipped) paintTheme(nextDark);
+        stopRun(false);
+        return;
+      }
+      state.frame = requestAnimationFrame(tick);
+    };
+    state.frame = requestAnimationFrame(tick);
+  }
+
+  // motion-init.js settled the stored choice before first paint; mirror it on
+  // the button and the browser's theme-color now that the control exists.
+  paintTheme(isDark());
+
+  btn.addEventListener('click', () => {
+    const nextDark = !(run ? run.targetDark : isDark());
+    start(nextDark);
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY && e.key !== null) return;
+    if (run) stopRun(false);
+    paintTheme(e.key === null ? false : e.newValue === 'dark');
+  });
+})();
