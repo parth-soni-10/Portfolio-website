@@ -63,11 +63,12 @@ export async function onRequest(context) {
   if (request.method !== "GET" && request.method !== "HEAD") return next();
 
   const url = new URL(request.url);
-  // This guard also covers the custom-domain www host once one is attached.
-  // A hostname that is not attached to Pages cannot reach this Function; that
-  // attachment is a dashboard operation, not something a redirect rule can do.
-  if (url.hostname === "www.parth-portfolio-wb.pages.dev") {
-    url.hostname = "parth-portfolio-wb.pages.dev";
+  // Any attached www host redirects to the same host without www - the
+  // pages.dev host today, and a custom domain once one is attached. A hostname
+  // that is not attached to Pages cannot reach this Function; that attachment
+  // is a dashboard operation, not something a redirect rule can do.
+  if (url.hostname.startsWith("www.") && url.hostname.length > 4) {
+    url.hostname = url.hostname.slice(4);
     url.protocol = "https:";
     return Response.redirect(url.toString(), 301);
   }

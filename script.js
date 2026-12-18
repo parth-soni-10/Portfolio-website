@@ -408,22 +408,36 @@
   if (copyBtn) {
     copyBtn.addEventListener('click', async () => {
       const email = (document.querySelector('.connect-email-addr')?.textContent ?? '').trim();
+      let copied = false;
       try {
         await navigator.clipboard.writeText(email);
+        copied = true;
       } catch (err) {
         const ta = document.createElement('textarea');
         ta.value = email;
         ta.style.position = 'fixed';
         ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
+        try {
+          document.body.appendChild(ta);
+          ta.select();
+          copied = document.execCommand('copy') === true;
+        } catch (fallbackError) {
+          copied = false;
+        } finally {
+          ta.remove();
+        }
+      }
+      const status = document.getElementById('copyStatus');
+      if (!copied) {
+        if (status) {
+          status.textContent = 'Could not copy the email address. Select it and copy it by hand.';
+          window.setTimeout(() => { status.textContent = ''; }, 4000);
+        }
+        return;
       }
       const original = copyBtn.textContent;
       copyBtn.textContent = 'Copied \u2713';
       window.setTimeout(() => { copyBtn.textContent = original; }, 2000);
-      const status = document.getElementById('copyStatus');
       if (status) {
         status.textContent = 'Email address copied to clipboard';
         window.setTimeout(() => { status.textContent = ''; }, 2000);

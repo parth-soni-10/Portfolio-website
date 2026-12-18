@@ -12,6 +12,10 @@
  *   - its <title> is there and says something
  *   - every same-origin asset it loads - stylesheet, script, image - answers 200
  *
+ * It also probes the routes the sitemap cannot list: `/api/medium` and
+ * `/api/contributions` must answer valid JSON with `noindex`, `/index.md` must
+ * answer Markdown, and an unknown path must answer a real 404 page.
+ *
  * Every failure names the page's URL and what was wrong with it, so a red run
  * says which page to open.
  *
@@ -161,13 +165,109 @@ for (const asset of brokenAssets) {
   }
 }
 
+/* The routes the sitemap cannot list: the Functions, the Markdown alias and
+   the branded 404. Each must answer with the right status and a real body. */
+const routeResults = [];
+async function checkRoute(label, path, test) {
+  const url = BASE.replace(/\/$/, '') + path;
+  const row = { label, url, status: null, bytes: 0, problems: [] };
+  let res;
+  let body;
+  try {
+    ({ res, body } = await fetchOnce(url));
+  } catch (error) {
+    row.problems.push(`could not be fetched (${error.message})`);
+    routeResults.push(row);
+    return;
+  }
+  row.status = res.status;
+  row.bytes = body.length;
+  try {
+    await test(res, body, row);
+  } catch (error) {
+    row.problems.push(`check failed (${error.message})`);
+  }
+  routeResults.push(row);
+}
+
+const expect = (row, condition, message) => {
+  if (!condition) row.problems.push(message);
+};
+const isJson = (res) => /^application\/json/i.test(res.headers.get('content-type') || '');
+const noindex = (res) => /noindex/i.test(res.headers.get('x-robots-tag') || '');
+
+await Promise.all([
+  checkRoute('/api/medium', '/api/medium', (res, body, row) => {
+    expect(row, res.status === 200, `answered ${res.status}, not 200`);
+    expect(row, isJson(res), `content-type is ${res.headers.get('content-type') || '(missing)'}, not JSON`);
+    expect(row, noindex(res), 'is missing X-Robots-Tag: noindex');
+    let data;
+    try {
+      data = JSON.parse(body.toString('utf8'));
+    } catch {
+      row.problems.push('body is not valid JSON');
+      return;
+    }
+    const items = data && data.items;
+    const valid = Array.isArray(items) && items.length > 0 && items.every((item) =>
+      item &&
+      typeof item.title === 'string' && item.title.trim() &&
+      typeof item.link === 'string' && /^https?:\/\//.test(item.link));
+    expect(row, valid, 'body is not { items: [...] } with a title and link for each item');
+  }),
+  checkRoute('/api/contributions', '/api/contributions', (res, body, row) => {
+    expect(row, res.status === 200, `answered ${res.status}, not 200`);
+    expect(row, isJson(res), `content-type is ${res.headers.get('content-type') || '(missing)'}, not JSON`);
+    expect(row, noindex(res), 'is missing X-Robots-Tag: noindex');
+    let data;
+    try {
+      data = JSON.parse(body.toString('utf8'));
+    } catch {
+      row.problems.push('body is not valid JSON');
+      return;
+    }
+    const days = data && data.contributions;
+    const valid = Array.isArray(days) && days.length > 0 && days.every((day) =>
+      day &&
+      typeof day.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day.date) &&
+      typeof day.count === 'number' && Number.isFinite(day.count) && day.count >= 0);
+    expect(row, valid, 'body is not { contributions: [...] } with a date and count for each day');
+  }),
+  checkRoute('/index.md', '/index.md', (res, body, row) => {
+    expect(row, res.status === 200, `answered ${res.status}, not 200`);
+    expect(row, /^text\/markdown/i.test(res.headers.get('content-type') || ''), `content-type is ${res.headers.get('content-type') || '(missing)'}, not Markdown`);
+    expect(row, noindex(res), 'is missing X-Robots-Tag: noindex');
+    const text = body.toString('utf8');
+    expect(row, text.length > 1000, `body is ${text.length} B, too small for the Markdown home page`);
+    expect(row, text.startsWith('# Parth Soni'), 'body does not start with the Parth Soni heading');
+  }),
+  checkRoute('unknown path', '/__live-check-missing-page__', (res, body, row) => {
+    expect(row, res.status === 404, `answered ${res.status}, not 404`);
+    const html = body.toString('utf8');
+    expect(row, html.length > 200, `body is ${html.length} B, which is empty`);
+    expect(row, /Page not found|404/.test(html), 'body does not look like the branded 404 page');
+  }),
+]);
+
+console.log('\nRoute probes not listed in the sitemap\n');
+for (const row of routeResults) {
+  const ok = row.problems.length === 0;
+  const size = String(row.bytes).padStart(7);
+  const status = String(row.status ?? '---').padStart(3);
+  console.log(`  ${ok ? 'ok  ' : 'FAIL'}  ${status} ${size} B  ${row.label} (${row.url})`);
+  for (const p of row.problems) console.log(`        -> ${p}`);
+}
+
 const failed = results.filter((row) => row.problems.length);
+const failedRoutes = routeResults.filter((row) => row.problems.length);
 const totalAssets = [...assetSeen.keys()].length;
 
 console.log(`\n${results.length} pages, ${totalAssets} assets: ${results.length - failed.length} pages ok, ${failed.length} failed`);
 for (const row of failed) console.log(`  ${row.url}: ${row.problems.join('; ')}`);
 for (const p of problems) console.log(`  ${p}`);
+console.log(`${routeResults.length} route probes: ${routeResults.length - failedRoutes.length} ok, ${failedRoutes.length} failed`);
+for (const row of failedRoutes) console.log(`  ${row.label} (${row.url}): ${row.problems.join('; ')}`);
 
-const ok = failed.length === 0 && problems.length === 0;
-console.log(`\n${ok ? 'every published page and its assets answer' : 'the live site has the failures above'}\n`);
+const ok = failed.length === 0 && problems.length === 0 && failedRoutes.length === 0;
+console.log(`\n${ok ? 'every published page, its assets and the route probes answer' : 'the live site has the failures above'}\n`);
 process.exit(ok ? 0 : 1);

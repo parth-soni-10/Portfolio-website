@@ -35,8 +35,10 @@ jobs:
           node-version: '20'
 
       # Every page the sitemap publishes: 200, a plausible size, a title, and
-      # every same-origin asset it loads answering 200. It runs first because
-      # it is quick and it names the page that is broken.
+      # every same-origin asset it loads answering 200. The same step probes
+      # /api/medium, /api/contributions, /index.md and an unknown path that must
+      # answer 404. It runs first because it is quick and it names the page that
+      # is broken.
       - name: Check every published page and its assets
         run: |
           for attempt in 1 2 3; do
