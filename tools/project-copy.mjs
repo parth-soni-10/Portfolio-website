@@ -70,11 +70,37 @@ export const PROJECT_META = {
   },
   'herbarium-expense-tracker': {
     description: 'An Android expense tracker built in Kotlin and Jetpack Compose, with medicine-jar budgets, plain-sentence entry, PIN lock and a ledger kept on the phone.',
-    type: 'SoftwareApplication', category: 'FinanceApplication', operatingSystem: 'Android', modified: '2026-12-14',
+    type: 'SoftwareApplication', category: 'FinanceApplication', operatingSystem: 'Android', modified: '2026-12-19',
   },
 };
 
 export const PAGE_PUBLISHED = '2026-10-19';
+
+/** Optional app-screen gallery for a project page, keyed by slug. */
+export const SCREENSHOTS = {
+  'herbarium-expense-tracker': [
+    {
+      base: 'herbarium-home',
+      alt: 'Herbarium home screen showing Maomao, quick log buttons, a December total of \u20b94,046 and a where-it-went chart',
+      caption: 'Home: Maomao, quick log and the month at a glance.',
+    },
+    {
+      base: 'herbarium-scribble',
+      alt: 'Herbarium Scribble entry screen showing the sentence \u201clidl groceries 4.47 yesterday\u201d turned into a \u20b94.47 Food expense from a Lidl gift card',
+      caption: 'Scribble: one sentence becomes a complete entry.',
+    },
+    {
+      base: 'herbarium-jars',
+      alt: 'Herbarium Medicine jars screen showing December budgets for eight drawers, with spending and remaining amounts for Food, Transport, Shopping and other drawers',
+      caption: 'Medicine jars: one budget per drawer.',
+    },
+    {
+      base: 'herbarium-ledger',
+      alt: 'Herbarium ledger screen showing 30 entries grouped by day, with purchases, amounts, balances and search and filter controls',
+      caption: 'The ledger: every entry, grouped by day.',
+    },
+  ],
+};
 
 /**
  * Original depth for every project page (question, contribution, source,
