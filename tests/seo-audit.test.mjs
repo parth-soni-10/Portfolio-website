@@ -125,7 +125,7 @@ test("every sitemap URL carries a real lastmod date and llms.txt describes the M
   assert.ok(llms.includes("Project pages are\nHTML only"));
   assert.ok(llms.includes("seven-dataset Excel and Python"));
   assert.ok(llms.includes(`[CV PDF](${SITE}/cv.pdf)`));
-  assert.equal([...llms.matchAll(/https:\/\/parth-portfolio-wb\.pages\.dev\/projects\/[^)]+\//g)].length, 10);
+  assert.equal([...llms.matchAll(/https:\/\/parth-portfolio-wb\.pages\.dev\/projects\/[^)]+\//g)].length, 11);
 });
 
 test("sitemap.xml parses as XML", () => {
@@ -143,7 +143,7 @@ test("sitemap.xml parses as XML", () => {
 test("every sitemap lastmod equals the page file's last commit date", () => {
   const sitemap = read("sitemap.xml");
   const blocks = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)];
-  assert.equal(blocks.length, 15, "the sitemap lists all 15 URLs");
+  assert.equal(blocks.length, 16, "the sitemap lists all 16 URLs");
   for (const [, block] of blocks) {
     const loc = block.match(/<loc>([^<]+)<\/loc>/)?.[1];
     const lastmod = block.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
