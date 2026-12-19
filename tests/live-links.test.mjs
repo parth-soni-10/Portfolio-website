@@ -54,7 +54,11 @@ const ownSites = (project) => [
   ),
 ];
 
-/** The six cards in #built, in page order. */
+/**
+ * The cards in #built, in page order. cents. stays a project, but its link was
+ * removed from this block on 18 December 2026 at Parth's request.
+ */
+const BUILT_EXCLUDED = new Set(["cents-expense-tracker"]);
 const builtCards = () =>
   [...read("index.html").matchAll(/<a class="built-card" href="([^"]+)"[^>]*>\s*<span class="built-name">([^<]+)<\/span>/g)].map(
     (match) => ({ href: match[1], name: decode(match[2]).trim() }),
@@ -92,10 +96,17 @@ function projectEntries(markdown, heading) {
 const projectPage = (project) => `${SITE}/projects/${project.slug}/`;
 
 test("the built block names the same live addresses as the project panels", () => {
-  const live = projects.filter((project) => ownSites(project).length);
+  for (const slug of BUILT_EXCLUDED) {
+    assert.ok(projects.some((project) => project.slug === slug), `${slug} stays a project panel`);
+  }
+  const live = projects.filter((project) => ownSites(project).length && !BUILT_EXCLUDED.has(project.slug));
   const cards = builtCards();
 
   assert.equal(cards.length, live.length, `${cards.length} built cards for ${live.length} live projects`);
+  assert.ok(
+    !cards.some((card) => hostOf(card.href) === "cents-app.pages.dev"),
+    "cents. has no card in the built block",
+  );
 
   for (const card of cards) {
     const host = hostOf(card.href);

@@ -188,19 +188,21 @@ ${outward
     : '';
 
   const study = CASE_STUDIES[project.slug];
-  const shots = SCREENSHOTS[project.slug] || [];
+  const gallery = SCREENSHOTS[project.slug];
+  const shots = Array.isArray(gallery) ? gallery : gallery?.shots ?? [];
+  const wideShots = !Array.isArray(gallery) && gallery?.layout === 'wide';
   const shotsHtml = shots.length
-    ? `\n        <div class="pp-shots" role="group" aria-label="${escapeAttr(`${project.title} app screens`)}">\n${shots
+    ? `\n        <div class="pp-shots${wideShots ? ' pp-shots-wide' : ''}" role="group" aria-label="${escapeAttr(`${project.title} app screens`)}">\n${shots
         .map(
           (shot) =>
-            `          <figure class="pp-shot">\n            <picture class="pp-shot-pic">\n              <source type="image/webp" srcset="/${shot.base}.webp" />\n              <img src="/${shot.base}.png" alt="${escapeAttr(shot.alt)}" width="360" height="800" loading="lazy" decoding="async" />\n            </picture>\n            <figcaption>${escapeAttr(shot.caption)}</figcaption>\n          </figure>`,
+            `          <figure class="pp-shot">\n            <picture class="pp-shot-pic">\n              <source type="image/webp" srcset="/${shot.base}.webp" />\n              <img src="/${shot.base}.png" alt="${escapeAttr(shot.alt)}" width="${shot.width ?? 360}" height="${shot.height ?? 800}" loading="lazy" decoding="async" />\n            </picture>\n            <figcaption>${escapeAttr(shot.caption)}</figcaption>\n          </figure>`,
         )
         .join('\n')}\n        </div>`
     : '';
   const chartHtml = chartSection(chart);
   /* Every page reads in one order: the problem, what was built, the figure, the
      stack, the live link, and what the project does not do. The six names are
-     the same on all eleven pages so a reader who has seen one can skip to the
+     the same on every project page so a reader who has seen one can skip to the
      part they want on the next. */
   const live = links || '      <p>No public link is published for this project.</p>\n';
   const caseHtml = `      <section class="pp-case" aria-label="The problem">

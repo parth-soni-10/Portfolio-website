@@ -1,0 +1,27 @@
+{
+  "slug": "game-hours",
+  "question": "How big is the Windows download?",
+  "kind": "bar",
+  "unit": "MB",
+  "headline": {
+    "value": "10.6 MB",
+    "label": "portable Windows executable in the latest release"
+  },
+  "featured": false,
+  "note": "The zip is smaller than the loose executable because it compresses it; both values are converted from the release asset sizes in bytes.",
+  "source": "GitHub release v2.7.0-build.147 for parth-soni-10/Game-Data: gamehours-windows-x64.exe is 10,604,032 bytes and gamehours-windows-x64.zip is 5,343,090 bytes, converted to decimal MB.",
+  "sourceUrl": "https://github.com/parth-soni-10/Game-Data/releases/tag/v2.7.0-build.147",
+  "readOn": "2026-12-19",
+  "points": [
+    {
+      "label": "Portable exe",
+      "value": 10.6,
+      "display": "10.60"
+    },
+    {
+      "label": "Zip with scripts",
+      "value": 5.34,
+      "display": "5.34"
+    }
+  ]
+}

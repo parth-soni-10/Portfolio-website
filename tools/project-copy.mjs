@@ -12,6 +12,7 @@
 
 /** panel id → slug. URLs, so never derive these from a title. */
 export const SLUGS = {
+  '13': 'game-hours',
   '01': 'content-tracking-dashboard',
   '04': 'irish-visa-decision-tracker',
   '05': 'cents-expense-tracker',
@@ -72,12 +73,41 @@ export const PROJECT_META = {
     description: 'An Android expense tracker built in Kotlin and Jetpack Compose, with medicine-jar budgets, plain-sentence entry, PIN lock and a ledger kept on the phone.',
     type: 'SoftwareApplication', category: 'FinanceApplication', operatingSystem: 'Android', modified: '2026-12-19',
   },
+  'game-hours': {
+    description: 'Game Hours is a Windows tray app that tracks play time automatically and shows weekly, monthly and yearly recaps on a private web dashboard.',
+    type: 'SoftwareApplication', category: 'UtilitiesApplication', operatingSystem: 'Windows', modified: '2026-12-19',
+  },
 };
 
 export const PAGE_PUBLISHED = '2026-10-19';
 
 /** Optional app-screen gallery for a project page, keyed by slug. */
 export const SCREENSHOTS = {
+  'game-hours': {
+    layout: 'wide',
+    shots: [
+      {
+        base: 'gamehours-home', width: 720, height: 450,
+        alt: 'Game Hours Windows app Home screen showing 2h 35m today, 6h 20m this week, 8 sessions and four tracked games',
+        caption: 'Windows app: Home with today, this week and the most-played games.',
+      },
+      {
+        base: 'gamehours-sessions', width: 720, height: 450,
+        alt: 'Game Hours Windows app Session ledger showing 113 sessions and 87h 55m, with rows for game, store, start time, time played and edit or delete actions',
+        caption: 'Windows app: the session ledger, stored locally.',
+      },
+      {
+        base: 'gamehours-library', width: 720, height: 450,
+        alt: 'Game Hours Windows app Games on this PC screen showing eight found games from Steam, Epic, Xbox, GOG and other installs, each with a tracking switch',
+        caption: 'Windows app: games found on this PC, with a switch per title.',
+      },
+      {
+        base: 'gamehours-recap', width: 720, height: 405,
+        alt: 'Game Hours web recap for December 2026 showing 1h 43m 10s total play time, one game played and Hades II as the top game',
+        caption: 'Web recap: the same sessions in a private dashboard.',
+      },
+    ],
+  },
   'herbarium-expense-tracker': [
     {
       base: 'herbarium-home',
@@ -108,6 +138,19 @@ export const SCREENSHOTS = {
  * by slug; the build fails if a panel has no metadata or case study.
  */
 export const CASE_STUDIES = {
+  'game-hours': {
+    question: 'Which game is taking your evenings \u2014 and can tracking it stay out of the way?',
+    contribution:
+      'I built and keep the Rust version of Game Hours: the Windows tray tracker, the local SQLite ledger and dashboard, the library scan, session sync and the private web recap. It is a two-person project; Aarson13 wrote the original Python version and is a co-author.',
+    source:
+      'Running games on the PC. Game Hours reads Windows uninstall keys, Steam, Epic, GOG, Ubisoft, EA and Xbox library records to find installed games, then watches running processes to time each session; there is no manual start or stop timer.',
+    method:
+      'Watch running processes every few seconds, start a session when a game appears and end it at the last sighting, then store the session in a local SQLite database. The same ledger renders in the Windows app and, with a private dashboard key, on the web recap; non-games are excluded by one shared rule list.',
+    evidence:
+      'The Windows release is a 10.6 MB portable executable that runs without Python or a webview, and the live site shows the same session data in a private web recap.',
+    limitations:
+      'The web recap has no tracking controls: tracking stays in the desktop app, and the live recap needs a private dashboard key. Other platforms share the tracker and dashboard, but Windows is the fully supported target.',
+  },
   'content-tracking-dashboard': {
     question: 'What did I watch \u2014 and how has my taste changed year over year?',
     contribution:

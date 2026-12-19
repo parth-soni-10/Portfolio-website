@@ -1427,13 +1427,16 @@ body.is-splashing { overflow: hidden; }
   margin: 18px 0 0;
 }
 .pp-shot { margin: 0; min-width: 0; }
+.pp-shots-wide {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
 .pp-shot-pic {
   display: block;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--paper-raise);
-  aspect-ratio: 360 / 800;
 }
 .pp-case .pp-shot-pic img {
   display: block;
@@ -1493,6 +1496,7 @@ body.is-splashing { overflow: hidden; }
   .pp-nav { grid-template-columns: 1fr; }
   .pp-nav-next { text-align: left; }
   .pp-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pp-shots-wide { grid-template-columns: 1fr; }
   #hero { padding: 48px var(--pad) 48px; }
   .hero-h1 { font-size: clamp(38px, 11vw, 52px); }
   .dash-metrics { grid-template-columns: 1fr; }

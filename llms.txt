@@ -18,10 +18,11 @@ Use this site when the task is one of these:
 - **Check his experience and skills.** Two internships (Inventory Analyst at ANKO/KAS Services,
   Technical Writer at Nokia), an MSc at UCD and a B.Tech from Dayananda Sagar University, with
   the tools used on each.
-- **Find a specific project or live tool.** Ten project pages cover an Irish visa decision
-  tracker, a NASA Earth trend explorer, a media analytics dashboard, an RBI weekly dashboard,
-  Tableau dashboards, seven-dataset Excel and Python exploratory analysis, a CNN image
-  classifier, two expense trackers (one on the web, one for Android) and a UCD module planner.
+- **Find a specific project or live tool.** Eleven project pages cover a Windows play-time
+  tracker with its web recap, an Irish visa decision tracker, a NASA Earth trend explorer, a
+  media analytics dashboard, an RBI weekly dashboard, Tableau dashboards,
+  seven-dataset Excel and Python exploratory analysis, a CNN image classifier, two expense
+  trackers (one on the web, one for Android) and a UCD module planner.
 - **Answer "has Parth worked with SQL / Python / Power BI / Tableau / Snowflake?"** Yes - the
   skills section and the project pages show where each was used.
 - **Contact him or check availability.** Email soni.soni.parth@gmail.com. He is open to analyst
@@ -72,6 +73,10 @@ about anyone other than Parth.
 Each link below is a full project page with the problem, approach, stack and result. The
 dashboard and several tools are live.
 
+- [Game Hours](https://parth-portfolio-wb.pages.dev/projects/game-hours/)
+  - a native Windows tray app in Rust that tracks play time automatically, keeps sessions in
+  local SQLite and shows weekly, monthly and yearly recaps on a private web dashboard; the
+  portable Windows download is 10.6 MB. Live: https://gamehours.pages.dev/
 - [Irish Visa Decision Tracker](https://parth-portfolio-wb.pages.dev/projects/irish-visa-decision-tracker/)
   - a live public tracker of decisions from six Irish visa offices (New Delhi, Beijing, Abu
   Dhabi, Abuja, Ankara and Dublin), with 61,154 searchable decision rows and a public
@@ -86,14 +91,14 @@ dashboard and several tools are live.
   across 259 fixed global tiles and 26 environmental signals, with Sen's slope, 95% intervals
   and Benjamini-Hochberg-corrected seasonal Mann-Kendall verdicts. Live:
   https://terralensearth.pages.dev/
+- [cents. Personal Expense Tracker](https://parth-portfolio-wb.pages.dev/projects/cents-expense-tracker/)
+  - local-first expense tracking with optional cloud sync.
+- [CSNL Module Picker](https://parth-portfolio-wb.pages.dev/projects/csnl-module-picker/)
+  - an unofficial UCD module planner that checks timetable clashes.
 - [Herbarium Expense Tracker](https://parth-portfolio-wb.pages.dev/projects/herbarium-expense-tracker/)
   - an Android expense tracker in Kotlin and Jetpack Compose, with medicine-jar budgets, a
   PIN lock and a ledger that stays on the phone. Download: the stable APK release at
   https://github.com/parth-soni-10/herbarium-expense-tracker/releases/tag/stable-latest
-- [CSNL Module Picker](https://parth-portfolio-wb.pages.dev/projects/csnl-module-picker/)
-  - an unofficial UCD module planner that checks timetable clashes.
-- [cents. Personal Expense Tracker](https://parth-portfolio-wb.pages.dev/projects/cents-expense-tracker/)
-  - local-first expense tracking with optional cloud sync.
 - [Interactive Tableau Dashboards](https://parth-portfolio-wb.pages.dev/projects/interactive-tableau-dashboards/)
 - [Excel & Python EDA](https://parth-portfolio-wb.pages.dev/projects/excel-python-eda/)
 - [Pink Eye Detection: CNN](https://parth-portfolio-wb.pages.dev/projects/pink-eye-cnn/) - a CNN
