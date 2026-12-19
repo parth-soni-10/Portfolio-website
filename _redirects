@@ -1,0 +1,8 @@
+# Close retired asset paths that Cloudflare Pages may still hold in its edge
+# cache after a deployment removes them. The page route itself is closed in
+# functions/_middleware.js because middleware intercepts it before the cache.
+/og-job-ad-scraper.jpg /404.html 301
+/project-job-ad-scraper.jpeg /404.html 301
+/project-job-ad-scraper.webp /404.html 301
+/project-job-ad-scraper-700.webp /404.html 301
+/data/projects/job-ad-scraper.json /404.html 301

@@ -74,6 +74,13 @@ export async function onRequest(context) {
   }
   const pathname = url.pathname;
 
+  // A retired project path may still exist in the Pages asset cache for up to
+  // a week after its files leave a deployment. Answer before the asset layer so
+  // an old cached copy cannot be served instead of this redirect.
+  if (pathname === "/projects/job-ad-scraper" || pathname === "/projects/job-ad-scraper/") {
+    return Response.redirect(new URL("/#projects", url).toString(), 301);
+  }
+
   // `/404` is a direct request for the error document, not an unknown path.
   // Give it the same real status as every other missing URL instead of 200.
   if (pathname === "/404" || pathname === "/404.html") {
