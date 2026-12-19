@@ -9,7 +9,7 @@
  * site-contracts.js.
  */
 import { SITE, YEAR, mailto, AUTHOR, SITE_NAME, OG_IMAGE_ALT } from './site-meta.mjs';
-import { PROJECT_META, PAGE_PUBLISHED, CASE_STUDIES } from './project-copy.mjs';
+import { PROJECT_META, PAGE_PUBLISHED, CASE_STUDIES, SCREENSHOTS } from './project-copy.mjs';
 import { chartSection } from './project-charts.mjs';
 import contracts from '../site-contracts.js';
 
@@ -188,6 +188,15 @@ ${outward
     : '';
 
   const study = CASE_STUDIES[project.slug];
+  const shots = SCREENSHOTS[project.slug] || [];
+  const shotsHtml = shots.length
+    ? `\n        <div class="pp-shots" role="group" aria-label="${escapeAttr(`${project.title} app screens`)}">\n${shots
+        .map(
+          (shot) =>
+            `          <figure class="pp-shot">\n            <picture class="pp-shot-pic">\n              <source type="image/webp" srcset="/${shot.base}.webp" />\n              <img src="/${shot.base}.png" alt="${escapeAttr(shot.alt)}" width="360" height="800" loading="lazy" decoding="async" />\n            </picture>\n            <figcaption>${escapeAttr(shot.caption)}</figcaption>\n          </figure>`,
+        )
+        .join('\n')}\n        </div>`
+    : '';
   const chartHtml = chartSection(chart);
   /* Every page reads in one order: the problem, what was built, the figure, the
      stack, the live link, and what the project does not do. The six names are
@@ -201,7 +210,7 @@ ${outward
       <section class="pp-case" aria-label="What I built">
         <h2>What I built</h2>
         <p>${study.contribution}</p>
-        <p>${study.method}</p>
+        <p>${study.method}</p>${shotsHtml}
       </section>
       <section class="pp-case" aria-label="The figure">
         <h2>The figure</h2>
