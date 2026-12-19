@@ -291,7 +291,7 @@ ${structuredData}
   <link rel="preload" href="/fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
   <script src="/motion-init.js"></script>
-  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/style.css?v=2026-12-19" />
 </head>
 <body>
 
