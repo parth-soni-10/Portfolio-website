@@ -120,14 +120,6 @@ test("the proof sheet is one printable A4 page built from the same figures", () 
   assert.ok(sheet.includes("soni.soni.parth@gmail.com"));
 });
 
-test("the job-ad-scraper source is plain text and never links to itself", () => {
-  const chart = chartOf("job-ad-scraper");
-  const html = read("projects/job-ad-scraper/index.html");
-  assert.equal(chart.sourceUrl, undefined, "a local-only tool has no source URL to link");
-  assert.ok(html.includes(`Source: ${chart.source} Read `), "the source reads as plain text");
-  assert.ok(!html.includes(`href="https://parth-portfolio-wb.pages.dev/projects/job-ad-scraper/" rel="noopener"`), "the source does not link back to this page");
-});
-
 test("the home page offers the proof sheet and the sitemap lists it", () => {
   const home = read("index.html");
   assert.match(home, /<a class="proof-cta" href="\/proof\/">Print one-page proof sheet/);

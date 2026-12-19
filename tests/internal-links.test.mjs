@@ -13,7 +13,7 @@ const SITE = "https://parth-portfolio-wb.pages.dev";
 
 test("every internal link and asset on every published page exists", () => {
   const { pages, links, problems } = checkInternalLinks();
-  assert.ok(pages.length >= 16, `checked ${pages.length} published pages`);
+  assert.ok(pages.length >= 15, `checked ${pages.length} published pages`);
   assert.ok(links > 400, `checked ${links} internal links`);
   assert.deepEqual(problems, []);
 });

@@ -125,7 +125,7 @@ test("every sitemap URL carries a real lastmod date and llms.txt describes the M
   assert.ok(llms.includes("Project pages are\nHTML only"));
   assert.ok(llms.includes("seven-dataset Excel and Python"));
   assert.ok(llms.includes(`[CV PDF](${SITE}/cv.pdf)`));
-  assert.equal([...llms.matchAll(/https:\/\/parth-portfolio-wb\.pages\.dev\/projects\/[^)]+\//g)].length, 11);
+  assert.equal([...llms.matchAll(/https:\/\/parth-portfolio-wb\.pages\.dev\/projects\/[^)]+\//g)].length, 10);
 });
 
 test("sitemap.xml parses as XML", () => {
@@ -143,7 +143,7 @@ test("sitemap.xml parses as XML", () => {
 test("every sitemap lastmod equals the page file's last commit date", () => {
   const sitemap = read("sitemap.xml");
   const blocks = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)];
-  assert.equal(blocks.length, 16, "the sitemap lists all 16 URLs");
+  assert.equal(blocks.length, 15, "the sitemap lists all 15 URLs");
   for (const [, block] of blocks) {
     const loc = block.match(/<loc>([^<]+)<\/loc>/)?.[1];
     const lastmod = block.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
@@ -242,10 +242,10 @@ async function middlewareRequest(path, { host = "parth-portfolio-wb.pages.dev", 
   });
 }
 
-test("the removed PolicyBot URL sends a permanent redirect to its replacement", async () => {
+test("the removed PolicyBot URL sends a permanent redirect to the projects section", async () => {
   const response = await policyRedirect({ request: new Request(`${SITE}/projects/ucd-policybot`) });
   assert.equal(response.status, 301);
-  assert.equal(response.headers.get("location"), `${SITE}/projects/job-ad-scraper/`);
+  assert.equal(response.headers.get("location"), `${SITE}/#projects`);
 });
 
 test("Markdown aliases and negotiated Markdown are noindex while the canonical HTML stays indexable", async () => {

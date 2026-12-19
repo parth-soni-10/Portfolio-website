@@ -212,7 +212,6 @@ test("the Markdown home page is a substantial, standalone profile", () => {
 
   for (const project of [
     "content-tracking-dashboard",
-    "job-ad-scraper",
     "irish-visa-decision-tracker",
     "terralens-earth",
     "excel-python-eda",
@@ -339,7 +338,7 @@ test("the sitemap lists every published page, and every listed page exists", () 
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   assert.ok(urls.includes(`${SITE}/`));
   assert.ok(urls.includes(`${SITE}/privacy`));
-  assert.equal(urls.length, 16);
+  assert.equal(urls.length, 15);
   assert.ok(urls.includes(`${SITE}/proof/`));
   // The CV is a file, not a page: listed so a crawler can index it, with no
   // index.html behind it.

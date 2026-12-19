@@ -4,7 +4,7 @@
 << /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Pages /Kids [17 0 R 23 0 R] /Count 2 >>
+<< /Type /Pages /Kids [17 0 R 22 0 R] /Count 2 >>
 endobj
 3 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
@@ -13,7 +13,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
 endobj
 5 0 obj
-<< /Length 9045 >>
+<< /Length 9043 >>
 stream
 BT 0.130 0.130 0.120 rg /F2 21 Tf 1 0 0 1 46.00 795.89 Tm (Parth Shirish Soni) Tj ET
 BT 0.720 0.280 0.010 rg /F2 11.5 Tf 1 0 0 1 46.00 780.89 Tm (Data Analyst) Tj ET
@@ -100,11 +100,11 @@ BT 0.720 0.280 0.010 rg /F2 9.8 Tf 1 0 0 1 538.38 148.74 Tm (28) Tj ET
 BT 0.380 0.380 0.350 rg /F1 8.6 Tf 1 0 0 1 46.00 137.24 Tm (courses in the machine learning and data theme, the largest of 5) Tj ET
 BT 0.380 0.380 0.350 rg /F1 8.2 Tf 1 0 0 1 46.00 125.89 Tm (JavaScript, Cloudflare Workers, Live UCD Data, Timetabling) Tj ET
 BT 0.030 0.320 0.620 rg /F1 8.2 Tf 1 0 0 1 46.00 115.39 Tm (ucdcsnlmodulepicker.pages.dev) Tj ET
-BT 0.130 0.130 0.120 rg /F2 9.8 Tf 1 0 0 1 46.00 103.39 Tm (Auto Apply: Job Ad Scraper) Tj ET
-BT 0.720 0.280 0.010 rg /F2 9.8 Tf 1 0 0 1 543.83 103.39 Tm (4) Tj ET
-BT 0.380 0.380 0.350 rg /F1 8.6 Tf 1 0 0 1 46.00 91.89 Tm (rules that can close an ad, each with a written reason) Tj ET
-BT 0.380 0.380 0.350 rg /F1 8.2 Tf 1 0 0 1 46.00 80.54 Tm (Python, Scraping, Matching rules, Local-only) Tj ET
-BT 0.030 0.320 0.620 rg /F1 8.2 Tf 1 0 0 1 46.00 70.04 Tm (parth-portfolio-wb.pages.dev/projects/job-ad-scraper) Tj ET
+BT 0.130 0.130 0.120 rg /F2 9.8 Tf 1 0 0 1 46.00 103.39 Tm (cents.: Personal Expense Tracker) Tj ET
+BT 0.720 0.280 0.010 rg /F2 9.8 Tf 1 0 0 1 513.86 103.39 Tm (€203.60) Tj ET
+BT 0.380 0.380 0.350 rg /F1 8.6 Tf 1 0 0 1 46.00 91.89 Tm (spent of a €1,100 budget in the December 2026 screen) Tj ET
+BT 0.380 0.380 0.350 rg /F1 8.2 Tf 1 0 0 1 46.00 80.54 Tm (JavaScript, ES Modules, localStorage, Cloudflare KV, Web Auth API) Tj ET
+BT 0.030 0.320 0.620 rg /F1 8.2 Tf 1 0 0 1 46.00 70.04 Tm (cents-app.pages.dev) Tj ET
 endstream
 endobj
 6 0 obj
@@ -138,82 +138,73 @@ endobj
 << /Type /Annot /Subtype /Link /Rect [46.00 112.89 162.67 121.59] /Border [0 0 0] /A << /S /URI /URI (https://ucdcsnlmodulepicker.pages.dev/) >> >>
 endobj
 16 0 obj
-<< /Type /Annot /Subtype /Link /Rect [46.00 67.54 236.03 76.24] /Border [0 0 0] /A << /S /URI /URI (https://parth-portfolio-wb.pages.dev/projects/job-ad-scraper/) >> >>
+<< /Type /Annot /Subtype /Link /Rect [46.00 67.54 122.12 76.24] /Border [0 0 0] /A << /S /URI /URI (https://cents-app.pages.dev/) >> >>
 endobj
 17 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R /Annots [6 0 R 7 0 R 8 0 R 9 0 R 10 0 R 11 0 R 12 0 R 13 0 R 14 0 R 15 0 R 16 0 R] >>
 endobj
 18 0 obj
-<< /Length 2301 >>
+<< /Length 1785 >>
 stream
-BT 0.130 0.130 0.120 rg /F2 9.8 Tf 1 0 0 1 46.00 795.89 Tm (cents.: Personal Expense Tracker) Tj ET
-BT 0.720 0.280 0.010 rg /F2 9.8 Tf 1 0 0 1 513.86 795.89 Tm (€203.60) Tj ET
-BT 0.380 0.380 0.350 rg /F1 8.6 Tf 1 0 0 1 46.00 784.39 Tm (spent of a €1,100 budget in the December 2026 screen) Tj ET
-BT 0.380 0.380 0.350 rg /F1 8.2 Tf 1 0 0 1 46.00 773.04 Tm (JavaScript, ES Modules, localStorage, Cloudflare KV, Web Auth API) Tj ET
-BT 0.030 0.320 0.620 rg /F1 8.2 Tf 1 0 0 1 46.00 762.54 Tm (cents-app.pages.dev) Tj ET
-BT 0.130 0.130 0.120 rg /F2 9.8 Tf 1 0 0 1 46.00 750.54 Tm (Interactive Tableau Dashboards) Tj ET
-BT 0.720 0.280 0.010 rg /F2 9.8 Tf 1 0 0 1 538.38 750.54 Tm (24) Tj ET
-BT 0.380 0.380 0.350 rg /F1 8.6 Tf 1 0 0 1 46.00 739.04 Tm (loves on the customer analysis dashboard, from the Tableau community) Tj ET
-BT 0.380 0.380 0.350 rg /F1 8.2 Tf 1 0 0 1 46.00 727.69 Tm (Tableau, Data Viz, Dashboards, Storytelling) Tj ET
-BT 0.030 0.320 0.620 rg /F1 8.2 Tf 1 0 0 1 46.00 717.19 Tm (public.tableau.com/app/profile/parth.soni7469) Tj ET
-BT 0.130 0.130 0.120 rg /F2 9.8 Tf 1 0 0 1 46.00 705.19 Tm (Excel & Python EDA) Tj ET
-BT 0.720 0.280 0.010 rg /F2 9.8 Tf 1 0 0 1 519.31 705.19 Tm (36,193) Tj ET
-BT 0.380 0.380 0.350 rg /F1 8.6 Tf 1 0 0 1 46.00 693.69 Tm (rows across the 8 dataset files in the repository) Tj ET
-BT 0.380 0.380 0.350 rg /F1 8.2 Tf 1 0 0 1 46.00 682.33 Tm (Python, Excel, Tableau, EDA) Tj ET
-BT 0.030 0.320 0.620 rg /F1 8.2 Tf 1 0 0 1 46.00 671.83 Tm (github.com/parth-soni-10/Excel_EDA) Tj ET
-BT 0.130 0.130 0.120 rg /F2 9.8 Tf 1 0 0 1 46.00 659.83 Tm (Pink Eye Detection: CNN) Tj ET
-BT 0.720 0.280 0.010 rg /F2 9.8 Tf 1 0 0 1 543.83 659.83 Tm (2) Tj ET
-BT 0.380 0.380 0.350 rg /F1 8.6 Tf 1 0 0 1 46.00 648.33 Tm (trained Keras models, one for conjunctivitis and one for grading) Tj ET
-BT 0.380 0.380 0.350 rg /F1 8.2 Tf 1 0 0 1 46.00 636.98 Tm (CNN, Flask, Python, Machine Learning) Tj ET
-BT 0.030 0.320 0.620 rg /F1 8.2 Tf 1 0 0 1 46.00 626.48 Tm (github.com/parth-soni-10/Flask_webapp) Tj ET
-0.6 w 0.850 0.840 0.800 RG 46 602.48 m 549.28 602.48 l S
-BT 0.380 0.380 0.350 rg /F1 8.2 Tf 1 0 0 1 46.00 596.48 Tm (Portfolio and live links: parth-portfolio-wb.pages.dev) Tj ET
-BT 0.380 0.380 0.350 rg /F1 7.8 Tf 1 0 0 1 46.00 586.48 Tm (Figures read on 18 December 2026.) Tj ET
+BT 0.130 0.130 0.120 rg /F2 9.8 Tf 1 0 0 1 46.00 795.89 Tm (Interactive Tableau Dashboards) Tj ET
+BT 0.720 0.280 0.010 rg /F2 9.8 Tf 1 0 0 1 538.38 795.89 Tm (24) Tj ET
+BT 0.380 0.380 0.350 rg /F1 8.6 Tf 1 0 0 1 46.00 784.39 Tm (loves on the customer analysis dashboard, from the Tableau community) Tj ET
+BT 0.380 0.380 0.350 rg /F1 8.2 Tf 1 0 0 1 46.00 773.04 Tm (Tableau, Data Viz, Dashboards, Storytelling) Tj ET
+BT 0.030 0.320 0.620 rg /F1 8.2 Tf 1 0 0 1 46.00 762.54 Tm (public.tableau.com/app/profile/parth.soni7469) Tj ET
+BT 0.130 0.130 0.120 rg /F2 9.8 Tf 1 0 0 1 46.00 750.54 Tm (Excel & Python EDA) Tj ET
+BT 0.720 0.280 0.010 rg /F2 9.8 Tf 1 0 0 1 519.31 750.54 Tm (36,193) Tj ET
+BT 0.380 0.380 0.350 rg /F1 8.6 Tf 1 0 0 1 46.00 739.04 Tm (rows across the 8 dataset files in the repository) Tj ET
+BT 0.380 0.380 0.350 rg /F1 8.2 Tf 1 0 0 1 46.00 727.69 Tm (Python, Excel, Tableau, EDA) Tj ET
+BT 0.030 0.320 0.620 rg /F1 8.2 Tf 1 0 0 1 46.00 717.19 Tm (github.com/parth-soni-10/Excel_EDA) Tj ET
+BT 0.130 0.130 0.120 rg /F2 9.8 Tf 1 0 0 1 46.00 705.19 Tm (Pink Eye Detection: CNN) Tj ET
+BT 0.720 0.280 0.010 rg /F2 9.8 Tf 1 0 0 1 543.83 705.19 Tm (2) Tj ET
+BT 0.380 0.380 0.350 rg /F1 8.6 Tf 1 0 0 1 46.00 693.69 Tm (trained Keras models, one for conjunctivitis and one for grading) Tj ET
+BT 0.380 0.380 0.350 rg /F1 8.2 Tf 1 0 0 1 46.00 682.33 Tm (CNN, Flask, Python, Machine Learning) Tj ET
+BT 0.030 0.320 0.620 rg /F1 8.2 Tf 1 0 0 1 46.00 671.83 Tm (github.com/parth-soni-10/Flask_webapp) Tj ET
+0.6 w 0.850 0.840 0.800 RG 46 647.83 m 549.28 647.83 l S
+BT 0.380 0.380 0.350 rg /F1 8.2 Tf 1 0 0 1 46.00 641.83 Tm (Portfolio and live links: parth-portfolio-wb.pages.dev) Tj ET
+BT 0.380 0.380 0.350 rg /F1 7.8 Tf 1 0 0 1 46.00 631.83 Tm (Figures read on 18 December 2026.) Tj ET
 endstream
 endobj
 19 0 obj
-<< /Type /Annot /Subtype /Link /Rect [46.00 760.04 122.12 768.74] /Border [0 0 0] /A << /S /URI /URI (https://cents-app.pages.dev/) >> >>
+<< /Type /Annot /Subtype /Link /Rect [46.00 760.04 211.45 768.74] /Border [0 0 0] /A << /S /URI /URI (https://public.tableau.com/app/profile/parth.soni7469) >> >>
 endobj
 20 0 obj
-<< /Type /Annot /Subtype /Link /Rect [46.00 714.69 211.45 723.39] /Border [0 0 0] /A << /S /URI /URI (https://public.tableau.com/app/profile/parth.soni7469) >> >>
+<< /Type /Annot /Subtype /Link /Rect [46.00 714.69 180.44 723.39] /Border [0 0 0] /A << /S /URI /URI (https://github.com/parth-soni-10/Excel_EDA) >> >>
 endobj
 21 0 obj
-<< /Type /Annot /Subtype /Link /Rect [46.00 669.33 180.44 678.03] /Border [0 0 0] /A << /S /URI /URI (https://github.com/parth-soni-10/Excel_EDA) >> >>
+<< /Type /Annot /Subtype /Link /Rect [46.00 669.33 191.84 678.03] /Border [0 0 0] /A << /S /URI /URI (https://github.com/parth-soni-10/Flask_webapp) >> >>
 endobj
 22 0 obj
-<< /Type /Annot /Subtype /Link /Rect [46.00 623.98 191.84 632.68] /Border [0 0 0] /A << /S /URI /URI (https://github.com/parth-soni-10/Flask_webapp) >> >>
-endobj
-23 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 18 0 R /Annots [19 0 R 20 0 R 21 0 R 22 0 R] >>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 18 0 R /Annots [19 0 R 20 0 R 21 0 R] >>
 endobj
 xref
-0 24
+0 23
 0000000000 65535 f 
 0000000015 00000 n 
 0000000064 00000 n 
 0000000129 00000 n 
 0000000226 00000 n 
 0000000328 00000 n 
-0000009425 00000 n 
-0000009583 00000 n 
-0000009745 00000 n 
-0000009919 00000 n 
-0000010077 00000 n 
-0000010244 00000 n 
-0000010412 00000 n 
-0000010575 00000 n 
-0000010734 00000 n 
-0000010945 00000 n 
-0000011109 00000 n 
-0000011294 00000 n 
-0000011520 00000 n 
-0000013874 00000 n 
-0000014028 00000 n 
-0000014207 00000 n 
-0000014375 00000 n 
-0000014546 00000 n 
+0000009423 00000 n 
+0000009581 00000 n 
+0000009743 00000 n 
+0000009917 00000 n 
+0000010075 00000 n 
+0000010242 00000 n 
+0000010410 00000 n 
+0000010573 00000 n 
+0000010732 00000 n 
+0000010943 00000 n 
+0000011107 00000 n 
+0000011259 00000 n 
+0000011485 00000 n 
+0000013323 00000 n 
+0000013502 00000 n 
+0000013670 00000 n 
+0000013841 00000 n 
 trailer
-<< /Size 24 /Root 1 0 R >>
+<< /Size 23 /Root 1 0 R >>
 startxref
-14728
+14016
 %%EOF
