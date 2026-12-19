@@ -397,7 +397,6 @@ const CURATED = {
   'irish-visa-decision-tracker': 'the tracker’s own data file, read by hand',
   'terralens-earth': 'the Terralens app’s summary JSON, read by hand',
   'cents-expense-tracker': 'the Cents app, read by hand',
-  'job-ad-scraper': 'a list, not a series',
   'interactive-tableau-dashboards': 'a list, not a series',
   'pink-eye-cnn': 'a list, not a series',
 };

@@ -22,7 +22,6 @@ export const SLUGS = {
   '10': 'csnl-module-picker',
   '11': 'terralens-earth',
   '12': 'herbarium-expense-tracker',
-  '13': 'job-ad-scraper',
 };
 
 /**
@@ -36,10 +35,6 @@ export const PROJECT_META = {
   'content-tracking-dashboard': {
     description: 'A personal media dashboard built with vanilla JavaScript, Cloudflare Workers and D1, turning 380+ logged titles into KPIs, trends and interactive charts.',
     type: 'SoftwareApplication', category: 'DataVisualizationApplication', operatingSystem: 'Web', modified: '2026-12-14',
-  },
-  'job-ad-scraper': {
-    description: 'Auto Apply reads Irish data analyst job ads, matches each to my skills and preferences, and records every skip with its reason. It runs locally.',
-    type: 'SoftwareApplication', category: 'BusinessApplication', operatingSystem: 'Local computer', modified: '2026-12-14',
   },
   'irish-visa-decision-tracker': {
     description: 'A live public tracker of 61,154 Irish visa decisions from six offices, with daily summaries, processing trends, Stamp 1G dates and a public correction ledger.',
@@ -99,19 +94,6 @@ export const CASE_STUDIES = {
       'Across about 380 logged titles: 3,090+ hours watched, 44% of that time on Netflix, and 29% in Drama, the largest genre. The dashboard computes these figures from the same D1 store.',
     limitations:
       'A single person\u2019s log, not a representative sample: the figures describe what was logged, not what was watched, and 380+ titles is a personal history, not a market.',
-  },
-  'job-ad-scraper': {
-    question: 'Which Irish data analyst ads are worth applying to \u2014 and why is each of the others skipped?',
-    contribution:
-      'I wrote the scraper, the profile it matches against and the skip log: every ad is read, checked against the profile, and either queued for an application or closed with the reason that stopped it.',
-    source:
-      'Public job ads for data analyst roles in Ireland, read from the sites that publish them. The ads, the profile and the skip log stay on my machine.',
-    method:
-      'Read the title, location, seniority, stated salary and required tools from each ad, score it against the profile, and when a rule fails record which rule failed and what the ad said. The log is the point: a skip I cannot review is a decision I cannot defend.',
-    evidence:
-      'The pipeline itself: collect, parse, match, then apply or close with a written reason. No counts are published here, because the working data never leaves my machine.',
-    limitations:
-      'Local and private: there is no hosted version and no live URL, so nothing on this page is a measured hit rate. Job sites change their markup, so the parser needs occasional repair, and no employer or personal detail is reproduced here.',
   },
   'irish-visa-decision-tracker': {
     question: 'What has each Irish visa office decided, and how are decision dates moving?',

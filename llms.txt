@@ -18,11 +18,10 @@ Use this site when the task is one of these:
 - **Check his experience and skills.** Two internships (Inventory Analyst at ANKO/KAS Services,
   Technical Writer at Nokia), an MSc at UCD and a B.Tech from Dayananda Sagar University, with
   the tools used on each.
-- **Find a specific project or live tool.** Eleven project pages cover an Irish visa decision
-  tracker, a NASA Earth trend explorer, a local job-ad screener for analyst roles, a media
-  analytics dashboard, an RBI weekly dashboard, Tableau dashboards, seven-dataset Excel and Python
-  exploratory analysis, a CNN image classifier, two expense trackers (one on the web, one for
-  Android) and a UCD module planner.
+- **Find a specific project or live tool.** Ten project pages cover an Irish visa decision
+  tracker, a NASA Earth trend explorer, a media analytics dashboard, an RBI weekly dashboard,
+  Tableau dashboards, seven-dataset Excel and Python exploratory analysis, a CNN image
+  classifier, two expense trackers (one on the web, one for Android) and a UCD module planner.
 - **Answer "has Parth worked with SQL / Python / Power BI / Tableau / Snowflake?"** Yes - the
   skills section and the project pages show where each was used.
 - **Contact him or check availability.** Email soni.soni.parth@gmail.com. He is open to analyst
@@ -93,9 +92,6 @@ dashboard and several tools are live.
   https://github.com/parth-soni-10/herbarium-expense-tracker/releases/tag/stable-latest
 - [CSNL Module Picker](https://parth-portfolio-wb.pages.dev/projects/csnl-module-picker/)
   - an unofficial UCD module planner that checks timetable clashes.
-- [Auto Apply: Job Ad Scraper](https://parth-portfolio-wb.pages.dev/projects/job-ad-scraper/)
-  - a local-only scraper that reads Irish data analyst job ads, matches them to a profile and
-  records why each skipped role was skipped. It is not published as a live tool.
 - [cents. Personal Expense Tracker](https://parth-portfolio-wb.pages.dev/projects/cents-expense-tracker/)
   - local-first expense tracking with optional cloud sync.
 - [Interactive Tableau Dashboards](https://parth-portfolio-wb.pages.dev/projects/interactive-tableau-dashboards/)

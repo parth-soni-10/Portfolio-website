@@ -143,7 +143,7 @@ test("the panel classes the generator reads are named in site-contracts.js and p
   }
 
   const { projects, pages } = await buildAll();
-  assert.equal(projects.length, 11);
+  assert.equal(projects.length, 10);
   for (const project of projects) {
     assert.ok(project.media, `${project.slug}: media read through the contract`);
     assert.ok(project.tags.length, `${project.slug}: tags read through the contract`);
