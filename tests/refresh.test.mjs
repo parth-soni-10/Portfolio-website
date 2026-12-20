@@ -9,6 +9,7 @@ import {
   fetchAnalysisSources,
   renderAnalysisHtml,
   refreshAnalysis,
+  MAX_READ_AGE_DAYS,
   READ_REFRESH_DAYS,
 } from "../tools/refresh-analysis.mjs";
 import { readableDate } from "../tools/site-meta.mjs";
@@ -130,7 +131,7 @@ test("analysis refresh: a near-stale read date moves from a real fetch without c
   try {
     const pagePath = join(dir, "index.html");
     await writeFile(pagePath, await baselinePage("2026-03-20"));
-    const today = "2026-04-15"; // 26 days later: inside the 30-day guard, past the 25-day refresh
+    const today = "2026-04-15"; // 26 days later: inside the 30-day guard, past the 22-day refresh
     assert.ok(READ_REFRESH_DAYS < 30);
     const result = await refreshAnalysis({ pagePath, fetchImpl: makeFetch(), today });
     assert.equal(result.changed, true);
@@ -182,9 +183,25 @@ test("analysis refresh: an unreachable or junk source writes nothing", async () 
   }
 });
 
-test("the refresh workflow runs every six hours, can be dispatched, and commits only changed tracked files as Parth Soni", async () => {
+test("a weekly read-date refresh fits inside the 30-day freshness guard", () => {
+  // Worst case with a weekly run: the last run before the threshold was at
+  // READ_REFRESH_DAYS - 1 days, so the next run is up to 6 days later.
+  const oldestAtRefresh = READ_REFRESH_DAYS + 6;
+  assert.ok(oldestAtRefresh <= MAX_READ_AGE_DAYS, `oldest read date at a refresh is ${oldestAtRefresh} days, guard is ${MAX_READ_AGE_DAYS}`);
+  assert.ok(MAX_READ_AGE_DAYS - oldestAtRefresh >= 1, "at least one day of margin");
+});
+
+test("the refresh workflow runs weekly on Sunday, can be dispatched, and commits only changed tracked files as Parth Soni", async () => {
   const workflow = await read(".github/workflows/refresh-snapshots.yml");
-  assert.match(workflow, /cron:\s*["']0 \*\/6 \* \* \*["']/, "scheduled every six hours");
+  const crons = [...workflow.matchAll(/cron:\s*["']([^"']+)["']/g)].map((match) => match[1].trim());
+  assert.deepEqual(crons, ["0 6 * * 0"], "one weekly run on Sunday at 06:00 UTC");
+  assert.doesNotMatch(workflow, /cron:\s*["']0 \*\/6 \* \* \*["']/, "not every six hours");
+  const [minute, hour, day, month, weekday] = crons[0].split(/\s+/);
+  assert.equal(minute, "0");
+  assert.equal(hour, "6");
+  assert.equal(day, "*", "every Sunday of the month, not one date");
+  assert.equal(month, "*");
+  assert.equal(weekday, "0", "Sunday, not another day");
   assert.match(workflow, /workflow_dispatch:\s*\{\}/, "manual runs are enabled");
   assert.match(workflow, /permissions:\s*\n\s*contents:\s*write/, "uses the repository token with contents: write");
   assert.match(workflow, /git config user\.name "Parth Soni"/);
