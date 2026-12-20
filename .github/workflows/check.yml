@@ -61,7 +61,9 @@ jobs:
           node --check tools/site-meta.mjs
           node --check tools/file-text.mjs
           node --check tools/refresh-charts.mjs
+          node --check tools/refresh-analysis.mjs
           node --check tools/build-cv.mjs
+          node --check tools/build-sitemap.mjs
           node --check tools/check-workflows.mjs
           node --check tools/deploy-pages.mjs
           node --check state-machine.js
@@ -127,6 +129,11 @@ jobs:
       # the PDF a recruiter downloads.
       - name: Check the CV matches the site data
         run: node tools/build-cv.mjs --check
+
+      # Every sitemap <lastmod> must be the page file's last commit date. The
+      # refresh workflow updates this before its commit.
+      - name: Check the sitemap lastmod dates match their files
+        run: node tools/build-sitemap.mjs --check
 
       # The agent surfaces are behaviour, not copy: Accept negotiation, the 404
       # and 406 bodies, the aliases, Vary/Link, the Organization node, llms.txt

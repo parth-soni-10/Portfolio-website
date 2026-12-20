@@ -1,64 +1,31 @@
-name: Refresh the snapshots
+name: Refresh from live sources
 
-# The lists and figures this site bakes into its own pages — the dashboard
-# section's figures (script.js), the Writing-on-Medium list (index.html) and the
-# project charts (data/projects/) — are snapshots: frozen copies a page falls
-# back to, or reads, when its live read fails. A
-# snapshot is exactly how a page ends up quietly disagreeing with the thing it
-# describes, which is why both tools carry a `--check` that says so.
+# The figures on the site are copies of real sources: the project charts in
+# data/projects/, the dashboard snapshot in script.js, the Medium list in
+# index.html, the analysis essay in analysis/index.html, and the generated
+# pages built from those figures. This workflow reads every source, writes only
+# files whose real values changed, rebuilds every generated file, checks the
+# result, and commits it as Parth Soni. A run with no change exits cleanly with
+# no commit.
 #
-# Measured, 16 Oct 2026: the dashboard snapshot was committed on 13 Oct and the
-# store had already moved on — 386 titles / 3,048 hours against the figures the
-# snapshot recorded — and nobody noticed, because the only thing that would have
-# said so was a check no workflow called. That is what this file is for. The
-# tools existed; nothing ran them.
+# Every six hours, and by hand when an article is published or a report lands
+# between runs. The cron is a queue entry, not an alarm clock: GitHub may start
+# a scheduled run late.
 #
-# This file replaced `Refresh snapshots` on 16 Nov 2026. That workflow ran
-# `node tools/refresh-snapshots.mjs`, a single combined tool that was never
-# written, and so failed every Monday for four weeks (25 Oct, 1, 8, 15 Nov) with
-# `Error: Cannot find module '.../tools/refresh-snapshots.mjs'`. The steps below
-# name the three tools that exist, and `tools/check-workflows.mjs` (in the Check
-# workflow) now fails a pull request that names a tool the repository does not
-# have, which is the class of fault and not just the instance.
-#
-# A figure that moves in data/projects/ is baked into the project pages
-# (build-projects.mjs), the proof sheet (build-proof.mjs) and the CV
-# (build-cv.mjs), so this job rebuilds all three before it commits. Without that
-# the commit would land with three generated files showing last week's numbers —
-# and nothing would say so, because a push made with the job's own token does
-# not start the Check or Live workflows. This job's own check step is therefore
-# the only judge of what it is about to commit, which is why it checks the
-# generated pages as well as the snapshots.
-#
-# Weekly, because the store moves when a title is logged rather than on a clock,
-# and a run that changes nothing commits nothing — and says so in the job summary
-# and as a notice on the run, so a week with no news cannot read as a week with
-# nothing to see. `workflow_dispatch` is the button for the other case: a Medium
-# list goes stale the moment an article is published, not on a schedule.
-#
-# No secrets: every tool here reads the same public endpoints the pages
-# themselves read (the Content Tracker's watchlist endpoint, Medium's feed, the
-# project repositories).
+# No secrets: every tool reads the public endpoints the pages themselves read.
+# The push uses the repository's own GITHUB_TOKEN with contents: write, the
+# same pattern the previous weekly refresh used.
 
 on:
   schedule:
-    # Mondays, 06:00 UTC — the start of the working week, and clear of the
-    # family's own data jobs (RBI Fridays at 22:00, UCD on the 1st and 15th at
-    # 03:00), so two refreshes are never scraping the same host at once.
-    #
-    # Measured, 16 Nov - 7 Dec 2026: GitHub started these runs late, between 12
-    # and 13 hours after 06:00 (17:48, 18:51, 18:55 UTC), and the four failed
-    # runs before that started up to 30 hours late. So the real landing time is
-    # Monday afternoon, occasionally Tuesday morning — the cron is a queue
-    # entry, not an alarm clock.
-    - cron: "0 6 * * 1"
+    - cron: "0 */6 * * *"
   workflow_dispatch: {}
 
 permissions:
   contents: write
 
-# One refresh at a time: two runs would fetch the same store twice and race to
-# commit the same two files.
+# One refresh at a time: two runs would fetch the same sources twice and race
+# to commit the same files.
 concurrency:
   group: refresh-snapshots
   cancel-in-progress: false
@@ -69,15 +36,17 @@ jobs:
     steps:
       - name: Check out repo
         uses: actions/checkout@v7
+        with:
+          # build-sitemap reads each page's last commit date from history.
+          fetch-depth: 0
 
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
           node-version: '20'
 
-      # Each tool runs the page's own shaping function over a live read, so what
-      # it writes and what the page would render cannot drift in method — only in
-      # time, which is what the block's `taken` field records.
+      # Each tool runs the page's own shaping code over a live read, validates
+      # the source before writing, and leaves every file alone on failure.
       - name: Refresh the project charts from their sources
         run: node tools/refresh-charts.mjs
 
@@ -87,57 +56,58 @@ jobs:
       - name: Refresh the Medium list from the feed
         run: node tools/snapshot-medium-fallback.mjs
 
-      # The three pages that quote a chart's figure. They are generated from
-      # data/projects/, so a refreshed figure that does not reach them is a page
-      # that quietly disagrees with its own chart.
-      - name: Rebuild the pages, the proof sheet and the CV from the new figures
+      - name: Refresh the analysis page figures from their sources
+        run: node tools/refresh-analysis.mjs
+
+      # Every generated file that quotes a refreshed figure. Without this, a
+      # commit could land with the project pages, proof sheet, CV or sitemap
+      # still showing last run's numbers.
+      - name: Rebuild the generated pages, proof sheet, CV and sitemap
         run: |
           node tools/build-projects.mjs
           node tools/build-proof.mjs
           node tools/build-cv.mjs
+          node tools/build-sitemap.mjs
 
-      # Not decoration: this is the step that would have caught the 13 Oct drift.
-      # If a tool wrote something its own check rejects, the run fails and the
-      # bad snapshot is never committed. The generated pages are checked here for
-      # the same reason: nothing else will look at this commit.
-      - name: Check every snapshot and every page built from it is current
+      # Nothing else will look at this commit: a push made with the workflow
+      # token does not start the Check or Live workflows. This is the judge.
+      - name: Check every refreshed file and every generated page
         run: |
           node tools/snapshot-dashboard-fallback.mjs --check
           node tools/snapshot-medium-fallback.mjs --check
           node tools/refresh-charts.mjs --check
+          node tools/refresh-analysis.mjs --check
           node tools/build-projects.mjs --check
           node tools/build-proof.mjs --check
           node tools/build-cv.mjs --check
+          node tools/build-sitemap.mjs --check
+          node --test tests/analysis-freshness.test.mjs
 
-      - name: Commit the refreshed snapshots, or report that there were none
+      - name: Commit the refreshed files, or report that there were none
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # -u, not -A: the tracked files these tools rewrite (script.js,
-          # index.html, data/projects/*.json, projects/*/index.html,
-          # proof/index.html, cv.pdf), and nothing else. A file a run created
-          # that the repository does not track is not this job's to add.
+          git config user.name "Parth Soni"
+          git config user.email "76111886+parth-soni-10@users.noreply.github.com"
+          # -u, not -A: only the tracked files these tools rewrite.
           git add -u
           if git diff --cached --quiet; then
-            echo "Nothing to change: every snapshot already matched its source, so this run committed nothing."
-            echo "::notice title=Nothing to refresh::Every snapshot already matched its source. This run changed nothing and committed nothing."
+            echo "Nothing to change: every figure and snapshot already matched its source, so this run committed nothing."
+            echo "::notice title=Nothing to refresh::Every figure and snapshot already matched its source. This run changed nothing and committed nothing."
             {
-              echo "### Snapshot refresh: nothing to change"
+              echo "### Refresh: nothing to change"
               echo
-              echo "Every snapshot already matched its source. This run changed nothing and committed nothing, which is a result, not a failure."
+              echo "Every figure and snapshot already matched its source. This run changed nothing and committed nothing, which is a result, not a failure."
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          git commit -m "chore(snapshots): refresh from the store, the feed and the repositories"
-          # A manual push can land on main while this run is fetching, which
-          # would reject the push as non-fast-forward. Rebase our single commit
-          # onto origin/main first; retry once on a fresh race.
+          git commit -m "chore: refresh site figures from live sources"
+          # A manual push can land on main while this run is fetching. Rebase
+          # this single commit onto origin/main, then retry once on a race.
           git pull --rebase origin main && git push || \
             { sleep 20; git pull --rebase origin main && git push; }
-          echo "Pushed refreshed snapshots:"
+          echo "Pushed refreshed figures:"
           git show --stat --format='%h %s' HEAD
           {
-            echo "### Snapshot refresh: changed and committed"
+            echo "### Refresh: changed and committed"
             echo
             echo '```'
             git show --stat --format='%h %s' HEAD
