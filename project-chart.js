@@ -16,8 +16,10 @@
  * sentence, "Nov 2026: 4,229 new rows", in the line under the plot. A tooltip
  * that only exists on hover is a chart three people can read.
  *
- * No animation: the chart is complete when it is drawn. There is nothing here
- * for prefers-reduced-motion to switch off.
+ * The bars grow once from the baseline on the first draw, in CSS (style.css:
+ * .pc-enter .pc-bar). This file only tags the first draw with .pc-enter and
+ * drops the class on a resize redraw, so a new width does not replay it; the
+ * reduced-motion blocks in style.css turn the growth off.
  */
 (function () {
   'use strict';
@@ -55,7 +57,7 @@
     return cache.get(src);
   };
 
-  function draw(fig, data) {
+  function draw(fig, data, enter) {
     const plot = fig.querySelector('[data-pc-plot]');
     const read = fig.querySelector('[data-pc-read]');
     if (!plot || !read) return false;
@@ -256,6 +258,7 @@
     plot.setAttribute('tabindex', '0');
     plot.setAttribute('role', 'group');
     plot.setAttribute('aria-label', `${data.question} Use the left and right arrow keys to read each value.`);
+    fig.classList.toggle('pc-enter', !!enter);
     fig.dataset.chartReady = '1';
     rest();
     return true;
@@ -268,7 +271,12 @@
     load(src).then((data) => {
       if (!data) return; // the table stays, and it is the whole series
       const plot = fig.querySelector('[data-pc-plot]');
-      const attempt = () => draw(fig, data);
+      let entered = false;
+      const attempt = () => {
+        if (!draw(fig, data, !entered)) return false;
+        entered = true;
+        return true;
+      };
       if (!attempt() && window.ResizeObserver && plot) {
         const observer = new ResizeObserver(() => {
           if (attempt()) observer.disconnect();
@@ -276,12 +284,14 @@
         observer.observe(plot);
       }
       if (window.ResizeObserver && plot) {
-        let width = 0;
+        /* Seeded with the current width so the watcher's first callback is
+           the frame it already drew, not a redraw that would drop .pc-enter. */
+        let width = Math.floor(plot.clientWidth);
         const watcher = new ResizeObserver(() => {
           const next = Math.floor(plot.clientWidth);
           if (!next || Math.abs(next - width) < 12) return;
           width = next;
-          draw(fig, data);
+          draw(fig, data, false);
         });
         watcher.observe(plot);
       }

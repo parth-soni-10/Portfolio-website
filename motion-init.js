@@ -58,6 +58,18 @@
     else if (mq.addListener) mq.addListener(onChange);
   }
 
+  /* View Transitions: a page change is a soft cross-fade when the browser
+     supports the platform API. A calm visit skips it so the navigation is the
+     instant jump it was before, even when the OS or the footer switch asked
+     for less motion. */
+  var skipViewTransition = function (event) {
+    if (event && event.viewTransition && document.documentElement.dataset.motion === 'reduce') {
+      event.viewTransition.skipTransition();
+    }
+  };
+  window.addEventListener('pageswap', skipViewTransition);
+  window.addEventListener('pagereveal', skipViewTransition);
+
   /* The theme is the visitor's own choice, never the OS setting: the site is
      light by default, and only a stored dark choice turns the lights off.
      Writing data-theme here keeps a dark visit from flashing light first. */
