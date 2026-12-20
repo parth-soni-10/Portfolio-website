@@ -90,10 +90,10 @@ code {
 }
 .legal-logo::after { content: ""; position: absolute; inset: -11px 0; }
 .legal-logo sup {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: .18em;
-  text-transform: uppercase;
+  letter-spacing: .04em;
+  text-transform: none;
   color: var(--accent-deep);
   margin-left: 6px;
 }
@@ -115,10 +115,10 @@ code {
 
 .legal-kicker {
   font-family: var(--data);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: .16em;
-  text-transform: uppercase;
+  letter-spacing: .02em;
+  text-transform: none;
   color: var(--accent-deep);
   margin-bottom: 14px;
 }
@@ -156,10 +156,10 @@ code {
 }
 .legal-toc-label {
   font-family: var(--data);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: .14em;
-  text-transform: uppercase;
+  letter-spacing: .02em;
+  text-transform: none;
   color: var(--ink-mute);
   margin-bottom: 10px;
 }
