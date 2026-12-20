@@ -75,7 +75,7 @@ export const PROJECT_META = {
   },
   'game-hours': {
     description: 'Game Hours is a Windows tray app that tracks play time automatically and shows weekly, monthly and yearly recaps on a private web dashboard.',
-    type: 'SoftwareApplication', category: 'UtilitiesApplication', operatingSystem: 'Windows', modified: '2026-12-19',
+    type: 'SoftwareApplication', category: 'UtilitiesApplication', operatingSystem: 'Windows', modified: '2026-12-20',
   },
 };
 
@@ -102,9 +102,29 @@ export const SCREENSHOTS = {
         caption: 'Windows app: games found on this PC, with a switch per title.',
       },
       {
-        base: 'gamehours-recap', width: 720, height: 405,
-        alt: 'Game Hours web recap for December 2026 showing 1h 43m 10s total play time, one game played and Hades II as the top game',
-        caption: 'Web recap: the same sessions in a private dashboard.',
+        base: 'gamehours-dashboard-light', width: 720, height: 450,
+        alt: 'Game Hours web dashboard on a desktop in light theme: 13h 08m 21s played in December 2026, 12 games, a Period at a glance card, and KPI tiles for Play time, Games played and Finished',
+        caption: 'Web recap, light: 13h 08m across 12 games in December, with the month at a glance.',
+      },
+      {
+        base: 'gamehours-dashboard-dark', width: 720, height: 450,
+        alt: 'Game Hours web dashboard on a desktop in dark theme: 13h 08m 21s played in December 2026, 12 games, a Period at a glance card and KPI tiles for Play time, Games played and Finished',
+        caption: 'Web recap, dark: the same month in the dark theme.',
+      },
+      {
+        base: 'gamehours-phone', width: 720, height: 450,
+        alt: 'Game Hours web dashboard on a phone in light theme: the This week card shows 1h 51m 21s for Dec 14 to 20, with a bar for each day, above the start of the Total play time card',
+        caption: 'Phone: this week at a glance, with a bar for each day.',
+      },
+      {
+        base: 'gamehours-dashboard-library', width: 720, height: 450,
+        alt: 'Game Hours web dashboard in light theme showing the Your 12 games poster wall: eleven real game covers with play times, and a letter tile for Euro Truck Simulator 2 Latest',
+        caption: 'Games: the poster wall for every title in the period.',
+      },
+      {
+        base: 'gamehours-rhythm', width: 720, height: 450,
+        alt: 'Game Hours web dashboard in dark theme showing the Play time rhythm chart for December 2026, with Dec 8 as the busiest day at 2h 25m, beside the Top games list and above the games wall',
+        caption: 'Play time rhythm: the busiest day and the top games for the month.',
       },
     ],
   },
