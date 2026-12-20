@@ -77,8 +77,8 @@ body {
 .pf-h2 {
   font-size: 10pt;
   font-weight: 700;
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  letter-spacing: .02em;
+  text-transform: none;
   padding-bottom: 1.5mm;
   border-bottom: 1px solid var(--pf-line);
 }

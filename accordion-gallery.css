@@ -182,8 +182,8 @@
   border-radius: 6px;
   background: var(--ag-badge-bg, rgba(18, 15, 11, 0.52));
   color: var(--ag-ink, #fffaf1);
-  font: 600 10.5px/1 var(--ag-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  letter-spacing: 0.12em;
+  font: 600 12px/1 var(--ag-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  letter-spacing: 0.04em;
   pointer-events: none;
 }
 
@@ -200,9 +200,9 @@
   transform: translate(-50%, -50%) rotate(180deg);
   white-space: nowrap;
   text-overflow: ellipsis;
-  font: 600 11.5px/1 var(--ag-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 600 12px/1 var(--ag-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  letter-spacing: 0.02em;
+  text-transform: none;
   color: var(--ag-ink, #fffaf1);
   text-shadow: 0 1px 3px rgba(10, 8, 5, 0.65);
   /* Fully opaque: the title must still read at 4.5:1 over the brightest

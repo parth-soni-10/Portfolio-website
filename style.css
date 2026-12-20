@@ -230,8 +230,8 @@ section[id], div[id], footer[id] { scroll-margin-top: 80px; }
   text-decoration: none;
 }
 .logo-box sup {
-  font-size: 9px; font-weight: 600;
-  letter-spacing: .18em; text-transform: uppercase;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: .04em; text-transform: none;
   color: var(--accent-deep);
   margin-left: 6px;
 }
@@ -312,7 +312,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .hero-left { padding-top: 12px; }
 .issue-tag {
   font-family: var(--data);
-  font-size: 11.5px; font-weight: 600;
+  font-size: 12px; font-weight: 600;
   letter-spacing: .16em; text-transform: uppercase;
   color: var(--accent-deep);
   margin-bottom: 18px;
@@ -360,7 +360,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   .hero-cta-row     { animation: hero-fade-in .45s ease .52s both; }
   .profile-kicker   { animation: hero-fade-in .45s ease .3s  both; }
   .hero-stat-block  { animation: hero-fade-in .45s ease .38s both; }
-  .profile-pill-row { animation: hero-fade-in .45s ease .46s both; }
+  .profile-skill-list { animation: hero-fade-in .45s ease .46s both; }
   .pull-quote       { animation: hero-fade-in .45s ease .54s both; }
 }
 @keyframes hero-fade-in {
@@ -417,7 +417,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 }
 .profile-kicker {
   font-family: var(--data);
-  font-size: 11.5px; font-weight: 600;
+  font-size: 12px; font-weight: 600;
   letter-spacing: .14em; text-transform: uppercase;
   color: var(--ink-mute);
   padding-bottom: 14px;
@@ -430,24 +430,20 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 }
 .big-stat-last { flex: 1; }
 .big-num {
-  font-size: 30px; font-weight: 800; letter-spacing: -.02em;
+  font-size: 30px; font-weight: 700; letter-spacing: -.02em;
   color: var(--ink);
   line-height: 1.15;
 }
 .big-desc { font-size: 13px; color: var(--ink-mute); margin-top: 4px; }
 
-.profile-pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.pill {
+.profile-skill-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 18px;
   font-family: var(--data);
   font-size: 12px; font-weight: 500;
-  color: var(--ink-mute);
-  border: 1px solid var(--line);
-  border-radius: 999px; padding: 5px 13px;
-}
-.pill.active {
-  color: var(--accent-deep);
-  border-color: rgba(232,93,4,.4);
-  background: var(--accent-soft);
+  color: var(--ink-soft);
 }
 
 .pull-quote {
@@ -472,8 +468,8 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .connect-inner { max-width: var(--maxw); margin: 0 auto; padding: 72px var(--pad); }
 .connect-eyebrow {
   font-family: var(--data);
-  font-size: 11.5px; font-weight: 600;
-  letter-spacing: .16em; text-transform: uppercase;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: .02em; text-transform: none;
   color: var(--accent-deep);
   margin-bottom: 20px;
 }
@@ -530,11 +526,11 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .connect-pane.active { display: block; }
 .connect-pane-label {
   font-family: var(--data);
-  font-size: 11px; font-weight: 600;
-  letter-spacing: .14em; text-transform: uppercase;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: .02em; text-transform: none;
   color: var(--ink-mute); margin-bottom: 6px;
 }
-.connect-pane-title { font-size: 24px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 10px; }
+.connect-pane-title { font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 10px; }
 .connect-pane-desc { font-size: 15px; color: var(--ink-soft); max-width: 58ch; }
 .connect-gh-stats { color: var(--ink-mute); font-family: var(--data); font-size: 13.5px; }
 
@@ -555,10 +551,20 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   --ga-ink: var(--ink);
   --ga-ink-soft: var(--ink-mute);
   --ga-font: var(--data);
+  --ga-gutter: 30px;
 }
-/* The total and the ranked weeks are data, not prose: the card's data face. */
+/* The total and the ranked weeks are data, not prose: the card's data face.
+   The grid labels are raised to the 12px floor here so the vendored kit stays
+   unchanged; the wider gutter keeps the weekday names whole. */
 .connect-gh-graph .ga-total { font-family: var(--data); font-size: 12.5px; }
-.connect-gh-graph .ga-rank li { font-family: var(--data); font-size: 11.5px; }
+.connect-gh-graph .ga-months { height: 16px; }
+.connect-gh-graph .ga-month,
+.connect-gh-graph .ga-days,
+.connect-gh-graph .ga-days span,
+.connect-gh-graph .ga-rank li,
+.connect-gh-graph .ga-rank-label,
+.connect-gh-graph .ga-rank-n { font-family: var(--data); font-size: 12px; }
+.connect-gh-graph .ga-month { line-height: 16px; letter-spacing: 0; }
 .gh-loading { font-size: 13px; color: var(--ink-mute); padding: 12px 0; }
 
 .connect-pane-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
@@ -584,13 +590,11 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   border: 1px solid #0a66c2;
 }
 .connect-btn-linkedin:hover { transform: translateY(-1px); }
-.connect-pane-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.connect-chip {
+.connect-skills {
+  display: flex; flex-wrap: wrap; gap: 4px 14px;
+  margin-top: 16px;
   font-family: var(--data); font-size: 12px; font-weight: 500;
   color: var(--ink-soft);
-  border: 1px solid var(--line);
-  border-radius: 999px; padding: 5px 13px;
-  background: var(--paper);
 }
 .connect-email-addr {
   font-family: var(--data); font-size: 18px; font-weight: 600;
@@ -608,8 +612,8 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .rule-line { flex: 1; height: 1px; background: var(--line); }
 .rule-tag {
   font-family: var(--data);
-  font-size: 11px; font-weight: 600;
-  letter-spacing: .16em; text-transform: uppercase;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: .02em; text-transform: none;
   color: var(--ink-mute); white-space: nowrap;
 }
 
@@ -657,8 +661,8 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 }
 .medium-callout-label {
   font-family: var(--data);
-  font-size: 11px; font-weight: 700;
-  letter-spacing: .14em; text-transform: uppercase;
+  font-size: 12px; font-weight: 700;
+  letter-spacing: .02em; text-transform: none;
   color: var(--accent-deep); margin-bottom: 3px;
 }
 .medium-callout-desc { font-size: 14px; color: var(--ink-soft); max-width: 52ch; }
@@ -666,9 +670,9 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .medium-recent li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
 .medium-recent a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(232,93,4,.4); transition: color .2s ease, border-color .2s ease; }
 .medium-recent a:hover { color: var(--accent-deep); border-color: var(--accent-deep); }
-/* One step darker than --ink-mute: at 11px on this card's peach tint the mute
-   grey measured 4.43:1, and 4.5:1 is the floor for text this size. */
-.medium-recent span { font-family: var(--data); font-size: 11px; font-weight: 600; color: #736c60; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+/* One step darker than --ink-mute: on this card's peach tint the mute grey
+   measured 4.43:1, below the 4.5:1 floor for small text. */
+.medium-recent span { font-family: var(--data); font-size: 12px; font-weight: 600; color: #736c60; letter-spacing: .02em; text-transform: none; white-space: nowrap; }
 .btn-medium {
   display: inline-flex; align-items: center; gap: 8px;
   font-size: 14px; font-weight: 700; color: var(--accent-deep);
@@ -714,7 +718,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .section-h-light em { font-style: italic; color: var(--accent-deep); }
 .exp-count {
   font-size: 13px; font-weight: 600; color: var(--ink-mute);
-  letter-spacing: .06em; text-transform: uppercase;
+  letter-spacing: .02em; text-transform: none;
   white-space: nowrap;
 }
 
@@ -735,10 +739,10 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .exp-company {
   font-family: var(--data);
   font-size: 12.5px; font-weight: 600;
-  letter-spacing: .12em; text-transform: uppercase;
+  letter-spacing: .02em; text-transform: none;
   color: var(--ink-mute); margin-bottom: 6px;
 }
-.exp-role { font-size: 24px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 14px; }
+.exp-role { font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 14px; }
 .exp-bullets { list-style: none; display: grid; gap: 10px; margin-bottom: 18px; max-width: 68ch; }
 .exp-bullets li {
   position: relative; padding-left: 20px;
@@ -772,7 +776,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 }
 .proj-count-label {
   font-size: 13px; font-weight: 600; color: var(--ink-mute);
-  letter-spacing: .06em; text-transform: uppercase;
+  letter-spacing: .02em; text-transform: none;
 }
 
 /* - Things I built: one link per live site, under the project rail - */
@@ -784,7 +788,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 }
 .built-h2 {
   font-size: clamp(28px, 3.4vw, 38px);
-  font-weight: 800; letter-spacing: -.03em;
+  font-weight: 700; letter-spacing: -.03em;
   line-height: 1.05;
 }
 .built-intro { font-size: 14px; color: var(--ink-mute); max-width: 38ch; }
@@ -864,13 +868,10 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .sc-num {
   font-size: 13px; font-weight: 700; color: var(--accent-deep);
 }
-.sc-title { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+.sc-title { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
 .proj-featured-badge {
-  font-family: var(--data); font-size: 11.5px; font-weight: 600;
-  color: var(--accent-deep);
-  background: var(--accent-soft);
-  border: 1px solid rgba(232,93,4,.25);
-  border-radius: 999px; padding: 4px 12px;
+  font-family: var(--data); font-size: 12px; font-weight: 500;
+  color: var(--ink-mute);
   white-space: nowrap;
 }
 .sc-desc { font-size: 15px; color: var(--ink-soft); margin-bottom: 18px; max-width: 62ch; }
@@ -968,12 +969,12 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 }
 .dash-metric-label {
   font-family: var(--data);
-  font-size: 11.5px; font-weight: 600;
-  letter-spacing: .12em; text-transform: uppercase;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: .02em; text-transform: none;
   color: var(--ink-mute); margin-bottom: 8px;
 }
 .dash-metric-value {
-  font-size: 34px; font-weight: 800; letter-spacing: -.03em;
+  font-size: 34px; font-weight: 700; letter-spacing: -.03em;
   color: var(--ink); line-height: 1.1;
 }
 .dash-metric-sub { font-size: 13px; color: var(--ink-mute); margin-top: 4px; }
@@ -1009,7 +1010,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   --stp-btn-hover: #eae6dc; --stp-radius: 8px; color: #333;
   --stp-btn: 44px; }
 .dash-len .stp-value { min-width: 44px; min-height: 44px; align-items: center; }
-.dash-len .stp-unit { --stp-unit-ink: #6f6f6f; }
+.dash-len .stp-unit { --stp-unit-ink: #6f6f6f; font-size: 12px; }
 .dash-chart-figure { position: relative; min-height: 200px; }
 
 /* The line is the analytics-chart kit, wearing this section's orange. The kit
@@ -1073,7 +1074,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  font-family: var(--data); font-size: 11px; line-height: 14px;
+  font-family: var(--data); font-size: 12px; line-height: 16px;
   font-weight: 600; color: #6f6f6f;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1098,27 +1099,20 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 }
 .skills-col-label {
   font-family: var(--data);
-  font-size: 11.5px; font-weight: 600;
-  letter-spacing: .14em; text-transform: uppercase;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: .02em; text-transform: none;
   color: var(--accent-deep);
   margin-bottom: 16px;
 }
-.skills-chip-grid { display: flex; flex-wrap: wrap; gap: 10px; }
-.skill-chip {
+.skills-list {
+  list-style: none;
+  display: grid;
   font-family: var(--data); font-size: 13px; font-weight: 500;
   color: var(--ink-soft);
-  border: 1px solid var(--line);
-  border-radius: 999px; padding: 8px 17px;
-  background: var(--paper-raise);
-  transition: border-color .2s ease, color .2s ease;
 }
-.skill-chip:hover { border-color: var(--line-strong); color: var(--ink); }
-.expert-chip {
-  color: var(--accent-deep);
-  border-color: rgba(232,93,4,.4);
-  background: var(--accent-soft);
-  font-weight: 600;
-}
+.skills-list li { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.skills-list li:first-child { border-top: 1px solid var(--line); }
+.skills-list .is-expert { color: var(--accent-deep); font-weight: 600; }
 
 /* ===================== CERTIFICATES ===================== */
 .certs-section { border-top: 1px solid var(--line); background: var(--paper-raise); }
@@ -1151,8 +1145,8 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .cert-info { padding: 14px 18px 16px; }
 .cert-issuer {
   font-family: var(--data);
-  font-size: 11px; font-weight: 600;
-  letter-spacing: .1em; text-transform: uppercase;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: .02em; text-transform: none;
   color: var(--ink-mute); margin-bottom: 3px;
 }
 .cert-name { font-size: 16px; font-weight: 700; }
@@ -1188,8 +1182,8 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .footer-links-block { display: flex; flex-direction: column; gap: 0; }
 .footer-links-label {
   font-family: var(--data);
-  font-size: 11px; font-weight: 600;
-  letter-spacing: .14em; text-transform: uppercase;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: .02em; text-transform: none;
   color: var(--ink-mute); margin-bottom: 6px;
 }
 .footer-link {
@@ -1208,8 +1202,8 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
    label is a sibling that names it through aria-labelledby. */
 .footer-motion {
   display: flex; align-items: center; gap: 12px;
-  font-family: var(--data); font-size: 11px; font-weight: 600;
-  letter-spacing: .14em; text-transform: uppercase; color: var(--ink-mute);
+  font-family: var(--data); font-size: 12px; font-weight: 600;
+  letter-spacing: .02em; text-transform: none; color: var(--ink-mute);
 }
 .footer-motion .squish-switch {
   --ss-track: #857d70;
@@ -1243,18 +1237,18 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 }
 .footer-grey-label {
   font-family: var(--data);
-  font-size: 11px; font-weight: 600;
-  letter-spacing: .14em; text-transform: uppercase;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: .02em; text-transform: none;
   color: var(--accent-deep); margin-bottom: 12px;
 }
 .footer-grey-title {
-  font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15;
+  font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15;
   margin-bottom: 10px;
 }
 .footer-grey-body { font-size: 14px; color: var(--ink-soft); max-width: 44ch; }
 .footer-grey-stat-row { display: flex; gap: 34px; padding-top: 6px; }
 .footer-grey-num {
-  font-size: 30px; font-weight: 800; letter-spacing: -.02em;
+  font-size: 30px; font-weight: 700; letter-spacing: -.02em;
   color: var(--ink);
 }
 .footer-grey-stat-label {
@@ -1291,8 +1285,8 @@ body.is-splashing { overflow: hidden; }
 }
 .splash-name {
   font-family: var(--data); font-size: 13px; font-weight: 600;
-  letter-spacing: .34em; text-transform: uppercase; color: var(--ink);
-  padding-left: .34em; /* offsets the trailing letter-space so it reads centred */
+  letter-spacing: .08em; text-transform: none; color: var(--ink);
+  padding-left: .08em; /* offsets the trailing letter-space so it reads centred */
   animation: splash-rise .4s cubic-bezier(.22,1,.36,1) .08s both;
 }
 .splash-rule {
@@ -1300,8 +1294,8 @@ body.is-splashing { overflow: hidden; }
   animation: splash-rule .4s cubic-bezier(.22,1,.36,1) .18s both;
 }
 .splash-kicker {
-  font-size: 11px; font-weight: 500; letter-spacing: .16em;
-  text-transform: uppercase; color: var(--ink-mute);
+  font-size: 12px; font-weight: 500; letter-spacing: .02em;
+  text-transform: none; color: var(--ink-mute);
   animation: splash-rise .4s cubic-bezier(.22,1,.36,1) .26s both;
 }
 @keyframes splash-mark { from { opacity: 0; transform: scale(.82) rotate(-6deg); } to { opacity: 1; transform: none; } }
@@ -1355,7 +1349,7 @@ body.is-splashing { overflow: hidden; }
   display: inline-flex; align-items: center; gap: 8px;
   min-height: 44px; padding: 10px 0;
   font-family: var(--data); font-size: 12.5px; font-weight: 600;
-  letter-spacing: .06em; text-transform: uppercase;
+  letter-spacing: .02em; text-transform: none;
   color: var(--ink-soft); text-decoration: none;
   margin-bottom: 4px;
   border-bottom: 1px solid transparent;
@@ -1401,8 +1395,8 @@ body.is-splashing { overflow: hidden; }
 .pp-nav-next { text-align: right; }
 .pp-nav-kicker {
   display: block; margin-bottom: 6px;
-  font-family: var(--data); font-size: 11px; font-weight: 600;
-  letter-spacing: .12em; text-transform: uppercase;
+  font-family: var(--data); font-size: 12px; font-weight: 600;
+  letter-spacing: .02em; text-transform: none;
   color: var(--ink-mute);
 }
 .pp-nav-title { font-size: 15.5px; font-weight: 700; color: var(--ink); line-height: 1.35; }
@@ -1412,8 +1406,8 @@ body.is-splashing { overflow: hidden; }
 .pp-case { margin: 0 0 34px; max-width: 68ch; }
 .pp-case + .pp-case { margin-top: -10px; }
 .pp-case h2 {
-  font-size: 13px; font-weight: 700; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--accent-deep);
+  font-size: 13px; font-weight: 700; letter-spacing: .02em;
+  text-transform: none; color: var(--accent-deep);
   margin: 0 0 8px;
 }
 .pp-case p { font-size: 16px; line-height: 1.65; color: var(--ink-soft); margin: 0; }
@@ -1524,9 +1518,6 @@ body.is-splashing { overflow: hidden; }
     opacity: 1; transform: none; transition: none; will-change: auto;
   }
   .hero-line-in { animation: none !important; }
-  /* The strip sits at its start position: no loop, and no jump to the end of
-     one that the global .01ms duration would otherwise leave behind. */
-  .skill-ticker-track { animation: none !important; transform: none !important; transition: none !important; }
 }
 
 /* The same rules for the footer switch. A visitor can ask for the calm page on
@@ -1546,8 +1537,6 @@ html[data-motion="reduce"] .fade-up.visible {
   opacity: 1; transform: none; transition: none; will-change: auto;
 }
 html[data-motion="reduce"] .hero-line-in { animation: none !important; }
-/* The continuous loops are stopped outright rather than run 100,000x a second. */
-html[data-motion="reduce"] .skill-ticker-track { animation: none !important; transform: none !important; transition: none !important; }
 html[data-motion="reduce"] #splash { display: none; }
 /* Hover depth and the cursor tilt are movement too, not just decoration. */
 html[data-motion="reduce"] .dash-card:hover,
@@ -1585,40 +1574,36 @@ html[data-motion="reduce"] .dash-card::after { display: none; }
    All of it is transform/opacity only and switches off for touch devices
    and prefers-reduced-motion. */
 
-/* - Skills ticker (between hero and connect) - */
+/* - Skills index (static one-line list between hero and connect) - */
 .skill-ticker {
   border-top: 1px solid var(--line);
-  overflow: hidden;
-  padding: 13px 0 12px;
+  padding: 13px var(--pad) 12px;
 }
-.skill-ticker-track {
-  display: flex;
-  width: max-content;
-  animation: ticker-scroll 36s linear infinite;
-}
-.skill-ticker:hover .skill-ticker-track { animation-play-state: paused; }
 .skill-ticker-seq {
-  display: flex; align-items: center; gap: 30px;
+  display: flex; align-items: center;
+  max-width: var(--maxw); margin: 0 auto;
+  overflow-x: auto; scrollbar-width: none;
   font-family: var(--data);
-  font-size: 12px; font-weight: 600;
-  letter-spacing: .18em; text-transform: uppercase;
+  font-size: 12px; font-weight: 500;
+  letter-spacing: .02em; text-transform: none;
   color: var(--ink-mute);
   white-space: nowrap;
 }
+.skill-ticker-seq::-webkit-scrollbar { display: none; }
 .skill-ticker-seq span::after {
-  content: "✦";
-  margin-left: 30px;
+  content: "·";
+  margin: 0 18px;
   color: var(--accent);
-  font-size: 10px;
+  font-size: 12px;
 }
-@keyframes ticker-scroll { to { transform: translateX(-50%); } }
+.skill-ticker-seq span:last-child::after { content: ""; margin: 0; }
 
 /* - Numbered section kickers - */
 .section-kicker {
   display: flex; align-items: center; gap: 10px;
   font-family: var(--data);
-  font-size: 11.5px; font-weight: 600;
-  letter-spacing: .18em; text-transform: uppercase;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: .02em; text-transform: none;
   color: var(--ink-mute);
   margin-bottom: 16px;
 }
@@ -1699,7 +1684,6 @@ svg.icon {
 @media (hover: none), (prefers-reduced-motion: reduce) {
   .cert-card, .cert-card:hover { transform: none; }
   .cert-card::after, .dash-card::after { display: none; }
-  .skill-ticker-track { animation: none !important; transform: none !important; transition: none !important; }
 }
 
 /* --- GlideSelect ---------------------------------------------------------- */
@@ -1761,7 +1745,7 @@ svg.icon {
 .proj-analysis-link a {
   display: inline-flex; align-items: center; gap: 8px;
   font-family: var(--data); font-size: 12.5px; font-weight: 700;
-  letter-spacing: .06em; text-transform: uppercase;
+  letter-spacing: .02em; text-transform: none;
   color: var(--accent-deep); text-decoration: none;
   padding: 10px 0 13px; margin: -10px 0;
   border-bottom: 1px solid rgba(232, 93, 4, .35);

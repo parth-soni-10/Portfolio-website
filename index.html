@@ -387,7 +387,7 @@
        the OS setting when there is none, lands on <html data-motion> here so a
        calm page never flashes an entrance. Same-origin, not inline, so the CSP
        above keeps holding. -->
-  <link rel="preload" href="style.css?v=2026-12-19" as="style" />
+  <link rel="preload" href="style.css?v=2026-12-20" as="style" />
   <link rel="preload" href="fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preconnect" href="https://api.github.com" crossorigin />
   <link rel="preconnect" href="https://contenttrackerdashboard.pages.dev" crossorigin />
@@ -420,7 +420,7 @@
   <link rel="stylesheet" href="scroll-island.css" media="print" data-async-css />
   <noscript><link rel="stylesheet" href="scroll-island.css" /></noscript>
   <link rel="stylesheet" href="gooey-nav.css" />
-  <link rel="stylesheet" href="style.css?v=2026-12-19" />
+  <link rel="stylesheet" href="style.css?v=2026-12-20" />
 <meta name="google-site-verification" content="HkazW2pbKNbaIJp901Sa-uoQz8MDAvnu9Sk01uhfFCo">
 </head>
 <body>
@@ -452,7 +452,7 @@
          lower edge, so content dissolves as it slides under. -->
     <div class="header-blur" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="header-inner">
-      <a class="logo-box" href="/">PARTH SONI<sup>PORTFOLIO</sup></a>
+      <a class="logo-box" href="/">PARTH SONI<sup>Portfolio</sup></a>
       <nav aria-label="Main navigation" data-gooey-nav>
         <a href="#about">About</a>
         <a href="#experience">Experience</a>
@@ -512,15 +512,15 @@
         </div>
       </div>
 
-      <div class="profile-pill-row">
-        <span class="pill active">SQL</span>
-        <span class="pill active">Python</span>
-        <span class="pill active">Power BI</span>
-        <span class="pill">Tableau</span>
-        <span class="pill">Excel</span>
-        <span class="pill">Snowflake</span>
-        <span class="pill">ML</span>
-      </div>
+      <ul class="profile-skill-list" aria-label="Core tools">
+        <li>SQL</li>
+        <li>Python</li>
+        <li>Power BI</li>
+        <li>Tableau</li>
+        <li>Excel</li>
+        <li>Snowflake</li>
+        <li>ML</li>
+      </ul>
 
       <blockquote class="pull-quote">
         <a href="#experience">&ldquo;At ANKO, my shrinkage analysis and corrective measures helped reduce shrinkage by 7%.&rdquo;</a>
@@ -528,18 +528,12 @@
     </div>
   </section>
 
-  <!-- ===================== SKILLS TICKER ===================== -->
-  <!-- gsap-style marquee, rebuilt in pure CSS (transform-only, pauses on
-       hover). Purely decorative repetition of the skills further down,
-       hence aria-hidden. -->
+  <!-- ===================== SKILLS INDEX ===================== -->
+  <!-- Static one-line list of the tools and skills shown further down,
+       hence aria-hidden. It scrolls sideways on a narrow screen. -->
   <div class="skill-ticker" aria-hidden="true">
-    <div class="skill-ticker-track">
-      <div class="skill-ticker-seq">
-        <span>SQL</span><span>Python</span><span>Power BI</span><span>Tableau</span><span>Excel</span><span>Snowflake</span><span>Machine Learning</span><span>Data Storytelling</span><span>Data Visualization</span><span>Report Automation</span>
-      </div>
-      <div class="skill-ticker-seq">
-        <span>SQL</span><span>Python</span><span>Power BI</span><span>Tableau</span><span>Excel</span><span>Snowflake</span><span>Machine Learning</span><span>Data Storytelling</span><span>Data Visualization</span><span>Report Automation</span>
-      </div>
+    <div class="skill-ticker-seq">
+      <span>SQL</span><span>Python</span><span>Power BI</span><span>Tableau</span><span>Excel</span><span>Snowflake</span><span>Machine Learning</span><span>Data Storytelling</span><span>Data Visualization</span><span>Report Automation</span>
     </div>
   </div>
 
@@ -610,9 +604,8 @@
               Available now &bull; Data Analyst &bull; Business Analyst &bull; BI Developer &bull; Insights Analyst.<br>
               Based in Dublin, remote or on-site.
             </p>
-            <div class="connect-pane-chips">
-              <span class="connect-chip">SQL</span><span class="connect-chip">Python</span>
-              <span class="connect-chip">Power BI</span><span class="connect-chip">Tableau</span>
+            <div class="connect-skills">
+              <span>SQL</span><span>Python</span><span>Power BI</span><span>Tableau</span>
             </div>
             <div class="connect-pane-actions">
               <a href="#contact" class="connect-btn connect-btn-solid">Get In Touch &rarr;</a>
@@ -664,9 +657,9 @@
 
       <div class="about-body">
         <p>
-          Hey, I&rsquo;m <strong>Parth</strong> 👋. Data Analyst. Storyteller at heart.
+          Hey, I&rsquo;m <strong>Parth</strong>. Data Analyst. Storyteller at heart.
           I completed my <strong>MSc in Computer Science (Negotiated Learning)</strong>
-          at <strong>University College Dublin</strong> (2025&ndash;2026) 🎓, and my mission is simple: take messy,
+          at <strong>University College Dublin</strong> (2025&ndash;2026), and my mission is simple: take messy,
           chaotic data and turn it into something that actually means something.
         </p>
         <p>
@@ -680,9 +673,9 @@
           clutch round unfold. Sports aren&rsquo;t just entertainment for me, they&rsquo;re <em>data in motion</em>.
         </p>
         <p>
-          Certified <strong>avgeek</strong> and general machine enthusiast 🏍️✈️. Planes, trains,
+          Certified <strong>avgeek</strong> and general machine enthusiast. Planes, trains,
           bikes, cars: if it&rsquo;s made of metal and it moves, I&rsquo;m already fascinated. And when I&rsquo;m
-          not doing any of that? Colour-coded folders, sci-fi binges 🚀, and the quiet satisfaction
+          not doing any of that? Colour-coded folders, sci-fi binges, and the quiet satisfaction
           of a perfectly cleaned dataset.
         </p>
         <!-- The CV a recruiter keeps: two A4 pages, real selectable text, every
@@ -1318,38 +1311,38 @@
       <div class="skills-two-col">
         <div>
           <p class="skills-col-label">Technical</p>
-          <div class="skills-chip-grid">
-            <span class="skill-chip expert-chip">SQL</span>
-            <span class="skill-chip expert-chip">Data Visualization</span>
-            <span class="skill-chip">Microsoft Excel</span>
-            <span class="skill-chip">Microsoft Power BI</span>
-            <span class="skill-chip">Python</span>
-            <span class="skill-chip">Tableau</span>
-            <span class="skill-chip">Snowflake</span>
-            <span class="skill-chip">Data Cleaning &amp; Wrangling</span>
-            <span class="skill-chip">Report Automation</span>
-            <span class="skill-chip">Data-Driven Decision Making</span>
-            <span class="skill-chip">Storytelling with Data</span>
-            <span class="skill-chip">Technical Writing</span>
-            <span class="skill-chip">Documentation</span>
-            <span class="skill-chip">Graphic Design</span>
-          </div>
+          <ul class="skills-list">
+            <li class="is-expert">SQL</li>
+            <li class="is-expert">Data Visualization</li>
+            <li>Microsoft Excel</li>
+            <li>Microsoft Power BI</li>
+            <li>Python</li>
+            <li>Tableau</li>
+            <li>Snowflake</li>
+            <li>Data Cleaning &amp; Wrangling</li>
+            <li>Report Automation</li>
+            <li>Data-Driven Decision Making</li>
+            <li>Storytelling with Data</li>
+            <li>Technical Writing</li>
+            <li>Documentation</li>
+            <li>Graphic Design</li>
+          </ul>
         </div>
         <div>
           <p class="skills-col-label">Non-Technical</p>
-          <div class="skills-chip-grid">
-            <span class="skill-chip">Flexibility</span>
-            <span class="skill-chip">Critical Thinking</span>
-            <span class="skill-chip">Communication</span>
-            <span class="skill-chip">Emotional Intelligence</span>
-            <span class="skill-chip">Listening</span>
-            <span class="skill-chip">Time Management</span>
-            <span class="skill-chip">Presentation Skills</span>
-            <span class="skill-chip">Attention to Detail</span>
-            <span class="skill-chip">Problem-Solving</span>
-            <span class="skill-chip">Analytical Thinking</span>
-            <span class="skill-chip">Collaboration &amp; Teamwork</span>
-          </div>
+          <ul class="skills-list">
+            <li>Flexibility</li>
+            <li>Critical Thinking</li>
+            <li>Communication</li>
+            <li>Emotional Intelligence</li>
+            <li>Listening</li>
+            <li>Time Management</li>
+            <li>Presentation Skills</li>
+            <li>Attention to Detail</li>
+            <li>Problem-Solving</li>
+            <li>Analytical Thinking</li>
+            <li>Collaboration &amp; Teamwork</li>
+          </ul>
         </div>
       </div>
     </div>
