@@ -20,10 +20,11 @@
  * untouched and exits 1. No guessed or partial number is written.
  *
  * A run that reads the same figures writes nothing and leaves the read date as
- * it was. The read date moves only when a figure moves, or when it is 25 days
- * old: the freshness test allows 30 days, so a 25-day refresh gives the
- * six-hour schedule five days of slack and uses a real successful fetch for
- * the new date.
+ * it was. The read date moves only when a figure moves, or when it is 22 days
+ * old: the freshness test allows 30 days. With one weekly Sunday run, the
+ * oldest a read date can be at a run that moves it is 28 days (22 plus up to
+ * 6), so 22 days leaves 2 days of margin inside the 30-day guard and uses a
+ * real successful fetch for the new date.
  */
 
 import { readFile, writeFile } from 'node:fs/promises';
@@ -50,7 +51,7 @@ const PAGE = new URL('analysis/index.html', HERE);
 
 /** The test's limit is 30 days; refresh earlier so the schedule has slack. */
 export const MAX_READ_AGE_DAYS = 30;
-export const READ_REFRESH_DAYS = 25;
+export const READ_REFRESH_DAYS = 22;
 
 const num = (n) => Number(n).toLocaleString('en-US');
 const round = (n, digits = 2) => Math.round(n * 10 ** digits) / 10 ** digits;
