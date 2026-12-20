@@ -25,7 +25,7 @@
   color: var(--accent-deep); margin-bottom: 8px;
 }
 .an-block h2 {
-  font-size: clamp(21px, 3vw, 27px); font-weight: 800;
+  font-size: clamp(21px, 3vw, 27px); font-weight: 700;
   letter-spacing: -.02em; line-height: 1.2;
   margin: 0 0 14px; max-width: 30ch;
 }
