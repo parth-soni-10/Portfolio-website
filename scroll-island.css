@@ -105,6 +105,17 @@
   transition: stroke-dashoffset 0.12s linear;
 }
 
+/* The ring draws from empty to the current progress once when the island
+   mounts. No fill mode, so once it settles the scroll-driven value above is
+   the one that shows. */
+.si-bar {
+  animation: si-ring-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes si-ring-grow {
+  from { stroke-dashoffset: 98px; }
+}
+
 .si-glyph {
   width: 18px;
   height: 18px;

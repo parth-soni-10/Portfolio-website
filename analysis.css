@@ -61,6 +61,23 @@
 .an-chart .an-tick { font-size: 12px; }
 .an-chart .an-bar { fill: var(--accent); }
 .an-chart .an-bar-soft { fill: #c2671e; }
+/* Bars grow once in CSS when the page loads: the two monthly/yearly columns
+   from the baseline, the two ranked horizontal charts from the left. */
+.an-chart[aria-labelledby="c1t c1d"] .an-bar,
+.an-chart[aria-labelledby="c2t c2d"] .an-bar,
+.an-chart[aria-labelledby="c2t c2d"] .an-bar-soft {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: an-bar-grow-y 0.7s cubic-bezier(.22, 1, .36, 1) both;
+}
+.an-chart[aria-labelledby="c3t c3d"] .an-bar,
+.an-chart[aria-labelledby="c4t c4d"] .an-bar {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: an-bar-grow-x 0.7s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes an-bar-grow-y { from { transform: scaleY(0); } }
+@keyframes an-bar-grow-x { from { transform: scaleX(0); } }
 .an-chart .an-rule { stroke: var(--line); stroke-width: 1; }
 .an-chart .an-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
 .an-chart .an-dot { fill: var(--accent); }
@@ -75,6 +92,8 @@
 }
 .an-link::after { content: ""; position: absolute; inset: -11px 0; }
 .an-link:hover { color: var(--ink); border-color: var(--ink); }
+.an-link { transition: color .2s ease, border-color .2s ease, transform .2s cubic-bezier(.22, 1, .36, 1); }
+.an-link:active { transform: translateY(1px); }
 
 .an-omitted {
   max-width: 68ch; margin-top: 12px; padding: 16px 18px;
@@ -82,6 +101,15 @@
   background: var(--paper-raise);
   font-size: 14px; line-height: 1.6; color: var(--ink-soft);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .an-chart .an-bar,
+  .an-chart .an-bar-soft { animation: none; }
+  .an-link:active { transform: none; }
+}
+html[data-motion="reduce"] .an-chart .an-bar,
+html[data-motion="reduce"] .an-chart .an-bar-soft { animation: none; }
+html[data-motion="reduce"] .an-link:active { transform: none; }
 
 @media (max-width: 640px) {
   .an-figure { padding: 12px 10px 12px; }

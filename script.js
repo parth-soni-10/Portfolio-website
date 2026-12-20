@@ -216,6 +216,140 @@
 
 })();
 
+/* ── POLISH MOTION: SECTION REVEAL + ONE-TIME COUNTERS ───── */
+/* Two quiet additions on top of the site's motion system, both off under the
+   OS reduce-motion setting and the footer switch:
+
+   - each below-fold section wrapper fades and slides 16px once when it first
+     scrolls into view (the hero is never a target);
+   - the numbers that used to appear at their final value (.exp-count,
+     .proj-count-label, .footer-grey-num, project-chart headlines and the two
+     GitHub counts) count up once when they first come into view.
+
+   Counted text is the original string at rest, including its exact prefix,
+   suffix, grouping and leading zeros, so the page reads the same before and
+   after; the element is width-pinned while it counts so nothing beside it
+   shifts. */
+(function () {
+  'use strict';
+
+  const root = document.documentElement;
+  const calm = () => root.dataset.motion === 'reduce' ||
+    (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* ── Section reveal ── */
+  const sections = Array.from(document.querySelectorAll(
+    '#about, #connect > .connect-inner, #experience > .experience-inner, ' +
+    '#projects > .projects-inner, #built > .built-inner, #dashboard > .dash-inner, ' +
+    '#skills > .skills-full-inner, #certificates > .certs-inner, #contact'
+  ));
+  if (sections.length && !calm() && 'IntersectionObserver' in window) {
+    const revealer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        revealer.unobserve(entry.target);
+        entry.target.classList.add('is-revealed');
+      });
+    }, { threshold: 0.06, rootMargin: '0px 0px -40px 0px' });
+    sections.forEach((el) => {
+      el.classList.add('section-reveal');
+      revealer.observe(el);
+    });
+    document.addEventListener('motionchange', (e) => {
+      if (!e.detail || !e.detail.reduce) return;
+      revealer.disconnect();
+      sections.forEach((el) => el.classList.add('is-revealed'));
+    });
+  }
+
+  /* ── One-time count-up ── */
+  const jobs = new Map();
+
+  function parseNumber(text) {
+    const m = String(text).match(/^(\D*?)(\d[\d,]*(?:\.\d+)?)([\s\S]*)$/);
+    if (!m) return null;
+    const raw = m[2];
+    const dot = raw.indexOf('.');
+    const decimals = dot > -1 ? raw.length - dot - 1 : 0;
+    const grouped = raw.indexOf(',') > -1;
+    const pad = decimals === 0 && !grouped ? raw.length : 0;
+    return { prefix: m[1], suffix: m[3], to: parseFloat(raw.replace(/,/g, '')), decimals, grouped, pad };
+  }
+
+  function formatNumber(value, info) {
+    if (info.grouped) {
+      const whole = Math.floor(value);
+      const frac = info.decimals > 0 ? (value - whole).toFixed(info.decimals).slice(2) : '';
+      const grouped = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return frac ? grouped + '.' + frac : grouped;
+    }
+    let out = Number(value).toFixed(info.decimals);
+    if (info.pad > 1) out = out.padStart(info.pad, '0');
+    return out;
+  }
+
+  function countUp(el, original, info) {
+    if (calm()) return;
+    const width = el.getBoundingClientRect().width;
+    const inline = window.getComputedStyle(el).display === 'inline';
+    if (inline) {
+      el.style.display = 'inline-block';
+      el.style.width = Math.ceil(width) + 'px';
+    } else {
+      el.style.minWidth = Math.ceil(width) + 'px';
+    }
+    const dur = 900;
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    const started = performance.now();
+    let raf = 0;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      cancelAnimationFrame(raf);
+      el.textContent = original;
+      el.style.display = '';
+      el.style.width = '';
+      el.style.minWidth = '';
+      jobs.delete(el);
+    };
+    const tick = (now) => {
+      if (calm()) { finish(); return; }
+      const p = Math.min(1, (now - started) / dur);
+      if (p >= 1) { finish(); return; }
+      el.textContent = info.prefix + formatNumber(info.to * ease(p), info) + info.suffix;
+      raf = requestAnimationFrame(tick);
+    };
+    jobs.set(el, { cancel: finish });
+    raf = requestAnimationFrame(tick);
+  }
+
+  function arm(el) {
+    if (!el || el.dataset.countArmed) return;
+    const original = el.textContent;
+    const info = parseNumber(original);
+    if (!info || !isFinite(info.to)) return;
+    el.dataset.countArmed = '1';
+    if (calm() || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) return;
+      io.disconnect();
+      countUp(el, original, info);
+    }, { threshold: 0.4 });
+    io.observe(el);
+  }
+
+  window.PortfolioCountUp = arm;
+
+  document.querySelectorAll('.exp-count, .proj-count-label, .footer-grey-num, .pc-headline b')
+    .forEach(arm);
+
+  document.addEventListener('motionchange', (e) => {
+    if (!e.detail || !e.detail.reduce) return;
+    Array.from(jobs.values()).forEach((job) => job.cancel());
+  });
+})();
+
 /* ── CONNECT CARD (Svelte-style profile switcher) ─────── */
 /* Replicates the colinlienard.com Contacts card: content swaps with a
    300ms directional fly (±200px, cubic-out) + fade, an indicator pill
@@ -453,6 +587,10 @@
       const followers = document.getElementById('ghFollowers');
       if (repos)     repos.textContent = String(d.public_repos ?? '-');
       if (followers) followers.textContent = String(d.followers ?? '-');
+      if (window.PortfolioCountUp) {
+        window.PortfolioCountUp(repos);
+        window.PortfolioCountUp(followers);
+      }
     })
     .catch(() => {});
 
@@ -479,11 +617,16 @@
      picture, one frame later. */
   let ghDays = null;
   let ghWaiting = false;
+  let ghEntered = false;
 
   function paintContributionGraph() {
     if (!ghDays || !ghGraph) return;
     const days = ghDays;
     ghDays = null;
+    /* The ranked bars grow once on the first paint (github-activity.css).
+       A later repaint - tab switch, resize - drops the tag so it stays still. */
+    ghGraph.classList.toggle('ga-enter', !ghEntered);
+    ghEntered = true;
     ActivityHeatmap.render(ghGraph, days, { label: 'contributions' });
   }
 

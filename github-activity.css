@@ -159,6 +159,18 @@
   width: var(--ga-w, 0%);
   border-radius: inherit;
   background: var(--ga-4, var(--ga-accent, #2f6b46));
+  transform-origin: left center;
+}
+
+/* The ranked footer bars grow from the left once. script.js tags the first
+   graph paint with .ga-enter and drops it on later paints, so a tab switch or
+   resize redraw does not replay the growth. */
+.ga-enter .ga-bar {
+  animation: ga-bar-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ga-bar-grow {
+  from { transform: scaleX(0); }
 }
 
 .ga-rank-n {
@@ -186,4 +198,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ga-cell { animation: none; }
+  .ga-enter .ga-bar { animation: none; }
 }
+
+html[data-motion="reduce"] .ga-enter .ga-bar { animation: none; }
