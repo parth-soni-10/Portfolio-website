@@ -30,7 +30,10 @@
  * Failure is reported, not hidden: a bad upstream read answers 502 with
  * `no-store`, and the page keeps its baked snapshot and says it is one. A 200
  * with an empty list would read as "no articles", which is a different and
- * false statement.
+ * false statement. A transient upstream answer (network error, timeout, the
+ * browser-challenge 403, a rate limit or a server error) is retried twice with
+ * a short backoff before that 502 path answers; a client error such as 404 is
+ * not retried.
  * ------------------------------------------------------------------------ */
 import feed from '../../medium-feed.js';
 
@@ -39,8 +42,20 @@ const { FEED_SOURCE, parseFeed } = feed;
 /** How long one colo cache entry is reused, in seconds. */
 const CACHE_SECONDS = 600;
 
-/** Give a slow or silent feed 8 seconds, then use the existing 502 path. */
+/** Give a slow or silent feed 8 seconds per attempt, then use the 502 path. */
 const FETCH_TIMEOUT_MS = 8000;
+
+/** How many times the feed is asked before the endpoint reports a 502. */
+const FETCH_ATTEMPTS = 3;
+
+/** Pause before attempt 2 and attempt 3, in milliseconds. */
+const RETRY_DELAYS_MS = [300, 900];
+
+/** Upstream statuses worth another try: Medium's browser challenge (403), a
+    rate limit (429) and server errors are transient on Medium's side. */
+const RETRYABLE_STATUS = new Set([403, 429, 500, 502, 503, 504]);
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** The entry's key. Deliberately not the request URL: the query string is not
     part of what this endpoint answers, so a cache-busting `?t=` from a client
@@ -84,23 +99,30 @@ export const onRequestGet = async (context) => {
   const hit = await caches.default.match(CACHE_KEY);
   if (hit) return withNoIndex(hit);
 
-  let res;
   let body;
-  try {
-    res = await fetch(FEED_SOURCE, {
-      headers: UPSTREAM_HEADERS,
-      redirect: 'follow',
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    });
-    if (!res.ok) {
-      console.error(`medium feed answered HTTP ${res.status}`);
-      return json({ error: `medium feed HTTP ${res.status}` }, 502);
+  let failure = null;
+  for (let attempt = 0; attempt < FETCH_ATTEMPTS; attempt++) {
+    if (attempt > 0) await sleep(RETRY_DELAYS_MS[attempt - 1]);
+    try {
+      const res = await fetch(FEED_SOURCE, {
+        headers: UPSTREAM_HEADERS,
+        redirect: 'follow',
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      });
+      if (res.ok) {
+        body = await res.text();
+        failure = null;
+        break;
+      }
+      console.error(`medium feed answered HTTP ${res.status} (attempt ${attempt + 1}/${FETCH_ATTEMPTS})`);
+      failure = `medium feed HTTP ${res.status}`;
+      if (!RETRYABLE_STATUS.has(res.status)) break;
+    } catch (error) {
+      console.error(`medium feed fetch failed (attempt ${attempt + 1}/${FETCH_ATTEMPTS}):`, (error && error.stack) || error);
+      failure = 'medium feed unreachable';
     }
-    body = await res.text();
-  } catch (error) {
-    console.error('medium feed fetch failed:', (error && error.stack) || error);
-    return json({ error: 'medium feed unreachable' }, 502);
   }
+  if (failure) return json({ error: failure }, 502);
 
   const items = parseFeed(body);
   if (!items.length) {
