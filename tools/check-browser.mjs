@@ -33,7 +33,27 @@ import path from 'node:path';
 const LIVE = 'https://parth-portfolio-wb.pages.dev/';
 const argUrl = process.argv.indexOf('--url');
 const URL_UNDER_TEST = argUrl > -1 ? process.argv[argUrl + 1] : LIVE;
+const argWidth = process.argv.indexOf('--width');
+const WIDTH = argWidth > -1 ? Number(process.argv[argWidth + 1]) : 390;
+if (!Number.isFinite(WIDTH) || WIDTH < 320) throw new Error(`bad --width: ${process.argv[argWidth + 1]}`);
 const WAIT_MS = 25000;
+
+/* Pages whose skip link targets #main. The home page targets #hero and is
+   checked above; privacy has no skip link. */
+const SKIP_PAGES = [
+  'analysis/',
+  'projects/cents-expense-tracker/',
+  'projects/content-tracking-dashboard/',
+  'projects/csnl-module-picker/',
+  'projects/excel-python-eda/',
+  'projects/game-hours/',
+  'projects/herbarium-expense-tracker/',
+  'projects/interactive-tableau-dashboards/',
+  'projects/irish-visa-decision-tracker/',
+  'projects/pink-eye-cnn/',
+  'projects/rbi-weekly-dashboard/',
+  'projects/terralens-earth/',
+];
 
 /* ── Chrome ─────────────────────────────────────────────────────────────── */
 
@@ -270,6 +290,8 @@ async function main() {
       tag: a ? a.tagName : '', id: a ? a.id : '', cls: a ? a.className : '',
       label: a ? (a.getAttribute('aria-label') || a.textContent || '').trim().slice(0, 40) : '',
       inPanel: !!(p && a && p.contains(a)), inHero: !!(a && a.closest && a.closest('#hero')),
+      inMain: !!(a && a.closest && a.closest('#main')),
+      outline: a ? getComputedStyle(a).outlineStyle : '',
       panelRole: p ? p.getAttribute('role') : null, panelModal: p ? p.getAttribute('aria-modal') : null,
       panelHidden: p ? p.hidden : null, expanded: t ? t.getAttribute('aria-expanded') : null,
       hash: location.hash,
@@ -281,9 +303,9 @@ async function main() {
     await send('Page.enable');
     /* A phone first: the menu only exists below the breakpoint, and the reads
        are slowest there. */
-    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 823, deviceScaleFactor: 2, mobile: true });
+    await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: WIDTH < 600 ? 823 : 900, deviceScaleFactor: WIDTH < 600 ? 2 : 1, mobile: WIDTH < 600 });
     await send('Page.navigate', { url: URL_UNDER_TEST });
-    console.log(`\nchecking ${URL_UNDER_TEST}\n`);
+    console.log(`\nchecking ${URL_UNDER_TEST} at ${WIDTH} px\n`);
 
     /* 1. The opening curtain clears (it removes itself; a stuck page keeps it). */
     const splashMs = await waitFor(
@@ -428,6 +450,28 @@ async function main() {
       calendar.cells > 200 && calendar.months >= 6 && calendar.shaded > 0,
       `${calMs} ms: ${calendar.cells} cells (${calendar.shaded} shaded), ${calendar.months} month labels`,
     );
+
+    /* 8. Each inner page whose skip link targets #main: Tab once from the top,
+       Enter, and real focus must land on <main> itself (not body) with no ring
+       on the container; the next Tab continues inside the page content. */
+    for (const pagePath of SKIP_PAGES) {
+      const pageUrl = new URL(pagePath, URL_UNDER_TEST).href;
+      await send('Page.navigate', { url: pageUrl });
+      await waitFor("document.readyState === 'complete' && document.activeElement === document.body", `${pagePath} to load`);
+      await tab();
+      const beforeSkip = await focusInfo();
+      await press('Enter', 'Enter', 13);
+      await waitFor("document.activeElement && document.activeElement.id === 'main'", `the skip link on ${pagePath} to focus #main`);
+      const onMain = await focusInfo();
+      await tab();
+      const afterMainTab = await focusInfo();
+      record(
+        `skip link on /${pagePath} moves focus into main`,
+        beforeSkip.cls === 'skip-link' && onMain.tag === 'MAIN' && onMain.id === 'main' && onMain.hash === '#main'
+          && onMain.outline === 'none' && afterMainTab.inMain && afterMainTab.tag === 'A',
+        `${beforeSkip.cls} -> ${onMain.tag}#${onMain.id} hash=${onMain.hash} outline=${onMain.outline} next=${afterMainTab.tag}.${afterMainTab.cls}`,
+      );
+    }
 
     /* An uncaught error anywhere on the page fails this check: that is the
        difference between "the page looks right" and "the page works". */

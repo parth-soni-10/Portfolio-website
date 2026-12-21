@@ -346,6 +346,9 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
    is the visible cue, so the section itself draws no ring. */
 #hero:focus { outline: none; }
 
+/* The same for the inner pages: their skip link focuses <main> (tabindex="-1"). */
+#main:focus { outline: none; }
+
 .hero-left { padding-top: 12px; }
 .issue-tag {
   font-family: var(--data);
