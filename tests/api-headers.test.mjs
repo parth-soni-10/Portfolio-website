@@ -79,6 +79,63 @@ test("contributions rejects malformed or empty calendar data with a no-store 502
   }
 });
 
+const FEED_XML = `<?xml version="1.0" encoding="UTF-8"?><rss><channel>
+<item><title>First post</title><link>https://medium.com/@soni.soni.parth/first-post</link><pubDate>Tue, 14 Oct 2026 19:09:22 GMT</pubDate></item>
+</channel></rss>`;
+
+test("medium retries a transient upstream failure and answers 200 when a later attempt succeeds", async () => {
+  for (const first of [
+    new Response("busy", { status: 503 }),
+    new Response("challenged", { status: 403 }),
+    new Response("slow down", { status: 429 }),
+    new Error("connection reset"),
+  ]) {
+    let calls = 0;
+    await withUpstream(
+      {
+        fetchImpl: async () => {
+          calls += 1;
+          if (calls === 1) {
+            if (first instanceof Error) throw first;
+            return first;
+          }
+          return new Response(FEED_XML, { status: 200, headers: { "Content-Type": "application/rss+xml" } });
+        },
+      },
+      async (state) => {
+        const response = await medium({ waitUntil() {} });
+        assert.equal(calls, 2, `one retry after ${first instanceof Error ? first.message : first.status}`);
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get("cache-control"), "public, max-age=600");
+        const data = await response.json();
+        assert.equal(data.items.length, 1);
+        assert.equal(data.items[0].title, "First post");
+        assert.equal(state.putCalls, 1, "a recovered answer is cached");
+      },
+    );
+  }
+});
+
+test("medium stops retrying a non-transient upstream error and answers its status as a 502", async () => {
+  let calls = 0;
+  await withUpstream(
+    {
+      fetchImpl: async () => {
+        calls += 1;
+        return new Response("gone", { status: 404 });
+      },
+    },
+    async (state) => {
+      const response = await medium({ waitUntil() {} });
+      assert.equal(calls, 1, "a 404 is asked once");
+      assert.equal(response.status, 502);
+      assert.equal(response.headers.get("cache-control"), "no-store");
+      assert.deepEqual(await response.json(), { error: "medium feed HTTP 404" });
+      assert.equal(state.putCalls, 0, "a failed fetch is never cached");
+    },
+  );
+});
+
 test("both Functions give a slow upstream an 8 second abort signal and answer no-store 502", async () => {
   for (const [name, handler] of [["contributions", contributions], ["medium", medium]]) {
     await withUpstream(
