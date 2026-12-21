@@ -298,7 +298,7 @@ ${structuredData}
   <a class="skip-link" href="#main">Skip to content</a>
 
 ${header()}
-  <main id="main">
+  <main id="main" tabindex="-1">
     <article class="project-page" aria-labelledby="project-title">
       <a class="pp-back" href="/#projects"><span aria-hidden="true">&larr;</span> All projects</a>
       <p class="section-kicker"><b>03</b>Projects</p>
