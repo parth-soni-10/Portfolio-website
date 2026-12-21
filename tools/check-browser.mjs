@@ -39,9 +39,10 @@ if (!Number.isFinite(WIDTH) || WIDTH < 320) throw new Error(`bad --width: ${proc
 const WAIT_MS = 25000;
 
 /* Pages whose skip link targets #main. The home page targets #hero and is
-   checked above; privacy has no skip link. */
+   checked above. */
 const SKIP_PAGES = [
   'analysis/',
+  'privacy',
   'projects/cents-expense-tracker/',
   'projects/content-tracking-dashboard/',
   'projects/csnl-module-picker/',
