@@ -178,7 +178,7 @@
 
     var trigger = el('button', 'si-trigger');
     trigger.type = 'button';
-    trigger.setAttribute('aria-haspopup', 'menu');
+    trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.setAttribute('aria-expanded', 'false');
     trigger.setAttribute('aria-label', cfg.label);
     trigger.setAttribute('title', cfg.label);
@@ -204,7 +204,8 @@
 
     var panel = el('div', 'si-panel');
     panel.id = uid + '-panel';
-    panel.setAttribute('role', 'menu');
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
     panel.setAttribute('aria-label', cfg.label);
     panel.hidden = true;
 
@@ -294,6 +295,8 @@
 
     function buildList() {
       var list = el('ol', 'si-list');
+      list.setAttribute('role', 'menu');
+      list.setAttribute('aria-label', cfg.label);
       state.items = [];
       state.sections.forEach(function (section, i) {
         var item = el('button', 'si-item');
@@ -452,8 +455,6 @@
       } else if (k === 'Escape') {
         ev.preventDefault();
         close(true);
-      } else if (k === 'Tab') {
-        close(false);
       } else if (k && k.length === 1 && /\S/.test(k)) {
         var start = i + 1;
         for (var n = 0; n < list.length; n++) {
@@ -473,11 +474,27 @@
       close(false);
     }
 
+    // While the dialog is open, Tab and Shift+Tab cycle through its rows and
+    // never reach the page behind it. Escape closes it and hands focus back to
+    // the pill that opened it.
     function onDocKey(ev) {
-      if (ev.key === 'Escape' && state.isOpen) {
+      if (!state.isOpen) return;
+      if (ev.key === 'Escape') {
         ev.preventDefault();
         close(true);
+        return;
       }
+      if (ev.key !== 'Tab') return;
+      var items = state.items;
+      if (!items.length) return;
+      ev.preventDefault();
+      var at = items.indexOf(doc.activeElement);
+      var last = items.length - 1;
+      var next;
+      if (at === -1) next = ev.shiftKey ? last : 0;
+      else if (ev.shiftKey) next = at === 0 ? last : at - 1;
+      else next = at === last ? 0 : at + 1;
+      items[next].focus();
     }
 
     function open() {
