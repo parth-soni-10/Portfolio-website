@@ -254,6 +254,27 @@ async function main() {
     }
     throw new Error(`timed out after ${WAIT_MS} ms waiting for ${label}`);
   };
+  /* Real key presses through the DevTools input pipeline, so Tab, Enter and
+     Escape move focus the way a keyboard does. */
+  const press = async (key, code, keyCode, modifiers = 0) => {
+    const base = { key, code, windowsVirtualKeyCode: keyCode, nativeVirtualKeyCode: keyCode, modifiers };
+    /* Enter activates a button or link on the character event, as a keyboard sends it. */
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', ...base, ...(key === 'Enter' ? { text: '\r' } : {}) });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
+  };
+  const tab = (shift = false) => press('Tab', 'Tab', 9, shift ? 8 : 0);
+  const focusInfo = () => evaluate(`(() => {
+    const a = document.activeElement;
+    const p = document.querySelector('.si-panel'), t = document.querySelector('.si-trigger');
+    return {
+      tag: a ? a.tagName : '', id: a ? a.id : '', cls: a ? a.className : '',
+      label: a ? (a.getAttribute('aria-label') || a.textContent || '').trim().slice(0, 40) : '',
+      inPanel: !!(p && a && p.contains(a)), inHero: !!(a && a.closest && a.closest('#hero')),
+      panelRole: p ? p.getAttribute('role') : null, panelModal: p ? p.getAttribute('aria-modal') : null,
+      panelHidden: p ? p.hidden : null, expanded: t ? t.getAttribute('aria-expanded') : null,
+      hash: location.hash,
+    };
+  })()`);
 
   try {
     await send('Runtime.enable');
@@ -270,6 +291,76 @@ async function main() {
       'the splash to clear',
     );
     record('splash clears', true, `${splashMs} ms`);
+
+    /* 1a. The skip link moves real focus to its target, and Tab continues
+       from there rather than from the top of the page. */
+    await tab();
+    const skipFocused = await focusInfo();
+    await press('Enter', 'Enter', 13);
+    await waitFor("document.activeElement && document.activeElement.id === 'hero'", 'the skip link to focus #hero');
+    const skipped = await focusInfo();
+    record(
+      'skip link moves focus to #hero',
+      skipFocused.cls === 'skip-link' && skipped.tag === 'SECTION' && skipped.id === 'hero' && skipped.hash === '#hero',
+      `${skipFocused.cls} -> ${skipped.tag}#${skipped.id} hash=${skipped.hash}`,
+    );
+    await tab();
+    const afterSkipTab = await focusInfo();
+    record(
+      'Tab after the skip link stays in #hero',
+      afterSkipTab.inHero && afterSkipTab.tag === 'A',
+      `${afterSkipTab.tag}.${afterSkipTab.cls} "${afterSkipTab.label}"`,
+    );
+
+    /* 1b. The Portfolio sections overlay is a modal dialog: focus opens on the
+       current row, Tab and Shift+Tab cycle inside it, Escape closes it and
+       returns focus to the pill that opened it. */
+    await waitFor(
+      "(() => { const r = document.querySelector('.si'); return r && r.getAttribute('data-si-idle') === 'false'; })()",
+      'the sections pill to become active',
+    );
+    await evaluate("document.activeElement && document.activeElement.blur && document.activeElement.blur(); document.querySelector('.si-trigger').focus();");
+    await press('Enter', 'Enter', 13);
+    await waitFor("document.activeElement && document.activeElement.classList.contains('si-item')", 'the overlay to take focus');
+    const opened = await focusInfo();
+    record(
+      'overlay is a modal dialog with focus on a row',
+      opened.panelRole === 'dialog' && opened.panelModal === 'true' && opened.panelHidden === false
+        && opened.expanded === 'true' && opened.inPanel,
+      `role=${opened.panelRole} aria-modal=${opened.panelModal} focus="${opened.label}"`,
+    );
+    const rowCount = await evaluate("document.querySelectorAll('.si-panel .si-item').length");
+    const tabs = [];
+    let contained = true;
+    for (let i = 0; i < rowCount; i++) {
+      await tab();
+      const s = await focusInfo();
+      tabs.push(s.label);
+      if (!s.inPanel || s.panelHidden !== false || s.expanded !== 'true') contained = false;
+    }
+    const wrapped = tabs[rowCount - 1] === opened.label;
+    record(
+      'Tab stays inside the open overlay',
+      contained && wrapped && rowCount > 1,
+      `${rowCount} rows, focus wrapped to "${tabs[rowCount - 1]}"`,
+    );
+    await evaluate("document.querySelector('.si-panel .si-item').focus()");
+    await tab(true);
+    const back = await focusInfo();
+    const lastLabel = await evaluate("(() => { const r = document.querySelectorAll('.si-panel .si-item'); return r.length ? r[r.length - 1].textContent.trim().slice(0, 40) : ''; })()");
+    record(
+      'Shift+Tab stays inside the open overlay',
+      back.inPanel && back.panelHidden === false && back.label === lastLabel,
+      `focus="${back.label}"`,
+    );
+    await press('Escape', 'Escape', 27);
+    await waitFor("document.querySelector('.si-panel').hidden === true", 'the overlay to close on Escape');
+    const escaped = await focusInfo();
+    record(
+      'Escape closes the overlay and returns focus to the opener',
+      escaped.panelHidden === true && escaped.expanded === 'false' && escaped.cls === 'si-trigger' && escaped.label === 'Portfolio sections',
+      `focus=${escaped.tag}.${escaped.cls} "${escaped.label}" expanded=${escaped.expanded}`,
+    );
 
     /* 2. The menu opens and closes on the toggle the header carries. */
     const menu = await evaluate(`(() => {
