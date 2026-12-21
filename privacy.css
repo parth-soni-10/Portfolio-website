@@ -68,6 +68,18 @@ code {
   overflow-wrap: anywhere;
 }
 
+.skip-link {
+  position: fixed; top: -100px; left: 16px; z-index: 200;
+  background: var(--ink); color: var(--paper);
+  padding: 12px 18px; border-radius: 8px;
+  font-size: 14px; text-decoration: none;
+  transition: top .2s ease;
+}
+.skip-link:focus { top: 16px; }
+
+/* The skip link focuses <main> (tabindex="-1"), so the container draws no ring. */
+#main:focus { outline: none; }
+
 .legal-header { border-bottom: 1px solid var(--line); background: var(--paper); }
 .legal-header-inner {
   max-width: var(--maxw);
