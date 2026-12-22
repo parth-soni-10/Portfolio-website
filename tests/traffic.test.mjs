@@ -160,6 +160,7 @@ test("traffic: fetchTraffic reads the RUM site list first, then the GraphQL page
   const body = JSON.parse(calls[1].options.body);
   assert.match(body.query, /rumPageloadEventsAdaptiveGroups/);
   assert.match(body.query, /siteTag_in/);
+  assert.match(body.query, /limit:\s*500/, "one page of rows is enough for 8 days across the sites");
   assert.deepEqual(body.variables, {
     accountTag: "aa3d5156a2c1f5099f6c1521a54d6aec",
     from: "2026-12-15",

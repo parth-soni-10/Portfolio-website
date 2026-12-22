@@ -51,7 +51,7 @@ const QUERY = `query Traffic($accountTag: String!, $from: Date!, $to: Date!, $si
   viewer {
     accounts(filter: { accountTag: $accountTag }) {
       rumPageloadEventsAdaptiveGroups(
-        limit: 1000
+        limit: 500
         filter: { date_geq: $from, date_leq: $to, siteTag_in: $siteTags }
         orderBy: [date_ASC]
       ) {
