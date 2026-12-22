@@ -6,6 +6,7 @@
     "/*.js",
     "/*.json",
     "/data/projects/*.json",
+    "/data/traffic.json",
     "/style.css",
     "/glide-select.css",
     "/404.css",

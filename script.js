@@ -1521,6 +1521,26 @@
   else window.addEventListener('load', idle);
 })();
 
+/* ── WEEKLY TRAFFIC CHARTS ────────────────────────── */
+/* The two traffic charts read one small JSON file written by a scheduled job.
+   The drawing code loads after the load event, like the project charts, so
+   it is not in the first paint's path. */
+(function () {
+  if (!document.querySelector('[data-traffic-chart]')) return;
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    const script = document.createElement('script');
+    script.src = '/traffic-chart.js';
+    script.defer = true;
+    document.body.appendChild(script);
+  };
+  const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 240));
+  if (document.readyState === 'complete') idle();
+  else window.addEventListener('load', idle);
+})();
+
 /* ── SYMBIOTE THEME SWITCH ─────────────────────────── */
 /* Light is the default. A stored choice (ps-theme) or the header toggle turns
    the warm paper palette into its dark counterpart. When motion is allowed and

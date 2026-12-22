@@ -52,6 +52,7 @@ jobs:
           node --check tools/project-panels.mjs
           node --check tools/build-proof.mjs
           node --check project-chart.js
+          node --check traffic-chart.js
           node --check tools/check-css.mjs
           node --check tools/check-internal-links.mjs
           node --check tools/check-headers.mjs
@@ -61,6 +62,7 @@ jobs:
           node --check tools/site-meta.mjs
           node --check tools/file-text.mjs
           node --check tools/refresh-charts.mjs
+          node --check tools/refresh-traffic.mjs
           node --check tools/refresh-analysis.mjs
           node --check tools/build-cv.mjs
           node --check tools/build-sitemap.mjs

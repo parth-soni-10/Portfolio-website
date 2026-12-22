@@ -1,0 +1,84 @@
+name: Refresh weekly traffic
+
+# The home page's two traffic charts read data/traffic.json, written from the
+# Cloudflare Web Analytics GraphQL API by tools/refresh-traffic.mjs. The read
+# needs a read-only Cloudflare token, so it cannot run in a pull-request check;
+# this job refreshes the file once a week and commits it as Parth Soni only
+# when the figures have moved. The push uses the job's own token, so it does
+# not start Check or Live - the check steps below are the judge.
+
+on:
+  schedule:
+    - cron: "27 6 * * 1" # Monday 06:27 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+# One refresh at a time: two runs would fetch the same window twice and race
+# to commit the same file.
+concurrency:
+  group: refresh-traffic
+  cancel-in-progress: false
+
+jobs:
+  traffic:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+
+      # The token and account id live in repository secrets and reach only this
+      # process. The script fetches the RUM site list first and reads the tags
+      # from it, then asks the account-level page-load dataset for the last
+      # seven full UTC days plus today.
+      - name: Refresh the weekly traffic file from Cloudflare Web Analytics
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/refresh-traffic.mjs
+
+      - name: Check the refreshed file and the repository
+        run: |
+          node tools/check-css.mjs
+          node tools/check-internal-links.mjs
+          node tools/check-workflows.mjs
+          node --test tests/*.test.mjs
+
+      - name: Commit the refreshed traffic file, or report that there were none
+        run: |
+          git config user.name "Parth Soni"
+          git config user.email "76111886+parth-soni-10@users.noreply.github.com"
+          # -u, not -A: only the tracked files this tool rewrites.
+          git add -u
+          if git diff --cached --quiet; then
+            echo "Nothing to change: data/traffic.json already matched Cloudflare Web Analytics, so this run committed nothing."
+            echo "::notice title=Nothing to refresh::The weekly traffic file already matched Cloudflare Web Analytics. This run changed nothing and committed nothing."
+            {
+              echo "### Refresh traffic: nothing to change"
+              echo
+              echo "data/traffic.json already matched Cloudflare Web Analytics. This run changed nothing and committed nothing, which is a result, not a failure."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -m "chore: refresh weekly site traffic from Cloudflare Web Analytics"
+          # A manual push can land on main while this run is fetching. Rebase
+          # this single commit onto origin/main, then retry once on a race.
+          git pull --rebase origin main && git push || \
+            { sleep 20; git pull --rebase origin main && git push; }
+          echo "Pushed refreshed traffic:"
+          git show --stat --format='%h %s' HEAD
+          {
+            echo "### Refresh traffic: changed and committed"
+            echo
+            echo '```'
+            git show --stat --format='%h %s' HEAD
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
