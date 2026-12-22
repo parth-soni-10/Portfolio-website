@@ -7,54 +7,74 @@
     "days": [
       {
         "date": "2026-12-15",
-        "pageViews": 336,
-        "visits": 256
+        "pageViews": 0,
+        "visits": 0
       },
       {
         "date": "2026-12-16",
-        "pageViews": 60,
-        "visits": 55
+        "pageViews": 0,
+        "visits": 0
       },
       {
         "date": "2026-12-17",
-        "pageViews": 1175,
-        "visits": 1029
+        "pageViews": 0,
+        "visits": 0
       },
       {
         "date": "2026-12-18",
-        "pageViews": 35,
-        "visits": 28
+        "pageViews": 0,
+        "visits": 0
       },
       {
         "date": "2026-12-19",
-        "pageViews": 163,
-        "visits": 158
+        "pageViews": 0,
+        "visits": 0
       },
       {
         "date": "2026-12-20",
-        "pageViews": 739,
-        "visits": 723
+        "pageViews": 0,
+        "visits": 0
       },
       {
         "date": "2026-12-21",
-        "pageViews": 1462,
-        "visits": 698
+        "pageViews": 0,
+        "visits": 0
       },
       {
         "date": "2026-12-22",
-        "pageViews": 1359,
-        "visits": 311
+        "pageViews": 4000,
+        "visits": 0
       }
     ],
     "totals": {
-      "pageViews": 5329,
-      "visits": 3258
+      "pageViews": 4000,
+      "visits": 0
     },
-    "sitesWithData": 6,
+    "sitesWithData": 1,
     "sitesWithoutData": [
+      {
+        "name": "Content Tracking Dashboard",
+        "host": "contenttrackerdashboard.pages.dev"
+      },
+      {
+        "name": "CSNL Module Picker",
+        "host": "ucdcsnlmodulepicker.pages.dev"
+      },
       {
         "name": "Game Hours",
         "host": "gamehours.pages.dev"
+      },
+      {
+        "name": "Portfolio",
+        "host": "parth-portfolio-wb.pages.dev"
+      },
+      {
+        "name": "RBI Weekly Dashboard",
+        "host": "rbiweeklydashboard.pages.dev"
+      },
+      {
+        "name": "TerraLens",
+        "host": "terralensearth.pages.dev"
       }
     ]
   },
@@ -64,8 +84,8 @@
     "days": [
       {
         "date": "2026-12-15",
-        "pageViews": 2,
-        "visits": 2
+        "pageViews": 0,
+        "visits": 0
       },
       {
         "date": "2026-12-16",
@@ -94,18 +114,18 @@
       },
       {
         "date": "2026-12-21",
-        "pageViews": 790,
-        "visits": 175
+        "pageViews": 0,
+        "visits": 0
       },
       {
         "date": "2026-12-22",
-        "pageViews": 1296,
-        "visits": 268
+        "pageViews": 4000,
+        "visits": 0
       }
     ],
     "totals": {
-      "pageViews": 2088,
-      "visits": 445
+      "pageViews": 4000,
+      "visits": 0
     },
     "hasData": true
   },
@@ -113,16 +133,16 @@
     {
       "name": "Content Tracking Dashboard",
       "host": "contenttrackerdashboard.pages.dev",
-      "pageViews": 818,
-      "visits": 762,
-      "hasData": true
+      "pageViews": 0,
+      "visits": 0,
+      "hasData": false
     },
     {
       "name": "CSNL Module Picker",
       "host": "ucdcsnlmodulepicker.pages.dev",
-      "pageViews": 417,
-      "visits": 394,
-      "hasData": true
+      "pageViews": 0,
+      "visits": 0,
+      "hasData": false
     },
     {
       "name": "Game Hours",
@@ -134,30 +154,30 @@
     {
       "name": "Irish Visa Tracker",
       "host": "irishvisaupdatetracker.pages.dev",
-      "pageViews": 2088,
-      "visits": 445,
+      "pageViews": 4000,
+      "visits": 0,
       "hasData": true
     },
     {
       "name": "Portfolio",
       "host": "parth-portfolio-wb.pages.dev",
-      "pageViews": 842,
-      "visits": 709,
-      "hasData": true
+      "pageViews": 0,
+      "visits": 0,
+      "hasData": false
     },
     {
       "name": "RBI Weekly Dashboard",
       "host": "rbiweeklydashboard.pages.dev",
-      "pageViews": 222,
-      "visits": 220,
-      "hasData": true
+      "pageViews": 0,
+      "visits": 0,
+      "hasData": false
     },
     {
       "name": "TerraLens",
       "host": "terralensearth.pages.dev",
-      "pageViews": 942,
-      "visits": 728,
-      "hasData": true
+      "pageViews": 0,
+      "visits": 0,
+      "hasData": false
     }
   ]
 }
