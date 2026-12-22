@@ -377,6 +377,7 @@ test("_routes.json is valid and does not exclude the document routes", () => {
   assert.ok(routes.exclude.includes("/*.js"));
   assert.ok(routes.exclude.includes("/*.json"));
   assert.ok(routes.exclude.includes("/data/projects/*.json"));
+  assert.ok(routes.exclude.includes("/data/traffic.json"));
   assert.ok(routes.exclude.includes("/style.css"));
   assert.ok(routes.exclude.includes("/fonts/*"));
 });

@@ -1218,6 +1218,53 @@
           </a>
         </li>
       </ul>
+
+      <!-- Two weekly traffic charts from Cloudflare Web Analytics. The data is
+           fetched and validated by tools/refresh-traffic.mjs into
+           data/traffic.json and refreshed by a scheduled workflow; the page
+           reads only that same-origin file, so no token reaches the browser.
+           traffic-chart.js draws both figures after the load event. -->
+      <div class="traffic" id="traffic" aria-labelledby="trafficHeading">
+        <div class="traffic-head">
+          <div>
+            <h3 class="traffic-h3" id="trafficHeading">Traffic this week</h3>
+            <p class="traffic-intro">Page views and visits for the sites in my Cloudflare Web Analytics account, day by day. Page views count every page load; visits count page views that start from another site or a direct link.</p>
+          </div>
+          <ul class="traffic-legend" aria-label="Chart colours">
+            <li><span class="traffic-key traffic-key-pv" aria-hidden="true"></span>Page views</li>
+            <li><span class="traffic-key traffic-key-visits" aria-hidden="true"></span>Visits</li>
+          </ul>
+        </div>
+        <div class="traffic-grid">
+          <figure class="traffic-card" data-traffic-chart="allSites">
+            <figcaption class="traffic-cap">
+              <span class="traffic-title">All sites, day by day</span>
+              <span class="traffic-range" data-traffic-range></span>
+            </figcaption>
+            <p class="traffic-headline" data-traffic-headline>Loading weekly traffic&hellip;</p>
+            <div class="traffic-plot" data-traffic-plot><p class="traffic-loading">Loading chart&hellip;</p></div>
+            <p class="traffic-read" data-traffic-read aria-live="polite"></p>
+            <p class="traffic-note" data-traffic-note></p>
+            <details class="traffic-details" data-traffic-details>
+              <summary>Table of every day</summary>
+            </details>
+          </figure>
+          <figure class="traffic-card" data-traffic-chart="irishVisa">
+            <figcaption class="traffic-cap">
+              <span class="traffic-title">Irish Visa Tracker, day by day</span>
+              <span class="traffic-range" data-traffic-range></span>
+            </figcaption>
+            <p class="traffic-headline" data-traffic-headline>Loading weekly traffic&hellip;</p>
+            <div class="traffic-plot" data-traffic-plot><p class="traffic-loading">Loading chart&hellip;</p></div>
+            <p class="traffic-read" data-traffic-read aria-live="polite"></p>
+            <p class="traffic-note" data-traffic-note></p>
+            <details class="traffic-details" data-traffic-details>
+              <summary>Table of every day</summary>
+            </details>
+          </figure>
+        </div>
+        <p class="traffic-source">Source: Cloudflare Web Analytics, account-level RUM page loads, fetched by a scheduled job; the browser reads only <code>data/traffic.json</code>.<span data-traffic-updated></span></p>
+      </div>
     </div>
   </section>
 

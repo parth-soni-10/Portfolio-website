@@ -1977,6 +1977,119 @@ svg.icon {
   .pc-headline b { font-size: 18px; }
 }
 
+/* ===================== WEEKLY TRAFFIC CHARTS ===================== */
+/* Two weekly traffic charts from Cloudflare Web Analytics, in the #built
+   section beside the live sites they count. The data file is static JSON;
+   traffic-chart.js draws the grouped bars after load. One card per chart on
+   desktop, one column on a phone, and every label is at least 11.5px in a
+   viewBox drawn at the card's real width, so nothing scrolls sideways. */
+.traffic { margin-top: 42px; padding-top: 30px; border-top: 1px solid var(--line); }
+.traffic-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px 32px; margin-bottom: 18px;
+}
+.traffic-h3 {
+  font-size: clamp(20px, 2.2vw, 24px); font-weight: 700;
+  letter-spacing: -.02em; line-height: 1.15; color: var(--ink);
+}
+.traffic-intro {
+  font-size: 13.5px; line-height: 1.55; color: var(--ink-soft);
+  max-width: 68ch; margin-top: 6px;
+}
+.traffic-legend {
+  list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0;
+  font-family: var(--data); font-size: 12.5px; color: var(--ink-soft);
+}
+.traffic-legend li { display: flex; align-items: center; gap: 7px; }
+.traffic-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.traffic-key-pv { background: var(--accent); }
+.traffic-key-visits { background: var(--ink-soft); }
+.traffic-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.traffic-card {
+  margin: 0; min-width: 0;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--paper-raise);
+}
+.traffic-cap {
+  display: flex; align-items: baseline; justify-content: space-between;
+  flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px;
+}
+.traffic-title { font-size: 16px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+.traffic-range { font-family: var(--data); font-size: 12px; color: var(--ink-mute); }
+.traffic-headline {
+  font-family: var(--data); font-size: 13px; color: var(--ink-soft);
+  margin: 0 0 8px; font-variant-numeric: tabular-nums;
+}
+.traffic-headline b {
+  font-size: 18px; font-weight: 700; letter-spacing: -.01em;
+  color: var(--accent-deep); font-variant-numeric: tabular-nums;
+}
+.traffic-plot { min-width: 0; }
+.traffic-plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+.traffic-loading {
+  font-family: var(--data); font-size: 13px; color: var(--ink-mute);
+  padding: 18px 0;
+}
+.traffic-read {
+  font-family: var(--data); font-size: 13px; font-variant-numeric: tabular-nums;
+  color: var(--ink); margin: 8px 0 0; min-height: 20px;
+}
+.traffic-note { font-size: 12.5px; line-height: 1.5; color: var(--ink-mute); margin: 6px 0 0; }
+.traffic-details { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.traffic-details summary {
+  cursor: pointer; min-height: 24px; padding: 3px 0;
+  font-family: var(--data); font-size: 12.5px; color: var(--ink-soft);
+}
+.traffic-details summary:hover { color: var(--ink); }
+.traffic-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.traffic-source {
+  font-size: 12.5px; line-height: 1.55; color: var(--ink-mute);
+  margin: 14px 0 0; max-width: 86ch;
+}
+.traffic-source code { font-family: var(--data); font-size: 12px; color: var(--ink-soft); }
+
+/* Drawn by traffic-chart.js: two bars per day, one cursor, one live sentence. */
+.tr-svg { display: block; width: 100%; height: auto; }
+.tr-grid { stroke: var(--line); stroke-width: 1; }
+.tr-axis { font-family: var(--data); font-size: 11.5px; fill: var(--ink-mute); }
+.tr-axis-y { font-size: 11px; }
+.tr-pv { fill: var(--accent); }
+.tr-visits { fill: var(--ink-soft); }
+.tr-bar.is-on.tr-pv { fill: var(--accent-deep); }
+.tr-bar.is-on.tr-visits { fill: var(--ink); }
+.tr-enter .tr-bar {
+  transform-box: fill-box; transform-origin: bottom;
+  animation: tr-bar-grow .6s var(--ease-out) both;
+}
+@keyframes tr-bar-grow { from { transform: scaleY(0); } }
+.tr-cross { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; opacity: .45; }
+.tr-hit { cursor: crosshair; touch-action: pan-y; }
+.tr-table {
+  width: 100%; border-collapse: collapse; margin: 10px 0 0;
+  font-family: var(--data); font-size: 12.5px;
+}
+.tr-table caption { text-align: left; font-size: 12.5px; color: var(--ink-mute); padding-bottom: 6px; }
+.tr-table th, .tr-table td {
+  text-align: left; padding: 5px 8px 5px 0;
+  border-top: 1px solid var(--line); font-weight: 400; color: var(--ink-soft);
+}
+.tr-table thead th { border-top: 0; font-weight: 600; color: var(--ink-mute); }
+.tr-table thead th:last-child { text-align: right; }
+.tr-table td { text-align: right; padding-right: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .traffic-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .traffic { margin-top: 34px; padding-top: 24px; }
+  .traffic-card { padding: 14px 12px 12px; }
+  .traffic-title { font-size: 15.5px; }
+  .traffic-headline b { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .tr-enter .tr-bar { animation: none !important; } }
+html[data-motion="reduce"] .tr-enter .tr-bar { animation: none !important; }
+
 /* ===================== DARK THEME ===================== */
 /* A handful of rules in this sheet name literal light values rather than a
    token. They are re-toned here so the dark page is consistent end to end;

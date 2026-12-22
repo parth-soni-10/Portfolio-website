@@ -452,6 +452,37 @@ async function main() {
       `${calMs} ms: ${calendar.cells} cells (${calendar.shaded} shaded), ${calendar.months} month labels`,
     );
 
+    /* 7a. The two weekly traffic charts read the site's own traffic file,
+       draw both series and keep every value in a table. No request may go to
+       the Cloudflare API from the browser. */
+    await evaluate("document.getElementById('traffic').scrollIntoView({ block: 'start' })");
+    const trafficMs = await waitFor(
+      "(() => { const c = document.querySelectorAll('[data-traffic-chart]'); return c.length === 2 && [...c].every(f => f.dataset.trafficReady === '1'); })()",
+      'the traffic charts to draw',
+    );
+    const traffic = await evaluate(`(async () => {
+      const cards = [...document.querySelectorAll('[data-traffic-chart]')];
+      const json = await fetch('/data/traffic.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
+      const external = performance.getEntriesByType('resource').map(e => e.name).filter(n => /api\\.cloudflare\\.com/.test(n));
+      return {
+        cards: cards.length,
+        bars: cards.map(f => f.querySelectorAll('.tr-bar').length),
+        rows: cards.map(f => f.querySelectorAll('.tr-table tbody tr').length),
+        reads: cards.map(f => (f.querySelector('[data-traffic-read]') || {}).textContent || ''),
+        headline: (cards[0].querySelector('[data-traffic-headline]') || {}).textContent || '',
+        allDays: json ? json.allSites.days.length : 0,
+        allPv: json ? json.allSites.totals.pageViews.toLocaleString('en-US') : '',
+        external,
+      };
+    })()`);
+    record(
+      'traffic charts draw from the static JSON',
+      traffic.cards === 2 && traffic.bars.every((n) => n >= 16) && traffic.rows.every((n) => n === traffic.allDays)
+        && traffic.headline.includes(traffic.allPv) && /page views/.test(traffic.reads[0]) && /visits/.test(traffic.reads[0])
+        && /page views/.test(traffic.reads[1]) && /visits/.test(traffic.reads[1]) && traffic.external.length === 0,
+      `${trafficMs} ms: bars ${traffic.bars.join('/')}, tables ${traffic.rows.join('/')} rows, headline \"${traffic.headline.trim()}\", Cloudflare API calls=${traffic.external.length}`,
+    );
+
     /* 8. Each inner page whose skip link targets #main: Tab once from the top,
        Enter, and real focus must land on <main> itself (not body) with no ring
        on the container; the next Tab continues inside the page content. */
