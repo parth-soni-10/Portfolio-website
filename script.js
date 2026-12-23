@@ -1521,7 +1521,7 @@
   else window.addEventListener('load', idle);
 })();
 
-/* ── WEEKLY TRAFFIC CHARTS ────────────────────────── */
+/* ── TRAFFIC CHARTS ───────────────────────────────── */
 /* The two traffic charts read one small JSON file written by a scheduled job.
    The drawing code loads after the load event, like the project charts, so
    it is not in the first paint's path. */
