@@ -352,6 +352,18 @@ async function main() {
         && opened.expanded === 'true' && opened.inPanel,
       `role=${opened.panelRole} aria-modal=${opened.panelModal} focus="${opened.label}"`,
     );
+    const pill = await evaluate(`(() => {
+      const pill = document.querySelector('.si-panel .si-pill');
+      const row = document.querySelector('.si-panel .si-item[aria-checked="true"]');
+      if (!pill || !row) return { ok: false, why: 'no pill or current row' };
+      const p = pill.getBoundingClientRect(), r = row.getBoundingClientRect();
+      return { ok: p.height > 20 && Math.abs(p.top - r.top) < 2 && Math.abs(p.height - r.height) < 2, hidden: pill.getAttribute('aria-hidden'), height: Math.round(p.height), offset: Math.round(p.top - r.top) };
+    })()`);
+    record(
+      'overlay marks the current row with a sliding pill',
+      pill.ok === true && pill.hidden === 'true',
+      pill.ok ? `pill ${pill.height}px tall, ${pill.offset}px off the current row, aria-hidden=${pill.hidden}` : (pill.why || 'pill not placed'),
+    );
     const rowCount = await evaluate("document.querySelectorAll('.si-panel .si-item').length");
     const tabs = [];
     let contained = true;
@@ -418,6 +430,12 @@ async function main() {
     })()`);
     record('period picker is built', picker.ok, picker.ok ? picker.options.join(',') : picker.why);
 
+    // The bars grow on the second animation frame after they are built, so
+    // wait for that frame instead of reading the transform on the same tick.
+    await waitFor(
+      "(() => { const b = [...document.querySelectorAll('#dashboard .dash-bar')]; return b.length > 0 && b.every(e => (e.style.transform || '').includes('scaleY')); })()",
+      'the dashboard bar chart to grow',
+    );
     const bars = await evaluate(`(() => {
       const b = [...document.querySelectorAll('#dashboard .dash-bar')];
       const grown = b.filter(e => (e.style.transform || '').includes('scaleY')).length;
@@ -487,6 +505,38 @@ async function main() {
         && /page views/.test(traffic.reads[1]) && /visits/.test(traffic.reads[1])
         && /vs yesterday|no change/.test(traffic.reads[1]) && traffic.external.length === 0,
       `${trafficMs} ms: bars ${traffic.bars.join('/')}, tables ${traffic.rows.join('/')} rows, change cells ${traffic.deltas.join('/')}, headline \"${traffic.headline.trim()}\", Cloudflare API calls=${traffic.external.length}`,
+    );
+
+    /* 7b. The traffic table sorts by any heading from the keyboard: a real
+       button in the heading, aria-sort on the heading, ascending then
+       descending then the original order on the third click. */
+    const sort = await evaluate(`(() => {
+      const table = document.querySelector('[data-traffic-chart] .tr-table');
+      if (!table) return { ok: false, why: 'no traffic table' };
+      const before = [...table.querySelectorAll('tbody tr')].map(r => r.cells[0].textContent.trim());
+      const col = [...table.querySelectorAll('thead button.dt-sort')].find(b => /page views/i.test(b.textContent));
+      if (!col) return { ok: false, why: 'no sort button on the Page views heading' };
+      const th = col.closest('th');
+      const values = () => [...table.querySelectorAll('tbody tr')].map(r => Number(r.cells[1].firstChild.textContent.replace(/,/g, '')));
+      const sortedAsc = (a) => a.every((v, i) => i === 0 || a[i - 1] <= v);
+      const sortedDesc = (a) => a.every((v, i) => i === 0 || a[i - 1] >= v);
+      col.click();
+      const asc = { state: th.getAttribute('aria-sort'), values: values() };
+      col.click();
+      const desc = { state: th.getAttribute('aria-sort'), values: values() };
+      col.click();
+      const after = [...table.querySelectorAll('tbody tr')].map(r => r.cells[0].textContent.trim());
+      return {
+        ok: asc.state === 'ascending' && desc.state === 'descending' && th.getAttribute('aria-sort') === 'none'
+          && sortedAsc(asc.values) && sortedDesc(desc.values) && after.join('|') === before.join('|'),
+        asc: asc.state, desc: desc.state, restored: th.getAttribute('aria-sort') === 'none' && after.join('|') === before.join('|'),
+        values: asc.values.join(','),
+      };
+    })()`);
+    record(
+      'traffic table sorts by click and restores the original order',
+      sort.ok === true,
+      sort.ok ? `aria-sort ${sort.asc} -> ${sort.desc} -> none, ascending page views ${sort.values}` : (sort.why || JSON.stringify(sort)),
     );
 
     /* 8. Each inner page whose skip link targets #main: Tab once from the top,

@@ -166,7 +166,32 @@
   letter-spacing: 0;
 }
 
+.si-list-wrap {
+  position: relative;
+}
+
+/* The pill sits behind the rows and slides to the current one, which
+   scroll-island.js keeps placed with a height and a translate. */
+.si-pill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
+  border-radius: 9px;
+  background: var(--si-soft, rgba(21, 122, 74, 0.1));
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), height 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.si-pill.is-instant {
+  transition: none;
+}
+
 .si-list {
+  position: relative;
+  z-index: 1;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -281,10 +306,16 @@
 @media (prefers-reduced-motion: reduce) {
   .si-trigger,
   .si-bar,
-  .si-panel {
+  .si-panel,
+  .si-pill {
     transition: none;
     animation: none;
   }
+}
+
+/* The footer's motion switch retires the pill's slide as well as the OS setting. */
+html[data-motion="reduce"] .si-pill {
+  transition: none;
 }
 
 @media print {

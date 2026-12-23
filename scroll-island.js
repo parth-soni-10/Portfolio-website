@@ -252,6 +252,25 @@
       return found;
     }
 
+    // The current row is marked by a soft pill that slides to it (the uispace
+    // Table of contents idea, rebuilt in plain CSS): one element behind the list
+    // moves and resizes instead of each row fading its own background, so the
+    // eye follows the change. It is decorative and ignored by the focus trap.
+    function positionPill(immediate) {
+      var pill = state.pill;
+      if (!pill) return;
+      var index = state.current >= 0 ? state.current : 0;
+      var item = state.items[index];
+      if (!item || !item.offsetHeight) return;
+      if (immediate) pill.classList.add('is-instant');
+      pill.style.height = item.offsetHeight + 'px';
+      pill.style.transform = 'translateY(' + item.offsetTop + 'px)';
+      if (immediate) {
+        void pill.offsetWidth;
+        pill.classList.remove('is-instant');
+      }
+    }
+
     function paintCurrent() {
       if (!state.sections.length) return;
       var next = currentIndex();
@@ -262,6 +281,7 @@
         item.setAttribute('aria-checked', on ? 'true' : 'false');
         item.setAttribute('tabindex', on ? '0' : '-1');
       });
+      positionPill(false);
       var section = state.sections[next];
       if (section && typeof cfg.onChange === 'function') cfg.onChange(next, section);
     }
@@ -330,12 +350,19 @@
     function rebuild() {
       panel.textContent = '';
       state.current = -1;
+      state.pill = null;
       if (!state.sections.length) {
         panel.appendChild(el('p', 'si-empty', 'This page has no sections to index yet.'));
         return;
       }
       panel.appendChild(head());
-      panel.appendChild(buildList());
+      var wrap = el('div', 'si-list-wrap');
+      var pill = el('span', 'si-pill');
+      pill.setAttribute('aria-hidden', 'true');
+      state.pill = pill;
+      wrap.appendChild(pill);
+      wrap.appendChild(buildList());
+      panel.appendChild(wrap);
       paintCurrent();
     }
 
@@ -502,6 +529,9 @@
       if (openState && openState !== state) openState.close(false);
       rebuild();
       panel.hidden = false;
+      // The list had no box while the panel was hidden; place the pill once the
+      // rows can be measured, and skip the slide for this first placement.
+      positionPill(true);
       state.isOpen = true;
       openState = state;
       root.setAttribute('data-si-open', 'true');
