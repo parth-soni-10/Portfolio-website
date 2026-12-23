@@ -39,7 +39,7 @@
        Without it in connect-src the section silently drops to its embedded
        snapshot instead of failing loudly - which is precisely how this policy
        first shipped broken. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self' https://api.github.com https://contenttrackerdashboard.pages.dev https://cloudflareinsights.com; base-uri 'self'; form-action 'none'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-TArZ6jviAEhJSxnu+fYEhrhPVAbS0A6b1TYdYW0AHNg=' https://static.cloudflareinsights.com; style-src 'self' 'sha256-xySk08M0XEqchH2Eq8ij1m67bQ0Z8YItKLYXswRDbtE='; font-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self' https://api.github.com https://contenttrackerdashboard.pages.dev https://cloudflareinsights.com; base-uri 'self'; form-action 'none'; object-src 'none'" />
   <!-- Browser default made explicit, and pinned for older engines: full URL
        same-origin, origin only across sites, nothing at all on a downgrade. -->
   <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -393,7 +393,96 @@
   <link rel="preconnect" href="https://contenttrackerdashboard.pages.dev" crossorigin />
   <link rel="preload" href="fonts/dmsans-italic.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
-  <script src="motion-init.js"></script>
+  <!-- Inlined under its CSP hash: the theme and motion choice must land on
+       <html> before first paint, and a separate request would hold the paint
+       back by a full round trip. Source: motion-init.js. -->
+  <script>/* ---------------------------------------------------------------------------
+ * The motion and theme preferences, decided before first paint.
+ *
+ * The site honours the operating system's reduce-motion setting in CSS and in
+ * script.js. The footer's switch lets a visitor ask for the same calm page on a
+ * device whose OS has no opinion, so the choice has to survive a reload - and a
+ * choice that arrives after the hero has already risen is not the calm page.
+ * Kept as its own same-origin file (not an inline <script>) so the strict CSP
+ * keeps holding, and loaded in the head so no animation starts first.
+ *
+ * One attribute is the whole state: <html data-motion="reduce">. style.css
+ * reads it, script.js reads it live, and squish-switch.js only paints the
+ * control. A stored choice wins over the OS; with no stored choice the OS is
+ * the default.
+ *
+ * The below-fold component stylesheets stay on print media until the home
+ * loader in script.js flips them to all after the load event (an inline onload
+ * handler would break the strict CSP). This file is inlined in the head under
+ * its CSP hash so it costs no request before first paint. A scriptless visit
+ * never runs it and keeps the noscript copies instead.
+ * ------------------------------------------------------------------------ */
+(function () {
+  var KEY = 'ps-motion';
+  var stored = null;
+  try {
+    stored = localStorage.getItem(KEY);
+  } catch (e) {
+    /* private mode: fall through to the OS */
+  }
+  var mq = null;
+  var system = false;
+  try {
+    mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    system = mq.matches;
+  } catch (e) {
+    /* no matchMedia: the page simply starts with motion on */
+  }
+  /* The operating system's ask is a hard floor: a stored "motion on" from the
+     footer switch cannot overrule it. A stored reduce still applies on a device
+     whose OS has no opinion. */
+  var settle = function () {
+    var reduce = system || stored === 'reduce';
+    document.documentElement.dataset.motion = reduce ? 'reduce' : 'auto';
+    return reduce;
+  };
+  settle();
+  /* The setting can change while the page is open - a loop that keeps running
+     is exactly what "reduce motion" is asking it not to do. Re-settle and tell
+     the page, the same event the footer switch sends. */
+  var onChange = function () {
+    try { system = mq.matches; } catch (e) { system = false; }
+    var reduce = settle();
+    document.dispatchEvent(new CustomEvent('motionchange', { detail: { reduce: reduce } }));
+  };
+  if (mq) {
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+  }
+
+  /* View Transitions: a page change is a soft cross-fade when the browser
+     supports the platform API. A calm visit skips it so the navigation is the
+     instant jump it was before, even when the OS or the footer switch asked
+     for less motion. */
+  var skipViewTransition = function (event) {
+    if (event && event.viewTransition && document.documentElement.dataset.motion === 'reduce') {
+      event.viewTransition.skipTransition();
+    }
+  };
+  window.addEventListener('pageswap', skipViewTransition);
+  window.addEventListener('pagereveal', skipViewTransition);
+
+  /* The theme is the visitor's own choice, never the OS setting: the site is
+     light by default, and only a stored dark choice turns the lights off.
+     Writing data-theme here keeps a dark visit from flashing light first. */
+  var THEME_KEY = 'ps-theme';
+  var theme = 'light';
+  try {
+    if (localStorage.getItem(THEME_KEY) === 'dark') theme = 'dark';
+  } catch (e) {
+    /* private mode: stay on the light default */
+  }
+  document.documentElement.dataset.theme = theme;
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.setAttribute('content', theme === 'dark' ? '#12100c' : '#f6f5f1');
+
+})();
+</script>
   <!-- Component styles for below-the-fold sections load as print media and
        are flipped to all by motion-init.js on DOMContentLoaded (an inline
        onload handler would break the strict CSP). Only the header and the
@@ -419,7 +508,107 @@
   <noscript><link rel="stylesheet" href="stepper.css" /></noscript>
   <link rel="stylesheet" href="scroll-island.css?v=2026-12-20" media="print" data-async-css />
   <noscript><link rel="stylesheet" href="scroll-island.css?v=2026-12-20" /></noscript>
-  <link rel="stylesheet" href="gooey-nav.css" />
+  <!-- Inlined under its CSP hash: the header's gooey pill is above the fold, so
+       its 1.6 KB stylesheet must not cost a round trip before first paint.
+       Source: gooey-nav.css. -->
+  <style>/* Gooey Nav - host-agnostic liquid pill.
+ *
+ * Set --gn-fill to the colour of the active pill (it defaults to currentColor at
+ * 8% so an unconfigured host still shows a soft shape). The nav's own radius,
+ * height and padding stay the host's business; the blob simply covers whichever
+ * link is active.
+ *
+ * Give it an opaque colour. .gn-goo runs the blob through a blur and an alpha
+ * ramp (the filter that used to fuse a trailing droplet), so anything under
+ * roughly half opacity is thresholded away and the pill never appears - a tint
+ * has to be mixed against the surface it sits on, not left transparent.
+ */
+
+.gooey-nav {
+  position: relative;
+  isolation: isolate;
+}
+
+.gn-svg {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gn-goo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  contain: paint;
+}
+
+.gn-blob {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-radius: var(--gn-radius, 11px);
+  background: var(--gn-fill, color-mix(in srgb, currentColor 8%, transparent));
+  will-change: left, top, width, height;
+}
+
+.gn-blob {
+  transition:
+    left var(--gn-dur, 380ms) var(--gn-ease, cubic-bezier(.34, 1.2, .42, 1)),
+    top var(--gn-dur, 380ms) var(--gn-ease, cubic-bezier(.34, 1.2, .42, 1)),
+    width var(--gn-dur, 380ms) var(--gn-ease, cubic-bezier(.34, 1.2, .42, 1)),
+    height var(--gn-dur, 380ms) var(--gn-ease, cubic-bezier(.34, 1.2, .42, 1));
+}
+
+/* The reach: the same pill, grown toward the target at a shorter duration, so
+   the move is a pull rather than a jump. */
+.gn-blob.is-stretch {
+  transition-duration: 90ms;
+}
+
+.gn-blob.is-instant {
+  transition: none;
+}
+
+/* No pill is drawn when the nav cannot take one - a closed phone dropdown, a
+   column, a hidden pane. Without this the layer would keep the last desktop
+   rectangle painted over whatever the nav became. */
+.gooey-nav:not(.gn-on) .gn-goo {
+  visibility: hidden;
+}
+
+
+/* While the kit is drawing, the active item's own background steps aside so the
+   two do not stack into a double pill. The item keeps its text colour. */
+/* !important because a host's own active rule usually carries an id
+   (`#site-nav .nav-link.active`), and this one has to lose that fight: the
+   pill is the visible state now. Hosts that want their own shape set
+   --gn-fill / --gn-radius instead of fighting back. */
+.gooey-nav.gn-on > .active,
+.gooey-nav.gn-on > [aria-current='page'],
+.gooey-nav.gn-on > [aria-selected='true'] {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Everything but the two liquid layers sits above them. A column (a phone
+   dropdown) is not drawn at all - the script takes .gn-on off - so this rule is
+   what puts the host's own active row back in charge there. */
+.gooey-nav > :not(.gn-goo):not(.gn-svg) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gn-blob {
+    transition: none;
+  }
+}
+</style>
   <link rel="stylesheet" href="style.css?v=2026-12-20" />
 <meta name="google-site-verification" content="HkazW2pbKNbaIJp901Sa-uoQz8MDAvnu9Sk01uhfFCo">
 </head>
@@ -1545,39 +1734,12 @@
     </div>
   </footer>
 
-  <!-- The names the two shared scripts, the dashboard snapshot and the panel
-       generator must agree on. Must load before dash-aggregate.js and
-       medium-feed.js (and script.js), which read their browser globals here. -->
-  <script src="site-contracts.js" defer></script>
-  <!-- The section's row→figure shaping, in its own file because
-       tools/snapshot-dashboard-fallback.mjs runs the same function under Node
-       when it regenerates the embedded snapshot - so the live figures and the
-       snapshot can never be counted two different ways. Must load before
-       script.js. -->
-  <script src="dash-aggregate.js" defer></script>
-  <!-- The Medium callout's feed rules, in their own file for the same reason:
-       tools/snapshot-medium-fallback.mjs runs the same latestPosts() under Node
-       when it regenerates that list's snapshot, so the three on screen and the
-       three baked into the page are chosen one way. Must load before script.js. -->
-  <script src="medium-feed.js" defer></script>
-  <script src="glide-select.js" defer></script>
-  <script src="jelly-radio.js" defer></script>
-  <script src="rubber-segment.js" defer></script>
-  <script src="squish-switch.js" defer></script>
-  <script src="accordion-gallery.js" defer></script>
-  <!-- Every bottom script is deferred, in document order: they still run
-       before DOMContentLoaded and in the same sequence (dash-aggregate,
-       medium-feed, glide-select and github-activity all define globals that
-       script.js reads), but the parser no longer waits on any of them. -->
-  <script src="github-activity.js" defer></script>
-  <script src="analytics-chart.js" defer></script>
+  <!-- Only the header script and the page controller stay in the first paint's
+       path. The below-fold kits (their globals are named in site-contracts.js)
+       and home.js are loaded by script.js after the load event and an idle
+       moment, in the order below, so they no longer block the first paint. -->
   <script src="gooey-nav.js" defer></script>
-  <script src="time-undo.js" defer></script>
-  <script src="stepper.js" defer></script>
-  <script src="scroll-island.js" defer></script>
   <!-- Explicit names for the states the page already moves through. -->
-  <script src="state-machine.js" defer></script>
-  <script src="app-machines.js" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>

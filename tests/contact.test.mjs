@@ -28,6 +28,7 @@ const emailSurfaces = [
   "functions/_agent-docs.js",
   "tools/resume.html",
   "script.js",
+  "home.js",
   "tools/build-cv.mjs",
   "tools/build-projects.mjs",
   "tools/build-proof.mjs",
@@ -59,13 +60,13 @@ test("every mail link is built by the one builder", () => {
 });
 
 test("the copy button reads the address from the page, not a second copy", () => {
-  const script = read("script.js");
+  const script = read("home.js");
   assert.ok(script.includes("document.querySelector('.connect-email-addr')"));
   assert.ok(!script.includes(EMAIL), "script.js does not type the address again");
 });
 
 test("the copy button reports success only after a copy really succeeds", () => {
-  const script = read("script.js");
+  const script = read("home.js");
   const start = script.indexOf("const copyBtn = document.getElementById('copyEmail')");
   const end = script.indexOf("/* Live GitHub stats", start);
   assert.ok(start >= 0 && end > start, "the copy handler is present");

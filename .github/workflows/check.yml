@@ -39,6 +39,7 @@ jobs:
           node --check medium-feed.js
           node --check motion-init.js
           node --check script.js
+          node --check home.js
           node --check functions/api/medium.js
           node --check functions/api/contributions.js
           node --check functions/_middleware.js

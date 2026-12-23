@@ -13,12 +13,11 @@
  * control. A stored choice wins over the OS; with no stored choice the OS is
  * the default.
  *
- * Second job: flip the below-fold component stylesheets from print media to
- * all once the document is parsed. They download in parallel without blocking
- * first paint (the hero needs only style.css + gooey-nav.css), and an inline
- * onload handler would break the strict CSP - so the flip lives here, in a
- * same-origin file, on DOMContentLoaded. A scriptless visit never runs this
- * file and keeps the noscript copies instead.
+ * The below-fold component stylesheets stay on print media until the home
+ * loader in script.js flips them to all after the load event (an inline onload
+ * handler would break the strict CSP). This file is inlined in the head under
+ * its CSP hash so it costs no request before first paint. A scriptless visit
+ * never runs it and keeps the noscript copies instead.
  * ------------------------------------------------------------------------ */
 (function () {
   var KEY = 'ps-motion';
@@ -84,13 +83,4 @@
   var themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) themeMeta.setAttribute('content', theme === 'dark' ? '#12100c' : '#f6f5f1');
 
-  var flipAsyncCss = function () {
-    var sheets = document.querySelectorAll('link[data-async-css]');
-    for (var i = 0; i < sheets.length; i++) sheets[i].media = 'all';
-  };
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', flipAsyncCss);
-  } else {
-    flipAsyncCss();
-  }
 })();
