@@ -1,15 +1,10 @@
 {
-  "updatedOn": "2026-12-22",
-  "from": "2026-12-15",
-  "to": "2026-12-22",
+  "updatedOn": "2026-12-23",
+  "from": "2026-12-16",
+  "to": "2026-12-23",
   "allSites": {
     "name": "All sites",
     "days": [
-      {
-        "date": "2026-12-15",
-        "pageViews": 336,
-        "visits": 256
-      },
       {
         "date": "2026-12-16",
         "pageViews": 60,
@@ -32,23 +27,28 @@
       },
       {
         "date": "2026-12-20",
-        "pageViews": 739,
-        "visits": 723
+        "pageViews": 742,
+        "visits": 726
       },
       {
         "date": "2026-12-21",
-        "pageViews": 1462,
-        "visits": 698
+        "pageViews": 1461,
+        "visits": 696
       },
       {
         "date": "2026-12-22",
-        "pageViews": 1416,
-        "visits": 329
+        "pageViews": 2248,
+        "visits": 670
+      },
+      {
+        "date": "2026-12-23",
+        "pageViews": 69,
+        "visits": 48
       }
     ],
     "totals": {
-      "pageViews": 5386,
-      "visits": 3276
+      "pageViews": 5953,
+      "visits": 3410
     },
     "sitesWithData": 6,
     "sitesWithoutData": [
@@ -62,11 +62,6 @@
     "name": "Irish Visa Tracker",
     "host": "irishvisaupdatetracker.pages.dev",
     "days": [
-      {
-        "date": "2026-12-15",
-        "pageViews": 2,
-        "visits": 2
-      },
       {
         "date": "2026-12-16",
         "pageViews": 0,
@@ -94,18 +89,23 @@
       },
       {
         "date": "2026-12-21",
-        "pageViews": 790,
+        "pageViews": 791,
         "visits": 175
       },
       {
         "date": "2026-12-22",
-        "pageViews": 1325,
-        "visits": 272
+        "pageViews": 1697,
+        "visits": 399
+      },
+      {
+        "date": "2026-12-23",
+        "pageViews": 23,
+        "visits": 2
       }
     ],
     "totals": {
-      "pageViews": 2117,
-      "visits": 449
+      "pageViews": 2511,
+      "visits": 576
     },
     "hasData": true
   },
@@ -113,15 +113,15 @@
     {
       "name": "Content Tracking Dashboard",
       "host": "contenttrackerdashboard.pages.dev",
-      "pageViews": 818,
-      "visits": 762,
+      "pageViews": 806,
+      "visits": 751,
       "hasData": true
     },
     {
       "name": "CSNL Module Picker",
       "host": "ucdcsnlmodulepicker.pages.dev",
-      "pageViews": 417,
-      "visits": 394,
+      "pageViews": 890,
+      "visits": 633,
       "hasData": true
     },
     {
@@ -134,29 +134,29 @@
     {
       "name": "Irish Visa Tracker",
       "host": "irishvisaupdatetracker.pages.dev",
-      "pageViews": 2117,
-      "visits": 449,
+      "pageViews": 2511,
+      "visits": 576,
       "hasData": true
     },
     {
       "name": "Portfolio",
       "host": "parth-portfolio-wb.pages.dev",
-      "pageViews": 870,
-      "visits": 723,
+      "pageViews": 848,
+      "visits": 689,
       "hasData": true
     },
     {
       "name": "RBI Weekly Dashboard",
       "host": "rbiweeklydashboard.pages.dev",
-      "pageViews": 222,
-      "visits": 220,
+      "pageViews": 219,
+      "visits": 217,
       "hasData": true
     },
     {
       "name": "TerraLens",
       "host": "terralensearth.pages.dev",
-      "pageViews": 942,
-      "visits": 728,
+      "pageViews": 679,
+      "visits": 544,
       "hasData": true
     }
   ]
