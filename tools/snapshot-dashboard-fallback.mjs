@@ -5,13 +5,13 @@
  *
  * The portfolio's dashboard section reads the Content Tracking Dashboard's own
  * watchlist endpoint. When that read fails the section falls back to a snapshot
- * embedded in script.js, so the page still shows a dashboard instead of an empty
+ * embedded in home.js, so the page still shows a dashboard instead of an empty
  * card — and a snapshot is a frozen copy, which is exactly how a page ends up
  * quietly disagreeing with the dashboard it describes.
  *
  * This tool is the answer to that: it fetches the same endpoint the page fetches
  * and runs the same `buildLive()` the page runs (dash-aggregate.js), then writes
- * the result into the SNAPSHOT:START/END block of script.js. The snapshot is
+ * the result into the SNAPSHOT:START/END block of home.js. The snapshot is
  * therefore never hand-typed and never drifts in method — only in time, which is
  * what `taken` records. Re-run it whenever the store has moved on.
  *
@@ -32,7 +32,7 @@ const { buildLive } = aggregate;
 const FALLBACK_KEYS = contracts.fallback;
 
 const HERE = new URL('..', import.meta.url);
-const SCRIPT = new URL('script.js', HERE);
+const SCRIPT = new URL('home.js', HERE);
 const ENDPOINT = 'https://contenttrackerdashboard.pages.dev/.netlify/functions/watchlist';
 const START_MARK = '  /* SNAPSHOT:START */';
 const END_MARK = '  /* SNAPSHOT:END */';
@@ -41,7 +41,7 @@ const END_MARK = '  /* SNAPSHOT:END */';
  * Format a value as a JS literal: objects expand, arrays of numbers/strings stay
  * on one line. Plain JSON.stringify(…, null, 2) would print every month series
  * one number per line and turn a 60-line block into 240 — and this block lives
- * inside script.js, which every visitor downloads.
+ * inside home.js, which every visitor downloads after the page is usable.
  */
 function format(value, depth = 0) {
   const pad = '  '.repeat(depth);
@@ -59,7 +59,7 @@ function format(value, depth = 0) {
   return JSON.stringify(value);
 }
 
-/** The snapshot statement, indented to sit inside script.js's IIFE. */
+/** The snapshot statement, indented to sit inside home.js's IIFE. */
 function literal(built, taken) {
   for (const key of Object.values(FALLBACK_KEYS)) {
     if (key !== FALLBACK_KEYS.taken && !(key in built)) {
@@ -94,7 +94,7 @@ async function main() {
   const from = source.indexOf(START_MARK);
   const to = source.indexOf(END_MARK);
   if (from < 0 || to < 0 || to < from) {
-    console.error(`✗ ${START_MARK} / ${END_MARK} not found in script.js`);
+    console.error(`✗ ${START_MARK} / ${END_MARK} not found in home.js`);
     return 1;
   }
 
@@ -125,7 +125,7 @@ async function main() {
   const next = literal(built, taken);
   await writeFile(SCRIPT, source.slice(0, from + START_MARK.length) + '\n' + next + '\n' + source.slice(to));
   console.log(`✓ snapshot refreshed from the store — ${summary}`);
-  console.log('  written into script.js');
+  console.log('  written into home.js');
   return 0;
 }
 

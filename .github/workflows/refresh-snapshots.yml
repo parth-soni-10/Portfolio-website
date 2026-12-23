@@ -1,7 +1,7 @@
 name: Refresh from live sources
 
 # The figures on the site are copies of real sources: the project charts in
-# data/projects/, the dashboard snapshot in script.js, the Medium list in
+# data/projects/, the dashboard snapshot in home.js, the Medium list in
 # index.html, the analysis essay in analysis/index.html, and the generated
 # pages built from those figures. This workflow reads every source, writes only
 # files whose real values changed, rebuilds every generated file, checks the

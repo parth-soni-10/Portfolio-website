@@ -65,27 +65,34 @@ test("every module.exports shim publishes exactly the names site-contracts.js li
 });
 
 test("both sides of each shim read the contract, not the names it owns", () => {
-  const home = read("index.html");
-  const order = [...home.matchAll(/<script src="([^"]+)"/g)].map((match) => match[1]);
+  /* The home page no longer carries the below-fold kits as parser-time tags:
+     script.js loads them in dependency order after the load event, with
+     home.js last. The order is read from that loader list. */
+  const controller = read("script.js");
+  const listMatch = controller.match(/const KITS = \[([\s\S]*?)\];/);
+  assert.ok(listMatch, "script.js holds the kit loader list");
+  const order = [...listMatch[1].matchAll(/'([^']+)'/g)].map((match) => match[1].replace(/^\//, ""));
   const at = (name) => order.indexOf(name);
   assert.ok(at("site-contracts.js") >= 0, "the home page loads site-contracts.js");
   assert.ok(at("site-contracts.js") < at("dash-aggregate.js"), "the contract loads before dash-aggregate.js");
   assert.ok(at("site-contracts.js") < at("medium-feed.js"), "the contract loads before medium-feed.js");
-  assert.ok(at("dash-aggregate.js") < at("script.js"), "dash-aggregate.js loads before script.js");
-  assert.ok(at("medium-feed.js") < at("script.js"), "medium-feed.js loads before script.js");
+  assert.ok(at("dash-aggregate.js") < at("home.js"), "dash-aggregate.js loads before home.js");
+  assert.ok(at("medium-feed.js") < at("home.js"), "medium-feed.js loads before home.js");
+  assert.equal(at("home.js"), order.length - 1, "home.js runs last, after every kit");
+  assert.ok(controller.includes("window.addEventListener('load', idle"), "the kits load after the load event");
 
-  const script = read("script.js");
-  assert.ok(!/window\.(DashAggregate|MediumFeed)\b/.test(script), "script.js does not name the browser globals itself");
-  assert.ok(script.includes("window.SiteContracts"), "script.js reads the contract");
+  const script = read("script.js") + "\n" + read("home.js");
+  assert.ok(!/window\.(DashAggregate|MediumFeed)\b/.test(script), "script.js and home.js do not name the browser globals themselves");
+  assert.ok(script.includes("window.SiteContracts"), "the page behaviour reads the contract");
 
   const consumers = {
     "dash-aggregate.js": {
-      "script.js": ["buildLive", "MONTH_NAMES"],
+      "home.js": ["buildLive", "MONTH_NAMES"],
       "tools/refresh-charts.mjs": ["buildLive", "MONTH_NAMES"],
       "tools/snapshot-dashboard-fallback.mjs": ["buildLive"],
     },
     "medium-feed.js": {
-      "script.js": ["FEED_URL", "latestPosts"],
+      "home.js": ["FEED_URL", "latestPosts"],
       "functions/api/medium.js": ["FEED_SOURCE", "parseFeed"],
       "tools/snapshot-medium-fallback.mjs": ["FEED_SOURCE", "parseFeed", "latestPosts"],
     },
@@ -104,9 +111,9 @@ test("both sides of each shim read the contract, not the names it owns", () => {
 
 test("the FALLBACK keys come from site-contracts.js on both sides", () => {
   const keys = Object.values(contracts.fallback);
-  const script = read("script.js");
+  const script = read("script.js") + "\n" + read("home.js");
   const block = script.match(/\/\* SNAPSHOT:START \*\/([\s\S]*?)\/\* SNAPSHOT:END \*\//);
-  assert.ok(block, "script.js carries the SNAPSHOT block");
+  assert.ok(block, "home.js carries the SNAPSHOT block");
   const sandbox = browserContext();
   vm.runInContext(`${block[1]}\nglobalThis.__fallbackKeys = Object.keys(FALLBACK);`, sandbox);
   assert.deepEqual(plain(sandbox.__fallbackKeys), keys, "the committed FALLBACK object has exactly the contract keys");
