@@ -696,11 +696,14 @@
      straight away gets the sections filled; a visitor who only reads the first
      screen never pays for scripts they have not reached. */
   const waitForIntent = () => {
+    /* A deep link or restored scroll position means a below-fold section is
+       already wanted, so fill the page straight away. */
+    if (location.hash || window.scrollY > 0) { start(); return; }
     ['scroll', 'pointerdown', 'keydown', 'touchstart'].forEach((type) => {
       window.addEventListener(type, start, { once: true, passive: true });
     });
-    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2000 });
-    else setTimeout(start, 1200);
+    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 4000 });
+    else setTimeout(start, 2500);
   };
   if (document.readyState === 'complete') waitForIntent();
   else window.addEventListener('load', waitForIntent, { once: true });

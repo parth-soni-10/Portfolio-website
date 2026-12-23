@@ -78,7 +78,7 @@ test("the below-fold kits and home.js load after the load event, in dependency o
 
   assert.equal(kits[0], "/gooey-nav.js", "the header kit loads with the other kits, after first paint");
   assert.match(controller, /window\.addEventListener\('load', waitForIntent, \{ once: true \}\)/, "the loader waits for the load event");
-  assert.match(controller, /requestIdleCallback\(start, \{ timeout: 2000 \}\)/, "and for an idle moment");
+  assert.match(controller, /requestIdleCallback\(start, \{ timeout: 4000 \}\)/, "and for an idle moment");
   assert.match(controller, /\['scroll', 'pointerdown', 'keydown', 'touchstart'\]/, "or starts on the first visit signal");
   assert.match(controller, /script\.async = false/, "inserted scripts keep their order");
   assert.match(controller, /querySelectorAll\('link\[data-async-css\]'\)/, "the loader switches the async stylesheets on");
