@@ -284,15 +284,25 @@
    that has a chart, so the page paints at full speed and a visitor who leaves
    straight away never downloads it. */
 (function () {
-  if (!document.querySelector('[data-chart]')) return;
+  if (!document.querySelector('[data-chart]') && !document.querySelector('table.pc-table')) return;
   let started = false;
   const start = () => {
     if (started) return;
     started = true;
-    const script = document.createElement('script');
-    script.src = '/project-chart.js';
-    script.defer = true;
-    document.body.appendChild(script);
+    if (document.querySelector('[data-chart]')) {
+      const script = document.createElement('script');
+      script.src = '/project-chart.js';
+      script.defer = true;
+      document.body.appendChild(script);
+    }
+    // A project page that has the "Every value in the chart" table gets the
+    // same sortable headings as the home page's traffic tables.
+    if (document.querySelector('table.pc-table')) {
+      const tableKit = document.createElement('script');
+      tableKit.src = '/data-table.js';
+      tableKit.defer = true;
+      document.body.appendChild(tableKit);
+    }
   };
   const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 240));
   if (document.readyState === 'complete') idle();
@@ -694,6 +704,7 @@
     '/scroll-island.js',
     '/state-machine.js',
     '/app-machines.js',
+    '/data-table.js',
     '/home.js'
   ];
 

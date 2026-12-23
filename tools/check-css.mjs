@@ -46,7 +46,8 @@ built('glide-select.js builds the list', 'glide-select glide-select-native glide
 built('gooey-nav.js builds the nav pill', 'gn-blob gn-goo gn-on gn-svg gooey-nav is-instant is-stretch');
 built('jelly-radio.js builds the chips', 'jelly-radio jelly-radio__chip');
 built('rubber-segment.js builds the segments', 'rubber-segment rubber-segment__chip rubber-segment__thumb');
-built('scroll-island.js builds the island', 'si si-bar si-count si-dot si-empty si-glyph si-head si-item si-label si-list si-mark si-panel si-ring si-track si-trigger');
+built('scroll-island.js builds the island', 'si si-bar si-count si-dot si-empty si-glyph si-head si-item si-label si-list si-list-wrap si-mark si-panel si-pill si-ring si-track si-trigger');
+built('data-table.js builds the sortable headings', 'dt-sort dt-th');
 built('squish-switch.js builds the switch', 'on squish-switch squish-switch--bare squish-switch__input squish-switch__label squish-switch__thumb squish-switch__track');
 built('stepper.js builds the stepper', 'stp stp-btn stp-col stp-cur stp-d stp-digits stp-glyph stp-host stp-in-down stp-in-up stp-native stp-old stp-out-down stp-out-up stp-roll stp-sr stp-unit stp-value');
 built('time-undo.js builds the countdown', 'tu-btn tu-sr');

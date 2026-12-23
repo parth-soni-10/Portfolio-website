@@ -84,6 +84,7 @@ jobs:
           node --check time-undo.js
           node --check stepper.js
           node --check scroll-island.js
+          node --check data-table.js
           node --check functions/projects/ucd-policybot.js
 
       # A workflow is YAML, so nothing parses it until GitHub runs it: `Refresh

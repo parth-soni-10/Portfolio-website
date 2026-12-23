@@ -21,6 +21,8 @@ A single-page site about me and the tools I like to build: a data analyst and MS
 - The **dashboard preview** reads the Content Tracker's own store, so the two agree by construction
 - **Share previews** carry a branded card when the link is posted anywhere
 - **Self-hosted webfonts**, smooth scrolling, a mobile menu and calm, readable styling
+- **Sortable tables** - every traffic table and project chart table sorts by any heading from the keyboard: once for ascending, again for descending, a third time for the original order
+- **A single experience rail** - the roles sit on one timeline line with a node each, the traffic table rows turn a chevron when they open, and the sections overlay marks the current row with a sliding pill
 - **Agent-ready pages** - the home page and `/privacy` answer `Accept: text/markdown`, `/index.md` and `/privacy.md` always return Markdown, unknown paths return a Markdown 404, and [`llms.txt`](https://parth-portfolio-wb.pages.dev/llms.txt) says when to use the site
 - A real [privacy notice](https://parth-portfolio-wb.pages.dev/privacy) at a stable URL, linked from the footer
 

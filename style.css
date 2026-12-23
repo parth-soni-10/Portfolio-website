@@ -762,11 +762,34 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   white-space: nowrap;
 }
 
-.exp-timeline { display: flex; flex-direction: column; }
+/* The experience timeline is a rail with a node per role (the uispace Timeline
+   idea, rebuilt in this site's hairline and one orange): one line runs behind
+   both roles and the newest node is filled, so the two roles read as one
+   history rather than two stacked blocks. */
+.exp-timeline {
+  position: relative;
+  display: flex; flex-direction: column; gap: 44px;
+  padding-left: 30px;
+}
+.exp-timeline::before {
+  content: ""; position: absolute; left: 6px; top: 16px; bottom: 16px;
+  width: 2px; border-radius: 2px; background: var(--line);
+}
 .exp-block {
+  position: relative;
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr);
   gap: 40px;
+}
+.exp-block::before {
+  content: ""; position: absolute; left: -30px; top: 9px; z-index: 1;
+  width: 14px; height: 14px; box-sizing: border-box;
+  border: 2px solid var(--line-strong); border-radius: 50%;
+  background: var(--paper-raise);
+}
+.exp-block:first-child::before {
+  border-color: var(--accent); background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 .exp-meta { padding-top: 6px; }
 .exp-date {
@@ -800,7 +823,6 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   border: 1px solid var(--line); border-radius: 6px;
   padding: 4px 11px; background: var(--paper);
 }
-.exp-divider { height: 1px; background: var(--line); margin: 44px 0 44px 220px; }
 
 /* ===================== PROJECTS ===================== */
 .projects-section { border-top: 1px solid var(--line); }
@@ -1528,7 +1550,6 @@ body.is-splashing { overflow: hidden; }
   .dash-metrics { grid-template-columns: repeat(2, 1fr); }
   .dash-header { grid-template-columns: 1fr; gap: 16px; }
   .exp-block { grid-template-columns: 1fr; gap: 12px; }
-  .exp-divider { margin-left: 0; }
   .spot-wrap { grid-template-columns: 1fr; }
   .spot-index { border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; flex-wrap: wrap; }
   .spot-item { padding: 10px 14px; }
@@ -2046,8 +2067,21 @@ svg.icon {
 .traffic-details { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .traffic-details summary {
   cursor: pointer; min-height: 44px; padding: 11px 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  list-style: none;
   font-family: var(--data); font-size: 12.5px; color: var(--ink-soft);
 }
+.traffic-details summary::-webkit-details-marker { display: none; }
+/* The chevron turns when the table opens (the uispace Collapsible idea, as
+   plain CSS on the native <details>): a quiet affordance that the row is a
+   control, not a caption. */
+.traffic-details summary::after {
+  content: ""; flex: none; width: 7px; height: 7px; margin-right: 6px;
+  border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor;
+  transform: rotate(45deg) translateY(-1px);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.traffic-details[open] summary::after { transform: rotate(225deg) translateY(-1px); }
 .traffic-details summary:hover { color: var(--ink); }
 .traffic-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 .traffic-source {
@@ -2090,6 +2124,30 @@ svg.icon {
   display: block; margin-top: 1px;
   font-size: 11px; color: var(--ink-mute); font-variant-numeric: tabular-nums;
 }
+/* Sortable tables, enhanced by data-table.js (the uispace Data table idea). A
+   heading becomes a button that cycles ascending -> descending -> original
+   order, and the arrow shows which state it is in. The 44px hit box is padding
+   plus an equal negative margin, so the header row keeps its height while the
+   touch target does not shrink. */
+.tr-table thead th.dt-th,
+.pc-table thead th.dt-th { padding: 0; }
+.dt-sort {
+  display: flex; align-items: center; gap: 5px;
+  width: 100%; min-height: 44px; margin: -10px 0; padding: 10px 0;
+  background: none; border: 0; border-radius: 4px;
+  font: inherit; font-weight: 600; color: inherit; letter-spacing: inherit;
+  text-align: inherit; cursor: pointer;
+}
+.tr-table thead th:last-child .dt-sort,
+.pc-table thead th:last-child .dt-sort { justify-content: flex-end; padding-right: 0; }
+.dt-sort:hover { color: var(--ink); }
+.dt-sort::after {
+  content: "\2195"; flex: none; font-size: 11px; line-height: 1;
+  opacity: .5;
+}
+.dt-th[aria-sort="ascending"] .dt-sort::after { content: "\2191"; opacity: 1; color: var(--accent-deep); }
+.dt-th[aria-sort="descending"] .dt-sort::after { content: "\2193"; opacity: 1; color: var(--accent-deep); }
+
 @media (max-width: 900px) { .traffic-grid { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {
   .traffic { margin-top: 34px; padding-top: 24px; }
