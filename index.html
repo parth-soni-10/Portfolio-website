@@ -1734,11 +1734,11 @@
     </div>
   </footer>
 
-  <!-- Only the header script and the page controller stay in the first paint's
-       path. The below-fold kits (their globals are named in site-contracts.js)
-       and home.js are loaded by script.js after the load event and an idle
-       moment, in the order below, so they no longer block the first paint. -->
-  <script src="gooey-nav.js" defer></script>
+  <!-- Only the page controller stays as a script tag. The header kit, every
+       below-fold kit (their globals are named in site-contracts.js) and home.js
+       are loaded by script.js after the load event - on the first scroll or
+       input, or at the idle timeout - so nothing else competes with the first
+       paint on a phone. -->
   <!-- Explicit names for the states the page already moves through. -->
   <script src="script.js" defer></script>
 </body>
