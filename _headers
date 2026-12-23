@@ -10,7 +10,7 @@
 # index.html explains what each origin is for. All assets are self-hosted
 # (including the icon-subset webfonts), and the two runtime reads that used to be
 # third-party hosts — the Medium feed and the contributions calendar — now go to
-# this site's own Functions (/api/medium, /api/contributions) instead, so they need
+# this site's own Functions (/api/medium, /api/contributions, /api/traffic) instead, so they need
 # no origin here. What is left in connect-src is what the browser itself must
 # reach: the GitHub profile API, the Content Tracking Dashboard's own watchlist
 # endpoint, and Cloudflare Web Analytics' reporting endpoint (its beacon script

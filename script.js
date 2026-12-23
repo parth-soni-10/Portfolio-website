@@ -321,6 +321,27 @@
 })();
 
 
+/* ── WEEKLY TRAFFIC CHARTS ────────────────────────── */
+/* The two weekly charts read this site's own /api/traffic Function, which
+   holds the Cloudflare token server-side. The drawing code loads after the
+   load event, like the daily charts, so it is not in the first paint's path. */
+(function () {
+  if (!document.querySelector('[data-weekly-chart]')) return;
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    const script = document.createElement('script');
+    script.src = '/weekly-chart.js';
+    script.defer = true;
+    document.body.appendChild(script);
+  };
+  const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 240));
+  if (document.readyState === 'complete') idle();
+  else window.addEventListener('load', idle);
+})();
+
+
 /* ── SYMBIOTE THEME SWITCH ─────────────────────────── */
 /* Light is the default. A stored choice (ps-theme) or the header toggle turns
    the warm paper palette into its dark counterpart. When motion is allowed and
