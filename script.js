@@ -702,8 +702,7 @@
     ['scroll', 'pointerdown', 'keydown', 'touchstart'].forEach((type) => {
       window.addEventListener(type, start, { once: true, passive: true });
     });
-    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 4000 });
-    else setTimeout(start, 2500);
+    setTimeout(start, 4000);
   };
   if (document.readyState === 'complete') waitForIntent();
   else window.addEventListener('load', waitForIntent, { once: true });
