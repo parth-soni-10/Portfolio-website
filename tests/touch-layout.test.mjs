@@ -169,3 +169,13 @@ test("every home-page tap target keeps a 44px box", () => {
   has(css, ".footer-copy a", /padding:\s*15px 1px/, "grows its hit box");
   has(css, ".footer-copy a", /margin:\s*-15px 0/, "gives the extra padding back to the layout");
 });
+
+test("the traffic table summaries keep a 44px tap box", () => {
+  const css = read("style.css");
+  const summary = declarations(css, ".traffic-details summary");
+  assert.ok(summary, ".traffic-details summary has a rule");
+  assert.match(summary, /min-height:\s*44px/, "is at least 44px tall");
+  assert.match(summary, /padding:\s*11px 0/, "grows the hit box by padding, not a bigger box around the whole row only");
+  assert.match(summary, /font-size:\s*12\.5px/, "keeps the 12.5px label size");
+  assert.match(summary, /color:\s*var\(--ink-soft\)/, "keeps the soft ink colour");
+});
