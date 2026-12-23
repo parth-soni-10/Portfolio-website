@@ -210,6 +210,7 @@ test("data/traffic.json is a small real-data file the charts can read", () => {
     assert.equal(series.days.length, WINDOW_DAYS, `${key}: eight days`);
     assert.deepEqual(series.days.map((day) => day.date), windowDays(data.updatedOn), `${key}: the eight dates in order`);
     for (const day of series.days) {
+      assert.deepEqual(Object.keys(day).sort(), ["date", "pageViews", "visits"], `${key} ${day.date}: only the fields the data has`);
       for (const field of ["pageViews", "visits"]) {
         assert.equal(typeof day[field], "number", `${key} ${day.date}: ${field} is a number`);
         assert.ok(Number.isFinite(day[field]) && day[field] >= 0, `${key} ${day.date}: ${field} is finite and not negative`);
@@ -230,6 +231,7 @@ test("data/traffic.json is a small real-data file the charts can read", () => {
   assert.ok(data.sites.find((site) => site.host === IRISH_VISA_HOST), "the Irish Visa Tracker is in the site list");
   const text = read(path);
   assert.ok(!/site_token|Bearer |cfut_|gho_/i.test(text), "no token or credential is in the traffic file");
+  assert.ok(!/click/i.test(text), "the traffic file carries no click figure, because Cloudflare has none");
 });
 
 test("the home page reads only the static traffic file and never calls Cloudflare", () => {
@@ -239,8 +241,12 @@ test("the home page reads only the static traffic file and never calls Cloudflar
 
   assert.match(home, /data-traffic-chart="allSites"/);
   assert.match(home, /data-traffic-chart="irishVisa"/);
-  assert.ok(home.includes("Traffic this week"));
+  assert.ok(home.includes("Traffic, day by day"));
   assert.ok(home.includes("data/traffic.json"), "the source line names the file");
+  assert.ok(home.includes("08:00 Dublin time"), "the source line says when the file is refreshed");
+  assert.ok(home.includes("no click count"), "the page says plainly that Cloudflare has no clicks");
+  assert.match(chart, /vs yesterday/, "the chart shows the change from the previous day");
+  assert.match(chart, /tr-delta/, "the table shows the change from the previous day");
   assert.match(script, /script\.src = '\/traffic-chart\.js'/);
   assert.match(script, /window\.addEventListener\('load', idle\)/);
   assert.match(chart, /fetch\(SOURCE, \{ credentials: 'same-origin', cache: 'no-store' \}\)/);
@@ -254,11 +260,17 @@ test("the home page reads only the static traffic file and never calls Cloudflar
   assert.ok(routes.exclude.includes("/data/traffic.json"), "the middleware is kept off the static traffic file");
 });
 
-test("the traffic refresh workflow is scheduled weekly, uses repo secrets and commits as Parth Soni", () => {
+test("the traffic refresh workflow runs once a day at 08:00 Dublin time, uses repo secrets and commits as Parth Soni", () => {
   const workflow = read(".github/workflows/refresh-traffic.yml");
+  assert.match(workflow, /^name: Refresh daily traffic$/m);
   const crons = [...workflow.matchAll(/cron:\s*["']([^"']+)["']/g)].map((match) => match[1].trim());
-  assert.equal(crons.length, 1, "one schedule");
-  assert.equal(crons[0].split(/\s+/).length, 5, "a five-field cron");
+  assert.deepEqual(crons, ["0 7 * * *", "0 8 * * *"], "07:00 UTC is 08:00 IST in summer; 08:00 UTC is 08:00 GMT in winter");
+  for (const cron of crons) assert.equal(cron.split(/\s+/).length, 5, "a five-field cron in UTC");
+  assert.match(workflow, /TZ=Europe\/Dublin date '\+%Y-%m-%d %H:%M %Z'/);
+  assert.ok(workflow.includes('[ "$(TZ=Europe/Dublin date +%H)" = "08" ]'), "the gate continues only in the 08:00 hour in Dublin");
+  assert.match(workflow, /github\.event_name.*workflow_dispatch/, "manual runs continue at any time");
+  assert.match(workflow, /if: needs\.gate\.outputs\.run == 'true'/);
+  assert.doesNotMatch(workflow.split("\n").filter((line) => !/^\s*#/.test(line)).join("\n"), /weekly/i, "the refresh is daily now");
   assert.match(workflow, /workflow_dispatch:\s*\{\}/, "manual runs are enabled");
   assert.match(workflow, /permissions:\s*\n\s*contents:\s*write/);
   assert.match(workflow, /CLOUDFLARE_API_TOKEN:\s*\$\{\{\s*secrets\.CLOUDFLARE_API_TOKEN\s*\}\}/);

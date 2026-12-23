@@ -452,9 +452,10 @@ async function main() {
       `${calMs} ms: ${calendar.cells} cells (${calendar.shaded} shaded), ${calendar.months} month labels`,
     );
 
-    /* 7a. The two weekly traffic charts read the site's own traffic file,
-       draw both series and keep every value in a table. No request may go to
-       the Cloudflare API from the browser. */
+    /* 7a. The two daily traffic charts read the site's own traffic file,
+       draw both series, show each day's change against the previous day and
+       keep every value in a table. No request may go to the Cloudflare API
+       from the browser. */
     await evaluate("document.getElementById('traffic').scrollIntoView({ block: 'start' })");
     const trafficMs = await waitFor(
       "(() => { const c = document.querySelectorAll('[data-traffic-chart]'); return c.length === 2 && [...c].every(f => f.dataset.trafficReady === '1'); })()",
@@ -468,6 +469,8 @@ async function main() {
         cards: cards.length,
         bars: cards.map(f => f.querySelectorAll('.tr-bar').length),
         rows: cards.map(f => f.querySelectorAll('.tr-table tbody tr').length),
+        deltas: cards.map(f => f.querySelectorAll('.tr-table .tr-delta').length),
+        headers: cards.map(f => [...f.querySelectorAll('.tr-table thead th')].map(th => th.textContent).join('|')),
         reads: cards.map(f => (f.querySelector('[data-traffic-read]') || {}).textContent || ''),
         headline: (cards[0].querySelector('[data-traffic-headline]') || {}).textContent || '',
         allDays: json ? json.allSites.days.length : 0,
@@ -478,9 +481,12 @@ async function main() {
     record(
       'traffic charts draw from the static JSON',
       traffic.cards === 2 && traffic.bars.every((n) => n >= 16) && traffic.rows.every((n) => n === traffic.allDays)
+        && traffic.deltas.every((n) => n === traffic.allDays * 2) && traffic.headers.every((h) => !/click/i.test(h))
         && traffic.headline.includes(traffic.allPv) && /page views/.test(traffic.reads[0]) && /visits/.test(traffic.reads[0])
-        && /page views/.test(traffic.reads[1]) && /visits/.test(traffic.reads[1]) && traffic.external.length === 0,
-      `${trafficMs} ms: bars ${traffic.bars.join('/')}, tables ${traffic.rows.join('/')} rows, headline \"${traffic.headline.trim()}\", Cloudflare API calls=${traffic.external.length}`,
+        && /vs yesterday|no change/.test(traffic.reads[0])
+        && /page views/.test(traffic.reads[1]) && /visits/.test(traffic.reads[1])
+        && /vs yesterday|no change/.test(traffic.reads[1]) && traffic.external.length === 0,
+      `${trafficMs} ms: bars ${traffic.bars.join('/')}, tables ${traffic.rows.join('/')} rows, change cells ${traffic.deltas.join('/')}, headline \"${traffic.headline.trim()}\", Cloudflare API calls=${traffic.external.length}`,
     );
 
     /* 8. Each inner page whose skip link targets #main: Tab once from the top,

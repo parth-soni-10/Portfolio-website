@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Refresh the weekly traffic file the home page charts read.
+ * Refresh the daily traffic file the home page charts read.
  *
  *   node tools/refresh-traffic.mjs [--check]
  *

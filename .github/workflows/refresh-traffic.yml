@@ -1,15 +1,25 @@
-name: Refresh weekly traffic
+name: Refresh daily traffic
 
 # The home page's two traffic charts read data/traffic.json, written from the
 # Cloudflare Web Analytics GraphQL API by tools/refresh-traffic.mjs. The read
 # needs a read-only Cloudflare token, so it cannot run in a pull-request check;
-# this job refreshes the file once a week and commits it as Parth Soni only
-# when the figures have moved. The push uses the job's own token, so it does
-# not start Check or Live - the check steps below are the judge.
+# this job refreshes the file every day at 08:00 Dublin time and commits it as
+# Parth Soni only when the figures have moved. The push uses the job's own
+# token, so it does not start Check or Live - the check steps below are the
+# judge.
+#
+# GitHub cron is UTC, and Dublin changes its offset twice a year: winter (GMT)
+# is UTC+0 and summer (IST) is UTC+1. Two UTC slots cover both - 07:00 UTC is
+# 08:00 IST and 08:00 UTC is 08:00 GMT - and the gate job lets only a run that
+# starts in the 08:00 hour in Europe/Dublin refresh the file. So one run a day
+# does the work at 08:00 Dublin time, in both seasons.
 
 on:
   schedule:
-    - cron: "27 6 * * 1" # Monday 06:27 UTC
+    # 07:00 UTC = 08:00 Irish Standard Time (late March to late October)
+    - cron: "0 7 * * *"
+    # 08:00 UTC = 08:00 Greenwich Mean Time (late October to late March)
+    - cron: "0 8 * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -22,7 +32,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The season decides which UTC slot is 08:00 in Dublin. The other slot stops
+  # here without reading Cloudflare or committing anything. A manual
+  # workflow_dispatch run always continues.
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.dublin.outputs.run }}
+    steps:
+      - name: Continue only at 08:00 Dublin time
+        id: dublin
+        run: |
+          now="$(TZ=Europe/Dublin date '+%Y-%m-%d %H:%M %Z')"
+          echo "Dublin time now: $now"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(TZ=Europe/Dublin date +%H)" = "08" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "08:00 in Dublin (or a manual run): refreshing the traffic file."
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Not 08:00 in Dublin ($now): this UTC slot exits early."
+            echo "::notice title=Not 08:00 in Dublin::This slot fired at $now in Dublin. Only the 08:00 Dublin slot refreshes data/traffic.json."
+          fi
+
   traffic:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repo
@@ -39,7 +73,7 @@ jobs:
       # process. The script fetches the RUM site list first and reads the tags
       # from it, then asks the account-level page-load dataset for the last
       # seven full UTC days plus today.
-      - name: Refresh the weekly traffic file from Cloudflare Web Analytics
+      - name: Refresh the daily traffic file from Cloudflare Web Analytics
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -60,7 +94,7 @@ jobs:
           git add -u
           if git diff --cached --quiet; then
             echo "Nothing to change: data/traffic.json already matched Cloudflare Web Analytics, so this run committed nothing."
-            echo "::notice title=Nothing to refresh::The weekly traffic file already matched Cloudflare Web Analytics. This run changed nothing and committed nothing."
+            echo "::notice title=Nothing to refresh::The daily traffic file already matched Cloudflare Web Analytics. This run changed nothing and committed nothing."
             {
               echo "### Refresh traffic: nothing to change"
               echo
@@ -68,7 +102,7 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          git commit -m "chore: refresh weekly site traffic from Cloudflare Web Analytics"
+          git commit -m "chore: refresh daily site traffic from Cloudflare Web Analytics"
           # A manual push can land on main while this run is fetching. Rebase
           # this single commit onto origin/main, then retry once on a race.
           git pull --rebase origin main && git push || \

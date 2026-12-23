@@ -1977,8 +1977,8 @@ svg.icon {
   .pc-headline b { font-size: 18px; }
 }
 
-/* ===================== WEEKLY TRAFFIC CHARTS ===================== */
-/* Two weekly traffic charts from Cloudflare Web Analytics, in the #built
+/* ===================== DAILY TRAFFIC CHARTS ===================== */
+/* Two daily traffic charts from Cloudflare Web Analytics, in the #built
    section beside the live sites they count. The data file is static JSON;
    traffic-chart.js draws the grouped bars after load. One card per chart on
    desktop, one column on a phone, and every label is at least 11.5px in a
@@ -2080,6 +2080,10 @@ svg.icon {
 .tr-table thead th { border-top: 0; font-weight: 600; color: var(--ink-mute); }
 .tr-table thead th:last-child { text-align: right; }
 .tr-table td { text-align: right; padding-right: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tr-table .tr-delta {
+  display: block; margin-top: 1px;
+  font-size: 11px; color: var(--ink-mute); font-variant-numeric: tabular-nums;
+}
 @media (max-width: 900px) { .traffic-grid { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {
   .traffic { margin-top: 34px; padding-top: 24px; }

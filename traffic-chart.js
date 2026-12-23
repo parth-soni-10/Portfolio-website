@@ -1,4 +1,4 @@
-/* Weekly traffic charts - page views and visits per day, from the site's own
+/* Daily traffic charts - page views and visits per day, from the site's own
  * build-time traffic file.
  *
  *   <figure class="traffic-card" data-traffic-chart="allSites"> ... </figure>
@@ -8,9 +8,11 @@
  * that same-origin file: no API call and no key reach the browser.
  *
  * Bars are grouped by day: page views beside visits. Hover, tap and the arrow
- * keys move one cursor and print the same sentence in .traffic-read. The table
- * of every value is a real <table> inside the figure's <details>, so a screen
- * reader can read the whole series without walking the bars.
+ * keys move one cursor and print the same sentence in .traffic-read, with the
+ * change against the previous day. The table of every value is a real <table>
+ * inside the figure's <details>, with the same change in each cell, so a
+ * screen reader can read the whole series without walking the bars. The
+ * Cloudflare data has no click count, so the chart shows none.
  *
  * A failed read says so in the card and shows no numbers: a missing file is
  * never turned into a zero.
@@ -122,8 +124,31 @@
 
   const tickText = (value) => (Number.isInteger(value) ? num(value) : value.toFixed(1));
 
-  function sentence(point, partDay) {
-    return `${shortDay(point.date)}${partDay ? ' (part-day)' : ''}: ${num(point.pageViews)} page views and ${num(point.visits)} visits.`;
+  const signed = (value) => (value > 0 ? `+${num(value)}` : `\u2212${num(Math.abs(value))}`);
+
+  /* The change against the previous day in the window, or null when this is
+     the first day and there is no earlier day to compare with. */
+  function change(current, previous, label) {
+    if (previous == null) return null;
+    const diff = current - previous;
+    return diff === 0 ? `no change in ${label}` : `${signed(diff)} ${label} vs yesterday`;
+  }
+
+  /* The change alone, for a table cell whose column already names the metric. */
+  function changeCell(current, previous) {
+    if (previous == null) return '\u2014';
+    const diff = current - previous;
+    return diff === 0 ? 'no change' : `${signed(diff)} vs yesterday`;
+  }
+
+  function sentence(point, index, points, partDay) {
+    const day = `${shortDay(point.date)}${partDay ? ' (part-day)' : ''}`;
+    const previous = index > 0 ? points[index - 1] : null;
+    const pv = change(point.pageViews, previous && previous.pageViews, 'page views');
+    const visits = change(point.visits, previous && previous.visits, 'visits');
+    const pvText = pv ? ` (${pv})` : '';
+    const visitsText = visits ? ` (${visits})` : '';
+    return `${day}: ${num(point.pageViews)} page views${pvText} and ${num(point.visits)} visits${visitsText}.`;
   }
 
   function draw(fig, key, data, enter) {
@@ -224,7 +249,7 @@
         pair[0].classList.toggle('is-on', i === at);
         pair[1].classList.toggle('is-on', i === at);
       });
-      read.textContent = `${sentence(point, point.date === data.to)}`;
+      read.textContent = sentence(point, at, points, point.date === data.to);
     }
 
     function rest() {
@@ -233,8 +258,9 @@
         pair[0].classList.remove('is-on');
         pair[1].classList.remove('is-on');
       });
-      const last = points[points.length - 1];
-      read.textContent = `Latest \u00b7 ${sentence(last, last.date === data.to)}`;
+      const lastIndex = points.length - 1;
+      const last = points[lastIndex];
+      read.textContent = `Latest \u00b7 ${sentence(last, lastIndex, points, last.date === data.to)}`;
     }
 
     const indexAt = (clientX) => {
@@ -302,20 +328,25 @@
     const old = details.querySelector('table');
     if (old) old.remove();
     const table = el('table', 'tr-table');
-    table.appendChild(el('caption', null, `${series.name} by day`));
+    table.appendChild(el('caption', null, `${series.name} by day. Change is against the previous day; the first day has no earlier day in this window.`));
     const head = document.createElement('thead');
     const headRow = document.createElement('tr');
     ['Day', 'Page views', 'Visits'].forEach((label) => headRow.appendChild(el('th', null, label)));
     head.appendChild(headRow);
     table.appendChild(head);
     const body = document.createElement('tbody');
-    series.days.forEach((day) => {
+    series.days.forEach((day, index) => {
+      const previous = index > 0 ? series.days[index - 1] : null;
       const row = document.createElement('tr');
       const date = el('th', null, longDay(day.date));
       date.setAttribute('scope', 'row');
       row.appendChild(date);
-      row.appendChild(el('td', null, num(day.pageViews)));
-      row.appendChild(el('td', null, num(day.visits)));
+      const pvCell = el('td', null, num(day.pageViews));
+      pvCell.appendChild(el('span', 'tr-delta', changeCell(day.pageViews, previous && previous.pageViews)));
+      row.appendChild(pvCell);
+      const visitsCell = el('td', null, num(day.visits));
+      visitsCell.appendChild(el('span', 'tr-delta', changeCell(day.visits, previous && previous.visits)));
+      row.appendChild(visitsCell);
       body.appendChild(row);
     });
     table.appendChild(body);
