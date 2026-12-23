@@ -657,6 +657,7 @@
      and home.js reads the kits' globals when it runs last. async=false keeps
      inserted scripts executing in this exact order. */
   const KITS = [
+    '/gooey-nav.js',
     '/site-contracts.js',
     '/dash-aggregate.js',
     '/medium-feed.js',
@@ -690,7 +691,17 @@
     });
   };
 
-  const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 900 }) : setTimeout(start, 200));
-  if (document.readyState === 'complete') idle();
-  else window.addEventListener('load', idle, { once: true });
+  /* After load, start on the first real visit signal (scroll, tap, key) or
+     after a quiet idle stretch, whichever comes first. A visitor who scrolls
+     straight away gets the sections filled; a visitor who only reads the first
+     screen never pays for scripts they have not reached. */
+  const waitForIntent = () => {
+    ['scroll', 'pointerdown', 'keydown', 'touchstart'].forEach((type) => {
+      window.addEventListener(type, start, { once: true, passive: true });
+    });
+    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2000 });
+    else setTimeout(start, 1200);
+  };
+  if (document.readyState === 'complete') waitForIntent();
+  else window.addEventListener('load', waitForIntent, { once: true });
 })();

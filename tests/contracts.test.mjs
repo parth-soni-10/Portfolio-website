@@ -79,7 +79,7 @@ test("both sides of each shim read the contract, not the names it owns", () => {
   assert.ok(at("dash-aggregate.js") < at("home.js"), "dash-aggregate.js loads before home.js");
   assert.ok(at("medium-feed.js") < at("home.js"), "medium-feed.js loads before home.js");
   assert.equal(at("home.js"), order.length - 1, "home.js runs last, after every kit");
-  assert.ok(controller.includes("window.addEventListener('load', idle"), "the kits load after the load event");
+  assert.ok(controller.includes("window.addEventListener('load', waitForIntent"), "the kits load after the load event");
 
   const script = read("script.js") + "\n" + read("home.js");
   assert.ok(!/window\.(DashAggregate|MediumFeed)\b/.test(script), "script.js and home.js do not name the browser globals themselves");

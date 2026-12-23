@@ -55,7 +55,7 @@ test("the first paint has one blocking stylesheet and no parser-blocking externa
   assert.equal(html.match(/<link rel="stylesheet" href="gooey-nav\.css"/), null, "gooey-nav.css is no longer an external blocking link");
   const bottom = html.slice(html.indexOf("</main>"));
   const external = [...bottom.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(external, ["gooey-nav.js", "script.js"], "only the header kit and the page controller stay as tags");
+  assert.deepEqual(external, ["script.js"], "only the page controller stays as a script tag");
 });
 
 test("the below-fold kits and home.js load after the load event, in dependency order", () => {
@@ -76,8 +76,10 @@ test("the below-fold kits and home.js load after the load event, in dependency o
   assert.ok(kits.indexOf("/dash-aggregate.js") < kits.indexOf("/home.js"));
   assert.ok(kits.indexOf("/medium-feed.js") < kits.indexOf("/home.js"));
 
-  assert.match(controller, /window\.addEventListener\('load', idle, \{ once: true \}\)/, "the loader waits for the load event");
-  assert.match(controller, /requestIdleCallback\(start, \{ timeout: 900 \}\)/, "and for an idle moment");
+  assert.equal(kits[0], "/gooey-nav.js", "the header kit loads with the other kits, after first paint");
+  assert.match(controller, /window\.addEventListener\('load', waitForIntent, \{ once: true \}\)/, "the loader waits for the load event");
+  assert.match(controller, /requestIdleCallback\(start, \{ timeout: 2000 \}\)/, "and for an idle moment");
+  assert.match(controller, /\['scroll', 'pointerdown', 'keydown', 'touchstart'\]/, "or starts on the first visit signal");
   assert.match(controller, /script\.async = false/, "inserted scripts keep their order");
   assert.match(controller, /querySelectorAll\('link\[data-async-css\]'\)/, "the loader switches the async stylesheets on");
   assert.match(controller, /sheet\.media = 'all'/, "the async stylesheets become live");
