@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { onRequestGet as contributions } from "../functions/api/contributions.js";
 import { onRequestGet as medium } from "../functions/api/medium.js";
+import { onRequestGet as traffic } from "../functions/api/traffic.js";
 
 async function withUpstream({ fetchImpl, match = async () => null }, fn) {
   const previousFetch = Object.getOwnPropertyDescriptor(globalThis, "fetch");
@@ -34,7 +35,7 @@ async function withUpstream({ fetchImpl, match = async () => null }, fn) {
   }
 }
 
-for (const [name, handler] of [["contributions", contributions], ["medium", medium]]) {
+for (const [name, handler] of [["contributions", contributions], ["medium", medium], ["traffic", traffic]]) {
   test(`${name} reapplies noindex to an entry cached before the header contract`, async () => {
     const previous = Object.getOwnPropertyDescriptor(globalThis, "caches");
     const cached = new Response('{"cached":true}', {
@@ -136,8 +137,8 @@ test("medium stops retrying a non-transient upstream error and answers its statu
   );
 });
 
-test("both Functions give a slow upstream an 8 second abort signal and answer no-store 502", async () => {
-  for (const [name, handler] of [["contributions", contributions], ["medium", medium]]) {
+test("each API Function gives a slow upstream an 8 second abort signal and answers no-store 502", async () => {
+  for (const [name, handler] of [["contributions", contributions], ["medium", medium], ["traffic", traffic]]) {
     await withUpstream(
       {
         fetchImpl: async (_url, options) => {
@@ -146,7 +147,10 @@ test("both Functions give a slow upstream an 8 second abort signal and answer no
         },
       },
       async (state) => {
-        const response = await handler({ waitUntil() {} });
+        const response = await handler({
+          waitUntil() {},
+          env: { CLOUDFLARE_API_TOKEN: "test-token", CLOUDFLARE_ACCOUNT_ID: "a".repeat(32) },
+        });
         assert.equal(response.status, 502, `${name}: timeout is a 502`);
         assert.equal(response.headers.get("cache-control"), "no-store", `${name}: no-store on timeout`);
         assert.equal(response.headers.get("x-robots-tag"), "noindex", `${name}: noindex on timeout`);

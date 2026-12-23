@@ -26,4 +26,4 @@ A single-page site about me and the tools I like to build: a data analyst and MS
 
 ## Built with
 
-Plain **HTML, CSS and JavaScript** - no frameworks and no bundler, and no runtime dependencies - plus small **Node tools** in `tools/` that generate the project pages, the proof sheet and `cv.pdf`, two small **Cloudflare Pages Functions** that stand in for the third-party hosts the live sections would otherwise call, and one middleware that negotiates Markdown. Tests run with `node --test tests/*.test.mjs`.
+Plain **HTML, CSS and JavaScript** - no frameworks and no bundler, and no runtime dependencies - plus small **Node tools** in `tools/` that generate the project pages, the proof sheet and `cv.pdf`, three small **Cloudflare Pages Functions** that stand in for the third-party hosts the live sections would otherwise call, and one middleware that negotiates Markdown. Tests run with `node --test tests/*.test.mjs`.

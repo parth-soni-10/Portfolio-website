@@ -42,6 +42,7 @@ jobs:
           node --check home.js
           node --check functions/api/medium.js
           node --check functions/api/contributions.js
+          node --check functions/api/traffic.js
           node --check functions/_middleware.js
           node --check functions/_agent-docs.js
           node --check tools/snapshot-dashboard-fallback.mjs
@@ -54,6 +55,7 @@ jobs:
           node --check tools/build-proof.mjs
           node --check project-chart.js
           node --check traffic-chart.js
+          node --check weekly-chart.js
           node --check tools/check-css.mjs
           node --check tools/check-internal-links.mjs
           node --check tools/check-headers.mjs

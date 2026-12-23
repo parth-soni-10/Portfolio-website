@@ -1977,12 +1977,14 @@ svg.icon {
   .pc-headline b { font-size: 18px; }
 }
 
-/* ===================== DAILY TRAFFIC CHARTS ===================== */
-/* Two daily traffic charts from Cloudflare Web Analytics, in the #built
-   section beside the live sites they count. The data file is static JSON;
-   traffic-chart.js draws the grouped bars after load. One card per chart on
-   desktop, one column on a phone, and every label is at least 11.5px in a
-   viewBox drawn at the card's real width, so nothing scrolls sideways. */
+/* ===================== TRAFFIC CHARTS ===================== */
+/* Daily and weekly traffic charts from Cloudflare Web Analytics, in the
+   #built section beside the live sites they count. The daily cards read the
+   static data file; the weekly cards read the site's own /api/traffic
+   Function. traffic-chart.js and weekly-chart.js draw the grouped bars after
+   load. One card per chart on desktop, one column on a phone, and every label
+   is at least 11.5px in a viewBox drawn at the card's real width, so nothing
+   scrolls sideways. */
 .traffic { margin-top: 42px; padding-top: 30px; border-top: 1px solid var(--line); }
 .traffic-head {
   display: flex; align-items: flex-end; justify-content: space-between;
@@ -2004,6 +2006,8 @@ svg.icon {
 .traffic-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
 .traffic-key-pv { background: var(--accent); }
 .traffic-key-visits { background: var(--ink-soft); }
+.traffic-key-partial { background: var(--ink-soft); opacity: .5; }
+.traffic-weekly { margin-top: 38px; padding-top: 28px; border-top: 1px solid var(--line); }
 .traffic-grid {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
@@ -2061,6 +2065,8 @@ svg.icon {
 .tr-visits { fill: var(--ink-soft); }
 .tr-bar.is-on.tr-pv { fill: var(--accent-deep); }
 .tr-bar.is-on.tr-visits { fill: var(--ink); }
+/* The week still in progress: lighter, and the note says why. */
+.tr-bar.is-partial { opacity: .5; }
 .tr-enter .tr-bar {
   transform-box: fill-box; transform-origin: bottom;
   animation: tr-bar-grow .6s var(--ease-out) both;
@@ -2087,6 +2093,7 @@ svg.icon {
 @media (max-width: 900px) { .traffic-grid { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {
   .traffic { margin-top: 34px; padding-top: 24px; }
+  .traffic-weekly { margin-top: 28px; padding-top: 22px; }
   .traffic-card { padding: 14px 12px 12px; }
   .traffic-title { font-size: 15.5px; }
   .traffic-headline b { font-size: 17px; }

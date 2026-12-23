@@ -1453,6 +1453,55 @@
           </figure>
         </div>
         <p class="traffic-source">Source: Cloudflare Web Analytics, account-level RUM page loads, fetched each day by a scheduled job at 08:00 Dublin time; the browser reads only <code>data/traffic.json</code>.<span data-traffic-updated></span></p>
+
+        <!-- Two weekly traffic charts from Cloudflare Web Analytics, week on
+             week. The page reads this site's own /api/traffic Function, which
+             asks the Cloudflare GraphQL Analytics API server-side with the
+             account's token kept as a Pages secret; no token reaches the
+             browser. weekly-chart.js draws both figures after the load
+             event. -->
+        <div class="traffic-weekly" id="traffic-weekly">
+          <div class="traffic-head">
+            <div>
+              <h3 class="traffic-h3" id="weeklyHeading">Traffic, week by week</h3>
+              <p class="traffic-intro">Page views and visits week on week (Monday to Sunday, UTC) for every site with Cloudflare Web Analytics on, and for Irish Visa Tracker on its own. Page views count every page load; visits count page views that start from another site or a direct link. The week in progress covers the days received so far.</p>
+            </div>
+            <ul class="traffic-legend" aria-label="Chart colours">
+              <li><span class="traffic-key traffic-key-pv" aria-hidden="true"></span>Page views</li>
+              <li><span class="traffic-key traffic-key-visits" aria-hidden="true"></span>Visits</li>
+              <li><span class="traffic-key traffic-key-partial" aria-hidden="true"></span>Week in progress</li>
+            </ul>
+          </div>
+          <div class="traffic-grid">
+            <figure class="traffic-card" data-weekly-chart="allSites">
+              <figcaption class="traffic-cap">
+                <span class="traffic-title">All sites, week by week</span>
+                <span class="traffic-range" data-weekly-range></span>
+              </figcaption>
+              <p class="traffic-headline" data-weekly-headline>Loading traffic&hellip;</p>
+              <div class="traffic-plot" data-weekly-plot><p class="traffic-loading">Loading chart&hellip;</p></div>
+              <p class="traffic-read" data-weekly-read aria-live="polite"></p>
+              <p class="traffic-note" data-weekly-note></p>
+              <details class="traffic-details" data-weekly-details>
+                <summary>Table of every week</summary>
+              </details>
+            </figure>
+            <figure class="traffic-card" data-weekly-chart="irishVisa">
+              <figcaption class="traffic-cap">
+                <span class="traffic-title">Irish Visa Tracker, week by week</span>
+                <span class="traffic-range" data-weekly-range></span>
+              </figcaption>
+              <p class="traffic-headline" data-weekly-headline>Loading traffic&hellip;</p>
+              <div class="traffic-plot" data-weekly-plot><p class="traffic-loading">Loading chart&hellip;</p></div>
+              <p class="traffic-read" data-weekly-read aria-live="polite"></p>
+              <p class="traffic-note" data-weekly-note></p>
+              <details class="traffic-details" data-weekly-details>
+                <summary>Table of every week</summary>
+              </details>
+            </figure>
+          </div>
+          <p class="traffic-source">Source: Cloudflare Web Analytics, account-level RUM page loads, read by this site's own <code>/api/traffic</code> Function and cached for up to 30 minutes; no API token reaches the browser.<span data-weekly-updated></span></p>
+        </div>
       </div>
     </div>
   </section>
