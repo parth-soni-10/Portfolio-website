@@ -7,6 +7,21 @@
    the sheet, because they are the reason it exists.
    ===================================================== */
 
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url(/fonts/dmsans.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/inter.woff2) format('woff2');
+}
+
 @page {
   size: A4;
   margin: 14mm;
@@ -25,7 +40,7 @@ html { color-scheme: light; }
 body {
   background: #f2f2f0;
   color: var(--pf-ink);
-  font-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  font-family: 'DM Sans', system-ui, sans-serif;
   font-size: 10.5pt;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
