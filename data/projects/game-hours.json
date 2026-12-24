@@ -4,24 +4,24 @@
   "kind": "bar",
   "unit": "MB",
   "headline": {
-    "value": "10.6 MB",
+    "value": "13.0 MB",
     "label": "portable Windows executable in the latest release"
   },
   "featured": false,
   "note": "The zip is smaller than the loose executable because it compresses it; both values are converted from the release asset sizes in bytes.",
-  "source": "GitHub release v2.7.0-build.147 for parth-soni-10/Game-Data: gamehours-windows-x64.exe is 10,604,032 bytes and gamehours-windows-x64.zip is 5,343,090 bytes, converted to decimal MB.",
-  "sourceUrl": "https://github.com/parth-soni-10/Game-Data/releases/tag/v2.7.0-build.147",
-  "readOn": "2026-12-19",
+  "source": "GitHub release v2.16.0-build.212 for parth-soni-10/Game-Data: gamehours-windows-x64.exe is 13,011,968 bytes and gamehours-windows-x64.zip is 5,976,595 bytes, converted to decimal MB.",
+  "sourceUrl": "https://github.com/parth-soni-10/Game-Data/releases/tag/v2.16.0-build.212",
+  "readOn": "2026-12-24",
   "points": [
     {
       "label": "Portable exe",
-      "value": 10.6,
-      "display": "10.60"
+      "value": 13.01,
+      "display": "13.01"
     },
     {
       "label": "Zip with scripts",
-      "value": 5.34,
-      "display": "5.34"
+      "value": 5.98,
+      "display": "5.98"
     }
   ]
 }

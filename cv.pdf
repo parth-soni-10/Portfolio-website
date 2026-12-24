@@ -71,7 +71,7 @@ BT 0.130 0.130 0.120 rg /F1 9 Tf 1 0 0 1 46.00 404.38 Tm (Science Job Simulation
 BT 0.720 0.280 0.010 rg /F2 8.5 Tf 1 0 0 1 46 388.50 Tm (SELECTED PROJECTS) Tj ET
 0.7 w 0.720 0.280 0.010 RG 46 383.50 m 549.28 383.50 l S
 BT 0.130 0.130 0.120 rg /F2 9.8 Tf 1 0 0 1 46.00 375.50 Tm (Game Hours) Tj ET
-BT 0.720 0.280 0.010 rg /F2 9.8 Tf 1 0 0 1 512.78 375.50 Tm (10.6 MB) Tj ET
+BT 0.720 0.280 0.010 rg /F2 9.8 Tf 1 0 0 1 512.78 375.50 Tm (13.0 MB) Tj ET
 BT 0.380 0.380 0.350 rg /F1 8.6 Tf 1 0 0 1 46.00 364.00 Tm (portable Windows executable in the latest release) Tj ET
 BT 0.380 0.380 0.350 rg /F1 8.2 Tf 1 0 0 1 46.00 352.65 Tm (Rust, Windows, SQLite, Cloudflare Pages, Supabase) Tj ET
 BT 0.030 0.320 0.620 rg /F1 8.2 Tf 1 0 0 1 46.00 342.15 Tm (gamehours.pages.dev) Tj ET
@@ -81,8 +81,8 @@ BT 0.380 0.380 0.350 rg /F1 8.6 Tf 1 0 0 1 46.00 318.65 Tm (new decision rows ad
 BT 0.380 0.380 0.350 rg /F1 8.2 Tf 1 0 0 1 46.00 307.30 Tm (Python, GitHub Actions, Cloudflare Workers, D1, Scraping) Tj ET
 BT 0.030 0.320 0.620 rg /F1 8.2 Tf 1 0 0 1 46.00 296.80 Tm (irishvisaupdatetracker.pages.dev) Tj ET
 BT 0.130 0.130 0.120 rg /F2 9.8 Tf 1 0 0 1 46.00 284.80 Tm (Content Tracking Dashboard) Tj ET
-BT 0.720 0.280 0.010 rg /F2 9.8 Tf 1 0 0 1 524.76 284.80 Tm (3,104) Tj ET
-BT 0.380 0.380 0.350 rg /F1 8.6 Tf 1 0 0 1 46.00 273.30 Tm (hours logged across 398 titles since 2024) Tj ET
+BT 0.720 0.280 0.010 rg /F2 9.8 Tf 1 0 0 1 524.76 284.80 Tm (3,124) Tj ET
+BT 0.380 0.380 0.350 rg /F1 8.6 Tf 1 0 0 1 46.00 273.30 Tm (hours logged across 402 titles since 2024) Tj ET
 BT 0.380 0.380 0.350 rg /F1 8.2 Tf 1 0 0 1 46.00 261.95 Tm (JavaScript, Cloudflare Workers, D1, Data Pipeline, Chart.js) Tj ET
 BT 0.030 0.320 0.620 rg /F1 8.2 Tf 1 0 0 1 46.00 251.45 Tm (contenttrackerdashboard.pages.dev) Tj ET
 BT 0.130 0.130 0.120 rg /F2 9.8 Tf 1 0 0 1 46.00 239.45 Tm (RBI Weekly Dashboard) Tj ET
@@ -168,7 +168,7 @@ BT 0.380 0.380 0.350 rg /F1 8.2 Tf 1 0 0 1 46.00 636.98 Tm (CNN, Flask, Python, 
 BT 0.030 0.320 0.620 rg /F1 8.2 Tf 1 0 0 1 46.00 626.48 Tm (github.com/parth-soni-10/Flask_webapp) Tj ET
 0.6 w 0.850 0.840 0.800 RG 46 602.48 m 549.28 602.48 l S
 BT 0.380 0.380 0.350 rg /F1 8.2 Tf 1 0 0 1 46.00 596.48 Tm (Portfolio and live links: parth-portfolio-wb.pages.dev) Tj ET
-BT 0.380 0.380 0.350 rg /F1 7.8 Tf 1 0 0 1 46.00 586.48 Tm (Figures read on 20 December 2026.) Tj ET
+BT 0.380 0.380 0.350 rg /F1 7.8 Tf 1 0 0 1 46.00 586.48 Tm (Figures read on 24 December 2026.) Tj ET
 endstream
 endobj
 19 0 obj
