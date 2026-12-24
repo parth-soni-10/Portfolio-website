@@ -3,23 +3,24 @@ name: Refresh daily traffic
 # The home page's two traffic charts read data/traffic.json, written from the
 # Cloudflare Web Analytics GraphQL API by tools/refresh-traffic.mjs. The read
 # needs a read-only Cloudflare token, so it cannot run in a pull-request check;
-# this job refreshes the file every day at 08:00 Dublin time and commits it as
-# Parth Soni only when the figures have moved. The push uses the job's own
-# token, so it does not start Check or Live - the check steps below are the
-# judge.
+# this job refreshes the file once per UTC day and commits it as Parth Soni
+# only when the figures have moved. The push uses the job's own token, so it
+# does not start Check or Live - the check steps below are the judge.
 #
-# GitHub cron is UTC, and Dublin changes its offset twice a year: winter (GMT)
-# is UTC+0 and summer (IST) is UTC+1. Two UTC slots cover both - 07:00 UTC is
-# 08:00 IST and 08:00 UTC is 08:00 GMT - and the gate job lets only a run that
-# starts in the 08:00 hour in Europe/Dublin refresh the file. So one run a day
-# does the work at 08:00 Dublin time, in both seasons.
+# GitHub cron is best effort: a scheduled run can fire late or not at all (on
+# 23 Dec 2026 both 08:00 slots arrived at 14:35 and 15:26 UTC). So the schedule
+# is every 30 minutes, off the top of the hour, and the job does not trust the
+# hour it started. tools/refresh-traffic.mjs --needs-refresh reads the real
+# data/traffic.json and compares its `updatedOn` (the UTC date the file was
+# built for) with today's UTC date. The first run of the day that finds a
+# missing date refreshes, checks and commits; later runs find today's date and
+# stop without reading Cloudflare or committing. A late, missed or repeated
+# run still does the right thing on its own, and there is one commit a day.
 
 on:
   schedule:
-    # 07:00 UTC = 08:00 Irish Standard Time (late March to late October)
-    - cron: "0 7 * * *"
-    # 08:00 UTC = 08:00 Greenwich Mean Time (late October to late March)
-    - cron: "0 8 * * *"
+    # Every 30 minutes, at :10 and :40 so the run is not at the top of the hour.
+    - cron: "10,40 * * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -32,31 +33,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The season decides which UTC slot is 08:00 in Dublin. The other slot stops
-  # here without reading Cloudflare or committing anything. A manual
-  # workflow_dispatch run always continues.
-  gate:
-    runs-on: ubuntu-latest
-    outputs:
-      run: ${{ steps.dublin.outputs.run }}
-    steps:
-      - name: Continue only at 08:00 Dublin time
-        id: dublin
-        run: |
-          now="$(TZ=Europe/Dublin date '+%Y-%m-%d %H:%M %Z')"
-          echo "Dublin time now: $now"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(TZ=Europe/Dublin date +%H)" = "08" ]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-            echo "08:00 in Dublin (or a manual run): refreshing the traffic file."
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "Not 08:00 in Dublin ($now): this UTC slot exits early."
-            echo "::notice title=Not 08:00 in Dublin::This slot fired at $now in Dublin. Only the 08:00 Dublin slot refreshes data/traffic.json."
-          fi
-
   traffic:
-    needs: gate
-    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repo
@@ -69,17 +46,25 @@ jobs:
         with:
           node-version: '20'
 
+      # The decision comes from the committed file, not from the run's start
+      # time. No secrets and no network are used here.
+      - name: Decide from data/traffic.json whether today's refresh is due
+        id: due
+        run: node tools/refresh-traffic.mjs --needs-refresh | tee -a "$GITHUB_OUTPUT"
+
       # The token and account id live in repository secrets and reach only this
       # process. The script fetches the RUM site list first and reads the tags
       # from it, then asks the account-level page-load dataset for the last
       # seven full UTC days plus today.
       - name: Refresh the daily traffic file from Cloudflare Web Analytics
+        if: steps.due.outputs.needs == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/refresh-traffic.mjs
 
       - name: Check the refreshed file and the repository
+        if: steps.due.outputs.needs == 'true'
         run: |
           node tools/check-css.mjs
           node tools/check-internal-links.mjs
@@ -87,6 +72,7 @@ jobs:
           node --test tests/*.test.mjs
 
       - name: Commit the refreshed traffic file, or report that there were none
+        if: steps.due.outputs.needs == 'true'
         run: |
           git config user.name "Parth Soni"
           git config user.email "76111886+parth-soni-10@users.noreply.github.com"
@@ -115,4 +101,18 @@ jobs:
             echo '```'
             git show --stat --format='%h %s' HEAD
             echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report that today's refresh is already done
+        if: steps.due.outputs.needs != 'true'
+        env:
+          UPDATED_ON: ${{ steps.due.outputs.updated_on }}
+          TODAY: ${{ steps.due.outputs.today }}
+        run: |
+          echo "Already refreshed today: data/traffic.json was built for $UPDATED_ON (UTC) and today (UTC) is $TODAY. This run did not read Cloudflare and committed nothing."
+          echo "::notice title=Already refreshed today::data/traffic.json already carries today's refresh date ($UPDATED_ON, UTC). This run changed nothing and committed nothing."
+          {
+            echo "### Refresh traffic: already refreshed today"
+            echo
+            echo "data/traffic.json was built for $UPDATED_ON (UTC), and today (UTC) is $TODAY. This run changed nothing and committed nothing, which is a result, not a failure."
           } >> "$GITHUB_STEP_SUMMARY"

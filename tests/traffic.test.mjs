@@ -9,6 +9,7 @@ import {
   fetchTraffic,
   hostnameOf,
   nameOf,
+  needsRefreshToday,
   windowDays,
   WINDOW_DAYS,
   IRISH_VISA_HOST,
@@ -243,7 +244,9 @@ test("the home page reads only the static traffic file and never calls Cloudflar
   assert.match(home, /data-traffic-chart="irishVisa"/);
   assert.ok(home.includes("Traffic, day by day"));
   assert.ok(home.includes("data/traffic.json"), "the source line names the file");
-  assert.ok(home.includes("08:00 Dublin time"), "the source line says when the file is refreshed");
+  assert.ok(home.includes("fetched once a day"), "the source line says the file is refreshed once a day");
+  assert.ok(home.includes("already carries today's date (UTC)"), "the source line says the job checks the file's date first");
+  assert.ok(!home.includes("08:00 Dublin time"), "the source line no longer promises an 08:00 refresh");
   assert.ok(home.includes("no click count"), "the page says plainly that Cloudflare has no clicks");
   assert.match(chart, /vs yesterday/, "the chart shows the change from the previous day");
   assert.match(chart, /tr-delta/, "the table shows the change from the previous day");
@@ -260,16 +263,37 @@ test("the home page reads only the static traffic file and never calls Cloudflar
   assert.ok(routes.exclude.includes("/data/traffic.json"), "the middleware is kept off the static traffic file");
 });
 
-test("the traffic refresh workflow runs once a day at 08:00 Dublin time, uses repo secrets and commits as Parth Soni", () => {
+test("traffic: needsRefreshToday trusts data/traffic.json's updatedOn, not the run's hour", () => {
+  const file = read("data/traffic.json");
+  const data = JSON.parse(file);
+  assert.equal(needsRefreshToday(file, data.updatedOn).needs, false, "the same UTC date is already refreshed");
+  const nextDay = windowDays(data.updatedOn)[windowDays(data.updatedOn).length - 1];
+  const later = new Date(`${nextDay}T00:00:00Z`);
+  later.setUTCDate(later.getUTCDate() + 1);
+  const tomorrow = later.toISOString().slice(0, 10);
+  assert.deepEqual(needsRefreshToday(file, tomorrow), { needs: true, updatedOn: data.updatedOn, today: tomorrow });
+  assert.equal(needsRefreshToday(file, tomorrow).needs, true, "a new UTC date needs a refresh even if the run is late");
+  assert.equal(needsRefreshToday("", data.updatedOn).needs, true, "a missing file needs a refresh");
+  assert.equal(needsRefreshToday("not json", data.updatedOn).needs, true, "malformed JSON needs a refresh");
+  assert.equal(needsRefreshToday("{}", data.updatedOn).needs, true, "a missing updatedOn needs a refresh");
+  assert.equal(needsRefreshToday('{"updatedOn":"yesterday"}', data.updatedOn).needs, true, "a bad updatedOn needs a refresh");
+  assert.equal(needsRefreshToday(file, data.updatedOn).updatedOn, data.updatedOn);
+});
+
+test("the traffic refresh workflow runs every 30 minutes, decides from the file's date, uses repo secrets and commits as Parth Soni", () => {
   const workflow = read(".github/workflows/refresh-traffic.yml");
   assert.match(workflow, /^name: Refresh daily traffic$/m);
   const crons = [...workflow.matchAll(/cron:\s*["']([^"']+)["']/g)].map((match) => match[1].trim());
-  assert.deepEqual(crons, ["0 7 * * *", "0 8 * * *"], "07:00 UTC is 08:00 IST in summer; 08:00 UTC is 08:00 GMT in winter");
+  assert.deepEqual(crons, ["10,40 * * * *"], "every 30 minutes, off the hour, so a late or missed run is retried soon");
   for (const cron of crons) assert.equal(cron.split(/\s+/).length, 5, "a five-field cron in UTC");
-  assert.match(workflow, /TZ=Europe\/Dublin date '\+%Y-%m-%d %H:%M %Z'/);
-  assert.ok(workflow.includes('[ "$(TZ=Europe/Dublin date +%H)" = "08" ]'), "the gate continues only in the 08:00 hour in Dublin");
-  assert.match(workflow, /github\.event_name.*workflow_dispatch/, "manual runs continue at any time");
-  assert.match(workflow, /if: needs\.gate\.outputs\.run == 'true'/);
+  assert.ok(!/TZ=Europe\/Dublin/.test(workflow), "no Dublin hour gate remains");
+  assert.ok(!/^\s*gate:/m.test(workflow), "the gate job is removed");
+  assert.ok(!/outputs\.run\b/.test(workflow), "no gate output is used");
+  assert.match(workflow, /node tools\/refresh-traffic\.mjs --needs-refresh/, "the job asks the tool from the real data first");
+  assert.ok(workflow.includes('tee -a "$GITHUB_OUTPUT"') || workflow.includes('>> "$GITHUB_OUTPUT"'), "the decision reaches the next steps");
+  assert.match(workflow, /id: due/);
+  assert.match(workflow, /if: steps\.due\.outputs\.needs == 'true'/, "refresh, check and commit only when today's date is missing");
+  assert.match(workflow, /if: steps\.due\.outputs\.needs != 'true'/, "a repeat run reports that today is already done");
   assert.doesNotMatch(workflow.split("\n").filter((line) => !/^\s*#/.test(line)).join("\n"), /weekly/i, "the refresh is daily now");
   assert.match(workflow, /workflow_dispatch:\s*\{\}/, "manual runs are enabled");
   assert.match(workflow, /permissions:\s*\n\s*contents:\s*write/);
