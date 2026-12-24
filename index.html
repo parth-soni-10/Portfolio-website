@@ -1450,7 +1450,7 @@
             </details>
           </figure>
         </div>
-        <p class="traffic-source">Source: Cloudflare Web Analytics, account-level RUM page loads, fetched once a day by a scheduled job that first checks whether <code>data/traffic.json</code> already carries today's date (UTC); the browser reads only <code>data/traffic.json</code>.<span data-traffic-updated></span></p>
+        <p class="traffic-source">Source: Cloudflare Web Analytics, account-level RUM page loads, fetched twice a day in two windows (07:00-09:00 and 16:00-18:00 Dublin time) by a scheduled job that checks every 30 minutes whether <code>data/traffic.json</code> already carries the current window's stamp; the browser reads only <code>data/traffic.json</code>.<span data-traffic-updated></span></p>
 
         <!-- Two weekly traffic charts from Cloudflare Web Analytics, week on
              week. The page reads this site's own /api/traffic Function, which

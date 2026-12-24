@@ -6,12 +6,16 @@ import { test } from "node:test";
 
 import {
   buildTraffic,
+  dublinHourToUtc,
   fetchTraffic,
   hostnameOf,
   nameOf,
-  needsRefreshToday,
+  refreshNeed,
+  refreshTraffic,
   windowDays,
   WINDOW_DAYS,
+  WINDOW_HOURS,
+  WINDOW_KEY,
   IRISH_VISA_HOST,
 } from "../tools/refresh-traffic.mjs";
 
@@ -244,8 +248,10 @@ test("the home page reads only the static traffic file and never calls Cloudflar
   assert.match(home, /data-traffic-chart="irishVisa"/);
   assert.ok(home.includes("Traffic, day by day"));
   assert.ok(home.includes("data/traffic.json"), "the source line names the file");
-  assert.ok(home.includes("fetched once a day"), "the source line says the file is refreshed once a day");
-  assert.ok(home.includes("already carries today's date (UTC)"), "the source line says the job checks the file's date first");
+  assert.ok(home.includes("fetched twice a day"), "the source line says the file is refreshed twice a day");
+  assert.ok(home.includes("07:00-09:00 and 16:00-18:00 Dublin time"), "the source line names both windows in Dublin time");
+  assert.ok(home.includes("current window's stamp"), "the source line says the job checks the window stamp first");
+  assert.ok(!home.includes("fetched once a day"), "the source line no longer promises one refresh a day");
   assert.ok(!home.includes("08:00 Dublin time"), "the source line no longer promises an 08:00 refresh");
   assert.ok(home.includes("no click count"), "the page says plainly that Cloudflare has no clicks");
   assert.match(chart, /vs yesterday/, "the chart shows the change from the previous day");
@@ -263,24 +269,200 @@ test("the home page reads only the static traffic file and never calls Cloudflar
   assert.ok(routes.exclude.includes("/data/traffic.json"), "the middleware is kept off the static traffic file");
 });
 
-test("traffic: needsRefreshToday trusts data/traffic.json's updatedOn, not the run's hour", () => {
+test("traffic: refreshNeed uses two Dublin windows and the window stamp in data/traffic.json", () => {
+  assert.equal(WINDOW_HOURS, 2);
+  const stamp = (window) => JSON.stringify({ window });
+  const morning = "2026-12-24T07:00 Europe/Dublin";
+  const evening = "2026-12-24T16:00 Europe/Dublin";
+  const yesterdayEvening = "2026-12-23T16:00 Europe/Dublin";
+
+  // Inside the morning window, not done yet: the first check pulls.
+  assert.deepEqual(refreshNeed(stamp(yesterdayEvening), new Date("2026-12-24T07:15:00Z")), {
+    needs: true, window: morning, done: yesterdayEvening, reason: "inside-window", inside: true,
+  });
+
+  // Inside the same window, done: no pull.
+  assert.deepEqual(refreshNeed(stamp(morning), new Date("2026-12-24T08:45:00Z")), {
+    needs: false, window: morning, done: morning, reason: "done", inside: true,
+  });
+
+  // Outside both windows with the morning done: no pull.
+  assert.equal(refreshNeed(stamp(morning), new Date("2026-12-24T12:00:00Z")).needs, false);
+  assert.equal(refreshNeed(stamp(morning), new Date("2026-12-24T12:00:00Z")).inside, false);
+
+  // Outside both windows after the morning window was missed: catch it up.
+  assert.deepEqual(refreshNeed(stamp(yesterdayEvening), new Date("2026-12-24T12:00:00Z")), {
+    needs: true, window: morning, done: yesterdayEvening, reason: "catch-up", inside: false,
+  });
+
+  // A previous day's evening window that no check served is caught up after midnight.
+  assert.deepEqual(refreshNeed(stamp(morning), new Date("2026-12-25T06:30:00Z")), {
+    needs: true, window: evening, done: morning, reason: "catch-up", inside: false,
+  });
+  // The repeat check after that catch-up does nothing.
+  assert.equal(refreshNeed(stamp(evening), new Date("2026-12-25T06:45:00Z")).needs, false);
+
+  // Inside the evening window, not done: the first check pulls.
+  assert.deepEqual(refreshNeed(stamp(morning), new Date("2026-12-24T16:05:00Z")), {
+    needs: true, window: evening, done: morning, reason: "inside-window", inside: true,
+  });
+  // Inside and after the evening window with it done: no pull.
+  assert.equal(refreshNeed(stamp(evening), new Date("2026-12-24T17:59:00Z")).needs, false);
+  assert.equal(refreshNeed(stamp(evening), new Date("2026-12-24T19:30:00Z")).needs, false);
+
+  // Next morning, after the evening stamp: the new morning window is due.
+  assert.deepEqual(refreshNeed(stamp(evening), new Date("2026-12-25T07:05:00Z")), {
+    needs: true, window: "2026-12-25T07:00 Europe/Dublin", done: evening, reason: "inside-window", inside: true,
+  });
+
+  // Summer time: Dublin is UTC+1, so 07:00 Dublin is 06:00 UTC.
+  assert.equal(dublinHourToUtc(2026, 7, 1, 7), Date.UTC(2026, 6, 1, 6, 0, 0));
+  assert.equal(dublinHourToUtc(2026, 1, 15, 7), Date.UTC(2026, 0, 15, 7, 0, 0));
+  assert.deepEqual(refreshNeed(stamp("2026-06-30T16:00 Europe/Dublin"), new Date("2026-07-01T06:10:00Z")), {
+    needs: true, window: "2026-07-01T07:00 Europe/Dublin", done: "2026-06-30T16:00 Europe/Dublin", reason: "inside-window", inside: true,
+  });
+  assert.equal(refreshNeed(stamp("2026-06-30T16:00 Europe/Dublin"), new Date("2026-07-01T05:50:00Z")).needs, false, "06:50 Dublin is before the 07:00 window");
+
+  // No stamp, bad JSON or a bad stamp: a pull is due.
+  for (const text of ["", "not json", "{}", '{"window":"yesterday"}', '{"window":"2026-12-24T08:00 Europe/Dublin"}']) {
+    assert.equal(refreshNeed(text, new Date("2026-12-24T07:15:00Z")).needs, true, `due for ${JSON.stringify(text)}`);
+  }
+
+  // The real data/traffic.json: a valid stamp means done inside that window; no stamp means due.
   const file = read("data/traffic.json");
   const data = JSON.parse(file);
-  assert.equal(needsRefreshToday(file, data.updatedOn).needs, false, "the same UTC date is already refreshed");
-  const nextDay = windowDays(data.updatedOn)[windowDays(data.updatedOn).length - 1];
-  const later = new Date(`${nextDay}T00:00:00Z`);
-  later.setUTCDate(later.getUTCDate() + 1);
-  const tomorrow = later.toISOString().slice(0, 10);
-  assert.deepEqual(needsRefreshToday(file, tomorrow), { needs: true, updatedOn: data.updatedOn, today: tomorrow });
-  assert.equal(needsRefreshToday(file, tomorrow).needs, true, "a new UTC date needs a refresh even if the run is late");
-  assert.equal(needsRefreshToday("", data.updatedOn).needs, true, "a missing file needs a refresh");
-  assert.equal(needsRefreshToday("not json", data.updatedOn).needs, true, "malformed JSON needs a refresh");
-  assert.equal(needsRefreshToday("{}", data.updatedOn).needs, true, "a missing updatedOn needs a refresh");
-  assert.equal(needsRefreshToday('{"updatedOn":"yesterday"}', data.updatedOn).needs, true, "a bad updatedOn needs a refresh");
-  assert.equal(needsRefreshToday(file, data.updatedOn).updatedOn, data.updatedOn);
+  if (data.window !== undefined) {
+    assert.match(data.window, WINDOW_KEY, "the committed file carries a valid window stamp");
+    const [datePart, hourPart] = data.window.split("T");
+    const [y, m, d] = datePart.split("-").map(Number);
+    const start = dublinHourToUtc(y, m, d, Number(hourPart.slice(0, 2)));
+    assert.equal(refreshNeed(file, new Date(start + 10 * 60 * 1000)).needs, false, "a stamped file does not pull again in the same window");
+    assert.equal(refreshNeed(file, new Date(start + 3 * 3600 * 1000)).needs, false, "a stamped file does not pull again after the window closes");
+  } else {
+    assert.equal(refreshNeed(file, new Date("2026-12-24T07:15:00Z")).needs, true, "a real file with no window stamp is due");
+  }
 });
 
-test("the traffic refresh workflow runs every 30 minutes, decides from the file's date, uses repo secrets and commits as Parth Soni", () => {
+test("traffic: a whole day makes two pulls at most, and repeat or outside checks make no request", async () => {
+  let requests = 0;
+  let writes = 0;
+  let fileText = "";
+  const fetchImpl = async (url) => {
+    requests += 1;
+    if (String(url).endsWith("/rum/site_info/list")) {
+      return siteListResponse(sites.map((site) => ({ site_tag: site.siteTag, host: site.host })));
+    }
+    return graphqlResponse([]);
+  };
+  const run = (iso) => refreshTraffic({
+    token: "test-token",
+    account: "a".repeat(32),
+    fetchImpl,
+    now: new Date(iso),
+    file: "memory",
+    read: async () => fileText,
+    write: async (_target, text) => { writes += 1; fileText = text; },
+  });
+
+  // 07:15: first check in the morning window -> one pull (two HTTP requests).
+  const first = await run("2026-12-24T07:15:00Z");
+  assert.equal(first.changed, true);
+  assert.equal(first.decision.reason, "inside-window");
+  assert.equal(requests, 2, "one pull = the RUM site list + one GraphQL query");
+  assert.equal(JSON.parse(fileText).window, "2026-12-24T07:00 Europe/Dublin");
+  assert.equal(JSON.parse(fileText).updatedOn, "2026-12-24");
+
+  // Later checks in the morning window and outside it: no request, no write.
+  for (const iso of ["2026-12-24T07:45:00Z", "2026-12-24T08:40:00Z", "2026-12-24T12:00:00Z"]) {
+    const repeat = await run(iso);
+    assert.equal(repeat.skipped, true, `skipped at ${iso}`);
+    assert.equal(repeat.decision.reason, "done", `done at ${iso}`);
+    assert.equal(repeat.traffic, null, "nothing was fetched");
+  }
+  assert.equal(requests, 2, "still one pull");
+  assert.equal(writes, 1, "still one write");
+
+  // 16:05: first check in the evening window -> the second pull of the day.
+  const second = await run("2026-12-24T16:05:00Z");
+  assert.equal(second.changed, true);
+  assert.equal(requests, 4, "two pulls = four HTTP requests");
+  assert.equal(writes, 2);
+  assert.equal(JSON.parse(fileText).window, "2026-12-24T16:00 Europe/Dublin");
+
+  for (const iso of ["2026-12-24T16:40:00Z", "2026-12-24T18:00:00Z", "2026-12-24T23:50:00Z"]) {
+    assert.equal((await run(iso)).skipped, true, `skipped at ${iso}`);
+  }
+  assert.equal(requests, 4, "the whole day stayed at two pulls");
+  assert.equal(writes, 2, "the whole day stayed at two writes");
+
+  // The next morning is a new window and pulls once.
+  const nextDay = await run("2026-12-25T07:05:00Z");
+  assert.equal(nextDay.changed, true);
+  assert.equal(requests, 6);
+});
+
+test("traffic: refuses to overwrite good figures with an all-zero answer, and writes nothing", async () => {
+  let writes = 0;
+  const fetchImpl = async (url) => {
+    if (String(url).endsWith("/rum/site_info/list")) {
+      return siteListResponse(sites.map((site) => ({ site_tag: site.siteTag, host: site.host })));
+    }
+    return graphqlResponse([]);
+  };
+  const good = JSON.stringify({ updatedOn: "2026-12-24", window: "2026-12-23T16:00 Europe/Dublin", allSites: { totals: { pageViews: 10214, visits: 5294 } }, irishVisa: { totals: { pageViews: 3674, visits: 1031 } }, sites: [] });
+  await assert.rejects(
+    () => refreshTraffic({
+      token: "test-token",
+      account: "a".repeat(32),
+      fetchImpl,
+      now: new Date("2026-12-24T07:15:00Z"),
+      file: "memory",
+      read: async () => good,
+      write: async () => { writes += 1; },
+    }),
+    /refusing to replace good figures with an all-zero answer/,
+  );
+  assert.equal(writes, 0, "the good file is left untouched");
+});
+
+test("traffic: a morning window no check served is caught up by the next check, not lost", async () => {
+  let requests = 0;
+  let fileText = "";
+  const fetchImpl = async (url) => {
+    requests += 1;
+    if (String(url).endsWith("/rum/site_info/list")) {
+      return siteListResponse(sites.map((site) => ({ site_tag: site.siteTag, host: site.host })));
+    }
+    return graphqlResponse([]);
+  };
+  const run = (iso) => refreshTraffic({
+    token: "test-token",
+    account: "a".repeat(32),
+    fetchImpl,
+    now: new Date(iso),
+    file: "memory",
+    read: async () => fileText,
+    write: async (_target, text) => { fileText = text; },
+  });
+  fileText = JSON.stringify({ window: "2026-12-23T16:00 Europe/Dublin", allSites: {}, irishVisa: {}, sites: [] });
+
+  // No check ran between 07:00 and 09:00; the 12:00 check catches the morning window up.
+  const catchUp = await run("2026-12-24T12:00:00Z");
+  assert.equal(catchUp.changed, true);
+  assert.equal(catchUp.decision.reason, "catch-up");
+  assert.equal(JSON.parse(fileText).window, "2026-12-24T07:00 Europe/Dublin");
+  assert.equal(requests, 2);
+
+  // The evening window is still its own pull, so the day has two pulls, not three.
+  const evening = await run("2026-12-24T16:10:00Z");
+  assert.equal(evening.changed, true);
+  assert.equal(JSON.parse(fileText).window, "2026-12-24T16:00 Europe/Dublin");
+  assert.equal(requests, 4);
+  assert.equal((await run("2026-12-24T17:00:00Z")).skipped, true);
+  assert.equal(requests, 4);
+});
+
+test("the traffic refresh workflow runs every 30 minutes, refreshes twice a day by window stamp, uses repo secrets and commits as Parth Soni", () => {
   const workflow = read(".github/workflows/refresh-traffic.yml");
   assert.match(workflow, /^name: Refresh daily traffic$/m);
   const crons = [...workflow.matchAll(/cron:\s*["']([^"']+)["']/g)].map((match) => match[1].trim());
@@ -289,11 +471,15 @@ test("the traffic refresh workflow runs every 30 minutes, decides from the file'
   assert.ok(!/TZ=Europe\/Dublin/.test(workflow), "no Dublin hour gate remains");
   assert.ok(!/^\s*gate:/m.test(workflow), "the gate job is removed");
   assert.ok(!/outputs\.run\b/.test(workflow), "no gate output is used");
+  assert.match(workflow, /twice a day/i, "the workflow says it refreshes twice a day");
   assert.match(workflow, /node tools\/refresh-traffic\.mjs --needs-refresh/, "the job asks the tool from the real data first");
+  assert.ok(!workflow.includes("tools/refresh-traffic.mjs --check"), "the job never runs the check mode against Cloudflare");
   assert.ok(workflow.includes('tee -a "$GITHUB_OUTPUT"') || workflow.includes('>> "$GITHUB_OUTPUT"'), "the decision reaches the next steps");
   assert.match(workflow, /id: due/);
-  assert.match(workflow, /if: steps\.due\.outputs\.needs == 'true'/, "refresh, check and commit only when today's date is missing");
-  assert.match(workflow, /if: steps\.due\.outputs\.needs != 'true'/, "a repeat run reports that today is already done");
+  assert.match(workflow, /if: steps\.due\.outputs\.needs == 'true'/, "refresh, check and commit only when the window stamp is old");
+  assert.match(workflow, /if: steps\.due\.outputs\.needs != 'true'/, "a repeat run reports that this window is already done");
+  assert.match(workflow, /steps\.due\.outputs\.window/, "the skip report names the current window");
+  assert.match(workflow, /steps\.due\.outputs\.done/, "the skip report names the stamp in the file");
   assert.doesNotMatch(workflow.split("\n").filter((line) => !/^\s*#/.test(line)).join("\n"), /weekly/i, "the refresh is daily now");
   assert.match(workflow, /workflow_dispatch:\s*\{\}/, "manual runs are enabled");
   assert.match(workflow, /permissions:\s*\n\s*contents:\s*write/);
