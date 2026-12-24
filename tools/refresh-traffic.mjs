@@ -71,26 +71,93 @@ export function todayIso(now = new Date()) {
 }
 
 /**
- * Whether the committed file still needs today's (UTC) refresh. The file
- * records the UTC date it was built for in `updatedOn`, so this is the same
- * clock the fetch uses. A missing or malformed file needs a refresh; a file
- * whose `updatedOn` is today does not. Pure: the workflow and the tests call
- * the same decision.
+ * The two daily refresh windows, in Dublin wall-clock time. The first check
+ * that runs inside a window pulls from Cloudflare and stamps the window in
+ * data/traffic.json. A check that runs after a window ended still catches it
+ * up, so a late or missed cron run is not lost. The stamp is a key like
+ * "2026-12-24T07:00 Europe/Dublin" (the window's start).
  */
-export function needsRefreshToday(currentText, today = todayIso()) {
-  if (typeof currentText !== 'string' || !currentText.trim()) {
-    return { needs: true, updatedOn: null, today };
+export const REFRESH_WINDOWS = [
+  { id: 'morning', hour: 7 },
+  { id: 'evening', hour: 16 },
+];
+/** Each window stays open for this many hours after its start hour. */
+export const WINDOW_HOURS = 2;
+export const WINDOW_KEY = /^\d{4}-\d{2}-\d{2}T(07|16):00 Europe\/Dublin$/;
+
+const DUBLIN = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Dublin',
+  year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+});
+
+/** Dublin wall-clock parts of an instant. */
+export function dublinParts(date) {
+  const parts = {};
+  for (const part of DUBLIN.formatToParts(date)) {
+    if (part.type !== 'literal') parts[part.type] = Number(part.value);
   }
-  let updatedOn = null;
+  return { year: parts.year, month: parts.month, day: parts.day, hour: parts.hour, minute: parts.minute, second: parts.second };
+}
+
+const pad2 = (n) => String(n).padStart(2, '0');
+
+/** UTC milliseconds of a Dublin wall-clock date at `hour`:00:00. */
+export function dublinHourToUtc(year, month, day, hour) {
+  const guess = Date.UTC(year, month - 1, day, hour, 0, 0);
+  const offsetAt = (ms) => {
+    const p = dublinParts(new Date(ms));
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - ms;
+  };
+  let utc = guess - offsetAt(guess);
+  const offsetAfter = offsetAt(utc);
+  if (guess - offsetAfter !== utc) utc = guess - offsetAfter;
+  return utc;
+}
+
+/** Every window start at or before `now`, oldest first (yesterday and today is enough). */
+function windowsBefore(now) {
+  const p = dublinParts(now);
+  const base = Date.UTC(p.year, p.month - 1, p.day);
+  const out = [];
+  for (const delta of [-1, 0]) {
+    const d = new Date(base + delta * 86400000);
+    const y = d.getUTCFullYear();
+    const m = d.getUTCMonth() + 1;
+    const day = d.getUTCDate();
+    for (const w of REFRESH_WINDOWS) {
+      const utc = dublinHourToUtc(y, m, day, w.hour);
+      if (utc <= now.getTime()) {
+        out.push({ key: `${y}-${pad2(m)}-${pad2(day)}T${pad2(w.hour)}:00 Europe/Dublin`, id: w.id, utc });
+      }
+    }
+  }
+  return out.sort((a, b) => a.utc - b.utc);
+}
+
+/**
+ * Whether the committed file needs a pull now. Pure: the workflow, the tool
+ * and the tests call the same decision. The latest window that has started is
+ * due unless data/traffic.json already carries that window's stamp (or a
+ * later one). No file, no stamp, a bad stamp or an older stamp means a pull is
+ * due. `reason` is 'inside-window' (first check in the open window),
+ * 'catch-up' (a window that no check served while it was open) or 'done'.
+ */
+export function refreshNeed(currentText, now = new Date()) {
+  const nowMs = now.getTime();
+  const due = windowsBefore(now).pop();
+  let done = null;
   try {
-    updatedOn = JSON.parse(currentText)?.updatedOn;
+    const stamp = JSON.parse(currentText)?.window;
+    if (typeof stamp === 'string' && WINDOW_KEY.test(stamp)) done = stamp;
   } catch {
-    updatedOn = null;
+    done = null;
   }
-  if (typeof updatedOn !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(updatedOn)) {
-    return { needs: true, updatedOn: null, today };
+  const inside = nowMs >= due.utc && nowMs < due.utc + WINDOW_HOURS * 3600 * 1000;
+  if (done && done >= due.key) {
+    return { needs: false, window: due.key, done, reason: 'done', inside };
   }
-  return { needs: updatedOn !== today, updatedOn, today };
+  return { needs: true, window: due.key, done, reason: inside ? 'inside-window' : 'catch-up', inside };
 }
 
 /** The eight UTC dates ending on `today`: seven full days and today. */
@@ -286,7 +353,10 @@ export async function fetchTraffic({ token, account, fetchImpl = fetch, now = ne
 
 /**
  * Fetch, compare with the committed file and (unless `--check`) write it.
- * Nothing is written on a failed read, and an unchanged read writes nothing.
+ * The window decision runs first: when the current window is already stamped
+ * in the file, this makes no Cloudflare request and writes nothing, so the
+ * whole day stays at two pulls. Nothing is written on a failed read, and an
+ * unchanged read writes nothing.
  */
 export async function refreshTraffic({
   token,
@@ -298,18 +368,53 @@ export async function refreshTraffic({
   read = (target) => readFile(target, 'utf8'),
   write = (target, text) => writeFile(target, text),
 } = {}) {
-  const traffic = await fetchTraffic({ token, account, fetchImpl, now });
-  const next = JSON.stringify(traffic, null, 2) + '\n';
   let current = null;
   try {
     current = await read(file);
   } catch (error) {
     if (error?.code !== 'ENOENT') throw error;
   }
-  if (current === next) return { changed: false, stale: false, traffic };
-  if (check) return { changed: false, stale: true, traffic };
+  const decision = refreshNeed(current ?? '', now);
+  if (!check && !decision.needs) {
+    return { changed: false, stale: false, skipped: true, decision, traffic: null };
+  }
+  const traffic = await fetchTraffic({ token, account, fetchImpl, now });
+  // An all-zero answer is accepted only when the file has no figures yet. A
+  // real read on 24 Dec 2026 once returned no rows for every site while the
+  // file held 10,214 page views; replacing good figures with zeros would lose
+  // data, so this fails the run and writes nothing for the next check to retry.
+  const pageViewsOf = (value) => value?.allSites?.totals?.pageViews ?? 0;
+  if (pageViewsOf(traffic) === 0) {
+    let currentPageViews = 0;
+    try {
+      currentPageViews = pageViewsOf(JSON.parse(current));
+    } catch {
+      currentPageViews = 0;
+    }
+    if (currentPageViews > 0) {
+      throw new Error(
+        `the Cloudflare answer had no page views for any site in the window, but data/traffic.json has ${currentPageViews}; ` +
+        'refusing to replace good figures with an all-zero answer',
+      );
+    }
+  }
+  const dataOnly = JSON.stringify(traffic, null, 2) + '\n';
+  const stamped = { ...traffic, window: decision.window };
+  const next = JSON.stringify(stamped, null, 2) + '\n';
+  if (current === next) return { changed: false, stale: false, skipped: false, decision, traffic: stamped };
+  if (check) {
+    let currentData = null;
+    try {
+      const object = JSON.parse(current);
+      delete object.window;
+      currentData = JSON.stringify(object, null, 2) + '\n';
+    } catch {
+      currentData = null;
+    }
+    return { changed: false, stale: currentData !== dataOnly, skipped: false, decision, traffic: stamped };
+  }
   await write(file, next);
-  return { changed: true, stale: false, traffic };
+  return { changed: true, stale: false, skipped: false, decision, traffic: stamped };
 }
 
 function summaryOf(traffic) {
@@ -320,8 +425,9 @@ function summaryOf(traffic) {
 }
 
 async function main() {
-  // The scheduled job runs every 30 minutes and asks first whether the file
-  // already carries today's UTC date. This needs no credentials and no fetch.
+  // The scheduled job runs every 30 minutes and asks first whether the
+  // current Dublin window is already stamped in data/traffic.json. This needs
+  // no credentials, no network and no write.
   if (process.argv.includes('--needs-refresh')) {
     let current = '';
     try {
@@ -329,13 +435,14 @@ async function main() {
     } catch (error) {
       if (error?.code !== 'ENOENT') throw error;
     }
-    const due = needsRefreshToday(current);
+    const due = refreshNeed(current);
     console.error(due.needs
-      ? `data/traffic.json needs today's refresh: updatedOn is ${due.updatedOn ?? 'missing'}, today (UTC) is ${due.today}.`
-      : `data/traffic.json already carries today's refresh date: updatedOn is ${due.updatedOn} (UTC).`);
+      ? `data/traffic.json needs a pull for the ${due.window} window (${due.reason === 'inside-window' ? 'inside the window' : 'catch-up for a missed window'}).`
+      : `data/traffic.json already carries the ${due.done} window; nothing to do for the ${due.window} window.`);
     console.log(`needs=${due.needs}`);
-    console.log(`updated_on=${due.updatedOn ?? 'missing'}`);
-    console.log(`today=${due.today}`);
+    console.log(`window=${due.window}`);
+    console.log(`done=${due.done ?? 'missing'}`);
+    console.log(`reason=${due.reason}`);
     return 0;
   }
 
@@ -348,13 +455,17 @@ async function main() {
   const check = process.argv.includes('--check');
   try {
     const result = await refreshTraffic({ token, account, check });
+    if (result.skipped) {
+      console.log(`✓ data/traffic.json already carries the ${result.decision.window} window (${result.decision.done}); no Cloudflare request was made.`);
+      return 0;
+    }
     const summary = summaryOf(result.traffic);
     if (result.stale) {
       console.error(`✗ data/traffic.json is stale — Cloudflare now reads: ${summary}`);
       return 1;
     }
     if (result.changed) {
-      console.log(`✓ rewrote data/traffic.json: ${summary}`);
+      console.log(`✓ rewrote data/traffic.json for the ${result.decision.window} window: ${summary}`);
     } else {
       console.log(`✓ data/traffic.json is current: ${summary}`);
     }

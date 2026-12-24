@@ -3,19 +3,28 @@ name: Refresh daily traffic
 # The home page's two traffic charts read data/traffic.json, written from the
 # Cloudflare Web Analytics GraphQL API by tools/refresh-traffic.mjs. The read
 # needs a read-only Cloudflare token, so it cannot run in a pull-request check;
-# this job refreshes the file once per UTC day and commits it as Parth Soni
-# only when the figures have moved. The push uses the job's own token, so it
-# does not start Check or Live - the check steps below are the judge.
+# this job refreshes the file twice a day and commits it as Parth Soni only
+# when it changed. The push uses the job's own token, so it does not start
+# Check or Live - the check steps below are the judge.
 #
-# GitHub cron is best effort: a scheduled run can fire late or not at all (on
-# 23 Dec 2026 both 08:00 slots arrived at 14:35 and 15:26 UTC). So the schedule
-# is every 30 minutes, off the top of the hour, and the job does not trust the
-# hour it started. tools/refresh-traffic.mjs --needs-refresh reads the real
-# data/traffic.json and compares its `updatedOn` (the UTC date the file was
-# built for) with today's UTC date. The first run of the day that finds a
-# missing date refreshes, checks and commits; later runs find today's date and
-# stop without reading Cloudflare or committing. A late, missed or repeated
-# run still does the right thing on its own, and there is one commit a day.
+# Two pulls a day, not one per check: the refresh windows start at 07:00 and
+# 16:00 Dublin time and each stays open for two hours. Every window is stamped
+# into data/traffic.json as `window` (for example "2026-12-24T07:00
+# Europe/Dublin"). GitHub cron is best effort - on 23 Dec 2026 the 07:00 and
+# 08:00 UTC slots arrived at 14:35 and 15:26 UTC - so the schedule is every 30
+# minutes, off the top of the hour, and the job does not trust the run's hour.
+# tools/refresh-traffic.mjs --needs-refresh reads the real data/traffic.json
+# and compares its `window` stamp with the latest Dublin window that has
+# started. This step makes no network request and no write.
+#
+#   - First check inside a window: pulls from Cloudflare, stamps the window,
+#     checks the repository and commits.
+#   - Any other check in that window: the stamp matches, so it stops with no
+#     Cloudflare request and no commit.
+#   - A late check inside the window: still pulls, because the stamp is old.
+#   - A window no check served: the next check after it runs catches it up and
+#     stamps that window, so the pull is not lost for the day.
+#   - Never more than the two windows a day, so never more than two pulls.
 
 on:
   schedule:
@@ -46,9 +55,9 @@ jobs:
         with:
           node-version: '20'
 
-      # The decision comes from the committed file, not from the run's start
-      # time. No secrets and no network are used here.
-      - name: Decide from data/traffic.json whether today's refresh is due
+      # The decision comes from the committed file's window stamp, not from
+      # the run's start time. No secrets, no network and no write are used.
+      - name: Decide from data/traffic.json whether this window still needs a pull
         id: due
         run: node tools/refresh-traffic.mjs --needs-refresh | tee -a "$GITHUB_OUTPUT"
 
@@ -103,16 +112,16 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Report that today's refresh is already done
+      - name: Report that this window is already done
         if: steps.due.outputs.needs != 'true'
         env:
-          UPDATED_ON: ${{ steps.due.outputs.updated_on }}
-          TODAY: ${{ steps.due.outputs.today }}
+          WINDOW: ${{ steps.due.outputs.window }}
+          DONE: ${{ steps.due.outputs.done }}
         run: |
-          echo "Already refreshed today: data/traffic.json was built for $UPDATED_ON (UTC) and today (UTC) is $TODAY. This run did not read Cloudflare and committed nothing."
-          echo "::notice title=Already refreshed today::data/traffic.json already carries today's refresh date ($UPDATED_ON, UTC). This run changed nothing and committed nothing."
+          echo "Already refreshed for this window: data/traffic.json carries the $DONE window stamp, and the current window is $WINDOW. This run made no Cloudflare request and committed nothing."
+          echo "::notice title=Already refreshed for this window::data/traffic.json carries the $DONE window stamp; the current window is $WINDOW. This run made no Cloudflare request and committed nothing."
           {
-            echo "### Refresh traffic: already refreshed today"
+            echo "### Refresh traffic: this window is already done"
             echo
-            echo "data/traffic.json was built for $UPDATED_ON (UTC), and today (UTC) is $TODAY. This run changed nothing and committed nothing, which is a result, not a failure."
+            echo "data/traffic.json carries the $DONE window stamp, and the current window is $WINDOW. This run made no Cloudflare request and committed nothing, which is a result, not a failure."
           } >> "$GITHUB_STEP_SUMMARY"
