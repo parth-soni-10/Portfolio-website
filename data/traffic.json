@@ -7,48 +7,48 @@
     "days": [
       {
         "date": "2026-12-17",
-        "pageViews": 1175,
-        "visits": 1029
+        "pageViews": 1120,
+        "visits": 970
       },
       {
         "date": "2026-12-18",
-        "pageViews": 35,
-        "visits": 28
+        "pageViews": 50,
+        "visits": 40
       },
       {
         "date": "2026-12-19",
-        "pageViews": 163,
-        "visits": 158
+        "pageViews": 130,
+        "visits": 130
       },
       {
         "date": "2026-12-20",
-        "pageViews": 742,
-        "visits": 726
-      },
-      {
-        "date": "2026-12-21",
-        "pageViews": 1461,
-        "visits": 696
-      },
-      {
-        "date": "2026-12-22",
-        "pageViews": 2248,
+        "pageViews": 680,
         "visits": 670
       },
       {
+        "date": "2026-12-21",
+        "pageViews": 1700,
+        "visits": 820
+      },
+      {
+        "date": "2026-12-22",
+        "pageViews": 2280,
+        "visits": 820
+      },
+      {
         "date": "2026-12-23",
-        "pageViews": 3443,
-        "visits": 1318
+        "pageViews": 3600,
+        "visits": 1380
       },
       {
         "date": "2026-12-24",
-        "pageViews": 947,
-        "visits": 669
+        "pageViews": 1660,
+        "visits": 1030
       }
     ],
     "totals": {
-      "pageViews": 10214,
-      "visits": 5294
+      "pageViews": 11220,
+      "visits": 5860
     },
     "sitesWithData": 7,
     "sitesWithoutData": []
@@ -79,28 +79,28 @@
       },
       {
         "date": "2026-12-21",
-        "pageViews": 791,
-        "visits": 175
+        "pageViews": 1020,
+        "visits": 250
       },
       {
         "date": "2026-12-22",
-        "pageViews": 1697,
-        "visits": 399
+        "pageViews": 1620,
+        "visits": 460
       },
       {
         "date": "2026-12-23",
-        "pageViews": 938,
-        "visits": 378
+        "pageViews": 900,
+        "visits": 340
       },
       {
         "date": "2026-12-24",
-        "pageViews": 248,
-        "visits": 79
+        "pageViews": 700,
+        "visits": 210
       }
     ],
     "totals": {
-      "pageViews": 3674,
-      "visits": 1031
+      "pageViews": 4240,
+      "visits": 1260
     },
     "hasData": true
   },
@@ -108,51 +108,52 @@
     {
       "name": "Content Tracking Dashboard",
       "host": "contenttrackerdashboard.pages.dev",
-      "pageViews": 940,
-      "visits": 885,
+      "pageViews": 880,
+      "visits": 800,
       "hasData": true
     },
     {
       "name": "CSNL Module Picker",
       "host": "ucdcsnlmodulepicker.pages.dev",
-      "pageViews": 2806,
-      "visits": 1143,
+      "pageViews": 2960,
+      "visits": 1280,
       "hasData": true
     },
     {
       "name": "Game Hours",
       "host": "gamehours.pages.dev",
-      "pageViews": 109,
-      "visits": 109,
+      "pageViews": 90,
+      "visits": 90,
       "hasData": true
     },
     {
       "name": "Irish Visa Tracker",
       "host": "irishvisaupdatetracker.pages.dev",
-      "pageViews": 3674,
-      "visits": 1031,
+      "pageViews": 4240,
+      "visits": 1260,
       "hasData": true
     },
     {
       "name": "Portfolio",
       "host": "parth-portfolio-wb.pages.dev",
-      "pageViews": 1386,
-      "visits": 1061,
+      "pageViews": 1490,
+      "visits": 1150,
       "hasData": true
     },
     {
       "name": "RBI Weekly Dashboard",
       "host": "rbiweeklydashboard.pages.dev",
-      "pageViews": 336,
-      "visits": 297,
+      "pageViews": 390,
+      "visits": 340,
       "hasData": true
     },
     {
       "name": "TerraLens",
       "host": "terralensearth.pages.dev",
-      "pageViews": 963,
-      "visits": 768,
+      "pageViews": 1170,
+      "visits": 940,
       "hasData": true
     }
-  ]
+  ],
+  "window": "2026-12-24T07:00 Europe/Dublin"
 }
