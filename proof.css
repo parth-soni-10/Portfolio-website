@@ -190,6 +190,13 @@ body {
 
 .pf-foot a { color: var(--pf-ink); }
 
+/* On screen the sheet's links are 14px tall; a pseudo-element grows the hit
+   box to 24px without moving the printed line. */
+@media screen {
+  .pf-item-link a, .pf-foot a { position: relative; }
+  .pf-item-link a::after, .pf-foot a::after { content: ""; position: absolute; inset: -5px 0; }
+}
+
 /* An item is a thing, not a place to break a page. */
 .pf-item,
 .pf-best-item,

@@ -35,11 +35,11 @@ export const SLUGS = {
 export const PROJECT_META = {
   'content-tracking-dashboard': {
     description: 'A personal media dashboard built with vanilla JavaScript, Cloudflare Workers and D1, turning 380+ logged titles into KPIs, trends and interactive charts.',
-    type: 'SoftwareApplication', category: 'DataVisualizationApplication', operatingSystem: 'Web', modified: '2026-12-14',
+    type: 'SoftwareApplication', category: 'DataVisualizationApplication', operatingSystem: 'Web', modified: '2026-12-24',
   },
   'irish-visa-decision-tracker': {
-    description: 'A live public tracker of 61,154 Irish visa decisions from six offices, with daily summaries, processing trends, Stamp 1G dates and a public correction ledger.',
-    type: 'SoftwareApplication', category: 'ReferenceApplication', operatingSystem: 'Web', modified: '2026-12-14',
+    description: 'A live public tracker of 69,169 Irish visa decision rows from six offices, with daily summaries, processing trends, Stamp 1G dates and a correction ledger.',
+    type: 'SoftwareApplication', category: 'ReferenceApplication', operatingSystem: 'Web', modified: '2026-12-24',
   },
   'cents-expense-tracker': {
     description: 'A privacy-first expense tracker with plain-language entry, local storage, optional Cloudflare KV sync, separate profiles and PIN or biometric protection.',
@@ -75,7 +75,7 @@ export const PROJECT_META = {
   },
   'game-hours': {
     description: 'Game Hours is a Windows tray app that tracks play time automatically and shows weekly, monthly and yearly recaps on a private web dashboard.',
-    type: 'SoftwareApplication', category: 'UtilitiesApplication', operatingSystem: 'Windows', modified: '2026-12-20',
+    type: 'SoftwareApplication', category: 'UtilitiesApplication', operatingSystem: 'Windows', modified: '2026-12-24',
   },
 };
 
@@ -167,7 +167,7 @@ export const CASE_STUDIES = {
     method:
       'Watch running processes every few seconds, start a session when a game appears and end it at the last sighting, then store the session in a local SQLite database. The same ledger renders in the Windows app and, with a private dashboard key, on the web recap; non-games are excluded by one shared rule list.',
     evidence:
-      'The Windows release is a 10.6 MB portable executable that runs without Python or a webview, and the live site shows the same session data in a private web recap.',
+      'The Windows release is a 13.0 MB portable executable that runs without Python or a webview, and the live site shows the same session data in a private web recap.',
     limitations:
       'The web recap has no tracking controls: tracking stays in the desktop app, and the live recap needs a private dashboard key. Other platforms share the tracker and dashboard, but Windows is the fully supported target.',
   },
@@ -180,7 +180,7 @@ export const CASE_STUDIES = {
     method:
       'Calculated KPIs and derived metrics over the log, year-over-year comparisons, dynamic filtering and interactive visualisations across eight views - the six dashboard pages plus Random Pick and Submit (Chart.js).',
     evidence:
-      'Across about 380 logged titles: 3,090+ hours watched, 44% of that time on Netflix, and 29% in Drama, the largest genre. The dashboard computes these figures from the same D1 store.',
+      'Across 402 logged titles: 3,124 hours watched, 45% of that time on Netflix, and 30% in Drama, the largest genre. The dashboard computes these figures from the same D1 store.',
     limitations:
       'A single person\u2019s log, not a representative sample: the figures describe what was logged, not what was watched, and 380+ titles is a personal history, not a market.',
   },
@@ -193,7 +193,7 @@ export const CASE_STUDIES = {
     method:
       'Fetch the flat official reports on a schedule, turn them into structured decision rows, and publish searchable office histories, daily summaries and trend views. Corrections are recorded publicly rather than silently overwriting the record.',
     evidence:
-      'The tracker currently publishes 61,154 searchable decision rows across six offices, with a live site and a public correction ledger for checking changes.',
+      'The tracker currently publishes 69,169 latest-report rows across six offices (and 79,532 rows in its dated archives), with a live site and a public correction ledger for checking changes.',
     limitations:
       'The tracker reports official publications; it cannot see an individual case, predict a decision, or provide immigration advice. Office reporting gaps and corrections remain part of the source data.',
   },
