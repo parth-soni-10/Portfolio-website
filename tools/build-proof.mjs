@@ -134,18 +134,19 @@ export const buildProof = async () => {
   </script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="preload" href="/fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/proof.css?v=2026-12-20" />
 </head>
 <body>
 
   <main>
-  <p class="pf-screen-note">This page is one A4 sheet. Print it, or save it as a PDF, and pass it on.</p>
+  <p class="pf-screen-note">Print this sheet, or save it as a PDF.</p>
 
   <div class="pf">
     <header class="pf-head">
       <h1 class="pf-name">Parth Soni</h1>
       <p class="pf-role">Data analyst, Dublin &middot; ${EMAIL} &middot; ${HOST}</p>
-      <p class="pf-line">I take messy public data &mdash; scraped reports, raw CSV, 46 years of climate reanalysis &mdash; and turn it into figures a reader can check, with the source beside every number.</p>
+      <p class="pf-line">I turn public data into figures you can check. Each number names its source.</p>
     </header>
 
     <section class="pf-best" aria-label="Best numbers">
@@ -163,7 +164,7 @@ ${items}
     </section>
 
     <footer class="pf-foot">
-      <p>Every figure is the one the project&rsquo;s own data or live site publishes, and each is shown with its source on its page. Read ${readableDate(readOn)}.</p>
+      <p>Every figure comes from the project&rsquo;s own data or live site, and its source is on its page. Read ${readableDate(readOn)}.</p>
       <p><a href="${SITE}/">${HOST}</a></p>
     </footer>
   </div>

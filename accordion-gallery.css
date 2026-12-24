@@ -172,7 +172,9 @@
   color: var(--ag-ink-soft, rgba(255, 250, 241, 0.72));
 }
 
-/* The index badge: one per panel, always on, so the row reads as a set. */
+/* The index badge is off: badges are for exceptions only, and a number on
+   every card decorates the normal case. The caption already names each card. */
+.ag-num { display: none; }
 .ag-num {
   position: absolute;
   top: 12px;

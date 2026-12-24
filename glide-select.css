@@ -79,6 +79,7 @@
   pointer-events: none !important;
   clip-path: inset(50%) !important;
   overflow: hidden !important;
+  font: inherit !important;
 }
 
 .glide-select__trigger {

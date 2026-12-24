@@ -269,8 +269,11 @@
     fig.dataset.chartStart = '1';
     const src = fig.getAttribute('data-chart');
     load(src).then((data) => {
-      if (!data) return; // the table stays, and it is the whole series
       const plot = fig.querySelector('[data-pc-plot]');
+      if (!data) { // the table is the whole series
+        plot.hidden = true;
+        return;
+      }
       let entered = false;
       const attempt = () => {
         if (!draw(fig, data, !entered)) return false;

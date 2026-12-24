@@ -292,6 +292,7 @@
     plot.addEventListener('focus', () => show(at));
     plot.addEventListener('blur', rest);
 
+    plot.classList.remove('skeleton');
     plot.textContent = '';
     plot.appendChild(svg);
     plot.setAttribute('tabindex', '0');
@@ -311,6 +312,7 @@
     const total = sums(points);
     if (range) range.textContent = rangeText(points);
     if (headline) {
+      headline.classList.remove('skeleton');
       headline.textContent = '';
       const pv = el('b', null, num(total.pageViews));
       const visits = el('b', null, num(total.visits));
@@ -360,10 +362,11 @@
       const read = fig.querySelector('[data-traffic-read]');
       const note = fig.querySelector('[data-traffic-note]');
       if (plot) {
+        plot.classList.remove('skeleton');
         plot.textContent = '';
         plot.appendChild(el('p', 'traffic-loading', 'Traffic data could not be loaded right now.'));
       }
-      if (headline) headline.textContent = 'Traffic unavailable';
+      if (headline) { headline.classList.remove('skeleton'); headline.textContent = 'Traffic unavailable'; }
       read && (read.textContent = '');
       note && (note.textContent = '');
       fig.dataset.trafficError = '1';

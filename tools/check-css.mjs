@@ -30,7 +30,7 @@ import { readFileSync, statSync } from 'node:fs';
        (glide-select__trigger, ga-cell, stp-in-up, si-panel...), so no page
        contains those names even though the drawing on screen uses them.
      - the states script.js writes on the page it already has (fade-up,
-       visible, is-splashing, open, rotating).
+       visible, is-splashing, open).
 
    HTML that names a class no rule covers is still a failure, and so is a name
    here that no stylesheet styles any more (list 3): a rename that misses this
@@ -51,8 +51,8 @@ built('data-table.js builds the sortable headings', 'dt-sort dt-th');
 built('squish-switch.js builds the switch', 'on squish-switch squish-switch--bare squish-switch__input squish-switch__label squish-switch__thumb squish-switch__track');
 built('stepper.js builds the stepper', 'stp stp-btn stp-col stp-cur stp-d stp-digits stp-glyph stp-host stp-in-down stp-in-up stp-native stp-old stp-out-down stp-out-up stp-roll stp-sr stp-unit stp-value');
 built('time-undo.js builds the countdown', 'tu-btn tu-sr');
-built('script.js, home.js or project-chart.js builds it', 'dash-bar dash-bar-area dash-bar-col dash-bar-genre dash-bar-val dash-reset fade-up ga-enter is-revealed is-scrolled is-splashing open pc-axis pc-bar pc-cross pc-dot pc-hit pc-line pc-marker pc-rule pc-rule-soft pc-svg pc-value pc-enter rotating section-reveal visible');
-built('traffic-chart.js and weekly-chart.js build the traffic charts', 'is-on is-partial tr-axis tr-axis-y tr-bar tr-cross tr-delta tr-enter tr-grid tr-hit tr-pv tr-svg tr-table tr-visits');
+built('script.js, home.js or project-chart.js builds it', 'dash-bar dash-bar-area dash-bar-col dash-bar-genre dash-bar-val dash-reset fade-up gh-loading ga-enter is-revealed is-scrolled is-splashing open pc-axis pc-bar pc-cross pc-dot pc-hit pc-line pc-marker pc-rule pc-rule-soft pc-svg pc-value pc-enter section-reveal visible');
+built('traffic-chart.js and weekly-chart.js build the traffic charts', 'is-on is-partial tr-axis tr-axis-y tr-bar tr-cross tr-delta tr-enter tr-grid tr-hit tr-pv tr-svg tr-table tr-visits traffic-loading');
 built('script.js builds the symbiote canvas', 'symbiote-veil theme-instant');
 
 const reportOnly = process.argv.includes('--report');

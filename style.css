@@ -122,6 +122,10 @@
   --ag-accent:    var(--accent);
   --ag-mono:      var(--data);
   --ag-panel-bg:  var(--paper);
+
+  /* The one loading placeholder colour (see .skeleton below). */
+  --skeleton:       #e9e4d9;
+  --skeleton-shine: rgba(255, 255, 255, .55);
 }
 
 /* Dark theme: the same warm ink/paper roles, turned over. Light is still the
@@ -145,6 +149,8 @@ html[data-theme="dark"] {
   --amber:        #fbbf24;
   --shadow-card:  0 1px 2px rgba(0,0,0,.35), 0 10px 30px -14px rgba(0,0,0,.6);
   --ag-panel-bg:  var(--paper);
+  --skeleton:       #2a251e;
+  --skeleton-shine: rgba(246, 245, 241, .06);
   --ag-panel-bg-strong: var(--paper-raise);
   --ag-ink-solid: var(--ink);
   --ag-ink-solid-soft: var(--ink-mute);
@@ -161,6 +167,8 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
+
+code { font-family: var(--data); font-size: .92em; }
 
 img { max-width: 100%; display: block; }
 a { color: inherit; }
@@ -196,6 +204,36 @@ section[id], div[id], footer[id] { scroll-margin-top: 80px; }
   transition: top .2s ease;
 }
 .skip-link:focus { top: 16px; }
+
+/* ===================== LOADING SKELETON ===================== */
+/* One placeholder style for every async region: a quiet block in the card
+   colour with a single soft sweep. JS removes .skeleton when the real content
+   lands, and each block reserves the final height so the swap does not move
+   the page. */
+.skeleton,
+.pc-plot:empty {
+  position: relative; overflow: hidden; background: var(--skeleton);
+  border-radius: 8px; color: transparent;
+}
+.skeleton::after,
+.pc-plot:empty::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, var(--skeleton-shine), transparent);
+  transform: translateX(-100%);
+  animation: skeleton-sweep 1.5s ease-in-out infinite;
+}
+@keyframes skeleton-sweep { to { transform: translateX(100%); } }
+.skeleton-inline {
+  display: inline-block; width: 2.4em; height: .85em;
+  vertical-align: baseline; border-radius: 4px;
+}
+.skeleton-value { width: 4.5ch; height: 1.1em; }
+.traffic-headline.skeleton { height: 28px; width: min(260px, 70%); }
+.connect-gh-graph.skeleton { width: 100%; height: 297px; }
+.dash-line-host.skeleton { height: 246px; }
+.dash-bar-figure.skeleton { height: 220px; }
+@media (prefers-reduced-motion: reduce) { .skeleton::after, .pc-plot:empty::after { animation: none; } }
+html[data-motion="reduce"] .skeleton::after, html[data-motion="reduce"] .pc-plot:empty::after { animation: none; }
 
 /* ===================== HEADER ===================== */
 /* One masked backdrop layer, not three. The veil is strongest at the viewport
@@ -468,9 +506,8 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   font-size: 17px; font-weight: 500; line-height: 1.5;
   color: var(--ink-soft);
   padding: 18px 20px;
-  border-left: 3px solid var(--accent);
   background: var(--accent-soft);
-  border-radius: 0 10px 10px 0;
+  border-radius: 10px;
 }
 /* The hero quote is the ANKO result linked to Experience, so the link
    inherits the quote's colour and keeps only an underline to tell. */
@@ -661,8 +698,10 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 }
 .medium-callout-desc { font-size: 14px; color: var(--ink-soft); max-width: 52ch; }
 .medium-recent { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 0; }
-.medium-recent li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
+.medium-recent li { position: relative; display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
 .medium-recent a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(232,93,4,.4); transition: color .2s ease, border-color .2s ease; }
+/* The whole row takes the click, including the date beside the title. */
+.medium-recent a::after { content: ""; position: absolute; inset: 0; }
 .medium-recent a:hover { color: var(--accent-deep); border-color: var(--accent-deep); }
 /* One step darker than --ink-mute: on this card's peach tint the mute grey
    measured 4.43:1, below the 4.5:1 floor for small text. */
@@ -681,8 +720,6 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 
 /* Education aside */
 .edu-aside {
-  border-left: 1px solid var(--line);
-  padding-left: 32px;
   display: flex; flex-direction: column; gap: 0;
 }
 .edu-entry {
@@ -890,11 +927,6 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   font-size: 13px; font-weight: 700; color: var(--accent-deep);
 }
 .sc-title { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
-.proj-featured-badge {
-  font-family: var(--data); font-size: 12px; font-weight: 500;
-  color: var(--ink-mute);
-  white-space: nowrap;
-}
 .sc-desc { font-size: 15px; color: var(--ink-soft); margin: 0 0 20px; max-width: 62ch; }
 .sc-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
 .ptag {
@@ -915,9 +947,6 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   margin-top: 18px; font-size: 12.5px; color: var(--ink-mute);
   font-family: var(--data);
 }
-.spot-autoplay-note { color: var(--accent-deep); font-weight: 600; }
-/* Inactive index numbers dim while auto-rotation runs (JS toggles .rotating) */
-.spot-wrap.rotating .spot-item:not(.active) .si-num { opacity: .35; }
 
 /* ===================== ANALYTICS DASHBOARD ===================== */
 .dash-section { border-top: 1px solid var(--line); background: var(--paper-raise); }
@@ -1036,7 +1065,9 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   --stp-btn: 44px; }
 .dash-len .stp-value { min-width: 44px; min-height: 44px; align-items: center; }
 .dash-len .stp-unit { --stp-unit-ink: #6f6f6f; font-size: 12px; }
-.dash-chart-figure { position: relative; min-height: 200px; }
+.dash-chart-figure { position: relative; min-height: 220px; }
+#lineFigure { min-height: 246px; }
+#barFigure { min-height: 220px; }
 
 /* The line is the analytics-chart kit, wearing this section's orange. The kit
    owns the drawing, the grid and the tooltip; the card only names the colours,
@@ -1266,11 +1297,6 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   letter-spacing: .02em; text-transform: none;
   color: var(--accent-deep); margin-bottom: 12px;
 }
-.footer-grey-title {
-  font-size: var(--text-2xl); font-weight: 700; letter-spacing: -.02em; line-height: 1.15;
-  margin-bottom: 10px;
-}
-.footer-grey-body { font-size: 14px; color: var(--ink-soft); max-width: 44ch; }
 .footer-grey-stat-row { display: flex; gap: 34px; padding-top: 6px; }
 .footer-grey-num {
   font-size: var(--text-3xl); font-weight: 700; letter-spacing: -.02em;
@@ -1880,7 +1906,8 @@ svg.icon {
   font-size: var(--text-lg); font-weight: 700; letter-spacing: -.01em;
   color: var(--accent-deep); font-variant-numeric: tabular-nums;
 }
-.pc-plot { min-width: 0; }
+.pc-plot { min-width: 0; min-height: 196px; }
+@media (max-width: 545px) { .pc-plot { min-height: 168px; } }
 .pc-plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
 .pc-svg { display: block; width: 100%; height: auto; }
 .pc-rule { stroke: var(--line-strong); stroke-width: 1; }
@@ -1978,12 +2005,13 @@ svg.icon {
 .traffic-headline {
   font-family: var(--data); font-size: 13px; color: var(--ink-soft);
   margin: 0 0 8px; font-variant-numeric: tabular-nums;
+  min-height: 28px;
 }
 .traffic-headline b {
   font-size: 18px; font-weight: 700; letter-spacing: -.01em;
   color: var(--accent-deep); font-variant-numeric: tabular-nums;
 }
-.traffic-plot { min-width: 0; }
+.traffic-plot { min-width: 0; min-height: 190px; }
 .traffic-plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
 .traffic-loading {
   font-family: var(--data); font-size: 13px; color: var(--ink-mute);
@@ -2063,7 +2091,7 @@ svg.icon {
 .pc-table thead th.dt-th { padding: 0; }
 .dt-sort {
   display: flex; align-items: center; gap: 5px;
-  width: 100%; min-height: 44px; margin: -10px 0; padding: 10px 0;
+  width: 100%; min-height: 44px; margin: -6.275px 0; padding: 10px 0;
   background: none; border: 0; border-radius: 4px;
   font: inherit; font-weight: 600; color: inherit; letter-spacing: inherit;
   text-align: inherit; cursor: pointer;
@@ -2085,6 +2113,15 @@ svg.icon {
   .traffic-card { padding: 14px 12px 12px; }
   .traffic-title { font-size: 15.5px; }
   .traffic-headline b { font-size: 17px; }
+}
+@media (min-width: 641px) {
+  .traffic-headline { min-height: 30px; }
+  .traffic-headline.skeleton { height: 30px; }
+  .traffic-plot { min-height: 210px; }
+  .connect-gh-graph.skeleton { height: 256px; }
+}
+@media (min-width: 928px) {
+  .connect-gh-graph.skeleton { height: 277px; }
 }
 @media (prefers-reduced-motion: reduce) { .tr-enter .tr-bar { animation: none !important; } }
 html[data-motion="reduce"] .tr-enter .tr-bar { animation: none !important; }

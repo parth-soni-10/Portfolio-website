@@ -143,8 +143,10 @@
 
 /* ── CONNECT CARD (Svelte-style profile switcher) ─────── */
 /* Replicates the colinlienard.com Contacts card: content swaps with a
-   300ms directional fly (±200px, cubic-out) + fade, an indicator pill
-   that slides between tabs (300ms tween), and auto-rotation. */
+   300ms directional fly (±200px, cubic-out) + fade and an indicator pill
+   that slides between tabs (300ms tween). Tabs do not auto-advance: a tab
+   panel that changes while a reader is looking at it moves the page and
+   interrupts reading. */
 (function () {
   'use strict';
 
@@ -162,13 +164,10 @@
   const reduceMotion = () => document.documentElement.dataset.motion === 'reduce' || systemReduce();
   const FLY_PX       = 200;   // matches Svelte fly x:200
   const DURATION_MS  = 300;   // matches Svelte fly duration:300
-  const ROTATE_MS    = 4200;  // auto-rotate interval
 
   let activeIndex = 0;
   let switching   = false;
   let switchTimer = null;
-  let timer       = null;
-  let visible     = false; // corrected by IntersectionObserver's first callback
 
   /* Slide the indicator pill to the active tab (300ms tween).
      Transform-only: translateX positions it, scaleX sizes it
@@ -264,49 +263,10 @@
     }, DURATION_MS + 60);
   }
 
-  /* Auto-rotate */
-  function startTimer() {
-    stopTimer();
-    if (reduceMotion()) return;
-    timer = window.setInterval(() => {
-      if (visible && !switching && !card.matches(':hover') && !card.matches(':focus-within')) {
-        switchTo(activeIndex + 1);
-      }
-    }, ROTATE_MS);
-  }
-  function stopTimer() {
-    if (timer) { window.clearInterval(timer); timer = null; }
-  }
-
-  /* The OS setting can turn on while this card is cycling: stop the loop then,
-     and only restart it if the page is actually being looked at. */
-  document.addEventListener('motionchange', (e) => {
-    if (!e.detail || e.detail.reduce) stopTimer();
-    else if (visible) startTimer();
-  });
-
-  /* Pause while hovered / focused */
-  card.addEventListener('mouseenter', stopTimer);
-  card.addEventListener('mouseleave', startTimer);
-  card.addEventListener('focusin', stopTimer);
-  card.addEventListener('focusout', startTimer);
-
-  /* Pause while off-screen (IO's first callback sets the true visibility) */
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      visible = entries[0].isIntersecting;
-      if (visible) startTimer(); else stopTimer();
-    }, { threshold: 0.3 });
-    io.observe(card);
-  } else {
-    visible = true; // no IO support: assume always visible
-  }
-
-  /* Tab clicks */
+  /* Tab clicks. A click is the only thing that changes the pane. */
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => {
       switchTo(i);
-      startTimer();
     });
   });
 
@@ -323,7 +283,6 @@
         e.preventDefault();
         switchTo(next);
         tabs[next].focus();
-        startTimer();
       }
     });
   }
@@ -376,8 +335,8 @@
     .then(d => {
       const repos = document.getElementById('ghRepos');
       const followers = document.getElementById('ghFollowers');
-      if (repos)     repos.textContent = String(d.public_repos ?? '-');
-      if (followers) followers.textContent = String(d.followers ?? '-');
+      if (repos)     { repos.classList.remove('skeleton'); repos.textContent = String(d.public_repos ?? '-'); }
+      if (followers) { followers.classList.remove('skeleton'); followers.textContent = String(d.followers ?? '-'); }
       if (window.PortfolioCountUp) {
         window.PortfolioCountUp(repos);
         window.PortfolioCountUp(followers);
@@ -414,6 +373,7 @@
     if (!ghDays || !ghGraph) return;
     const days = ghDays;
     ghDays = null;
+    ghGraph.classList.remove('skeleton');
     /* The ranked bars grow once on the first paint (github-activity.css).
        A later repaint - tab switch, resize - drops the tag so it stays still. */
     ghGraph.classList.toggle('ga-enter', !ghEntered);
@@ -452,7 +412,7 @@
       })
       .catch(() => {
         ghGraph.textContent = '';
-        ghGraph.classList.remove('ga');
+        ghGraph.classList.remove('ga', 'skeleton');
         const fail = document.createElement('div');
         fail.className = 'gh-loading';
         fail.textContent = 'Contribution graph unavailable right now. Check your connection and reload.';
@@ -476,7 +436,6 @@
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => positionIndicator(false));
   }
-  startTimer();
 })();
 
 
@@ -568,7 +527,7 @@
     START_C     = built[FALLBACK_KEYS.startC];
     YEAR_ORDER  = built[FALLBACK_KEYS.yearOrder];
     const count = document.getElementById('dashTotalTitles');
-    if (count) count.textContent = PERIODS.all.titles.toLocaleString('en-US') + '+';
+    if (count) { count.classList.remove('skeleton'); count.textContent = PERIODS.all.titles.toLocaleString('en-US') + '+'; }
     noteSnapshot(isSnapshot);
   }
 
@@ -767,6 +726,7 @@
   const animIds = {};
   function setMetric(el, key, target, animate) {
     if (!el) return;
+    el.classList.remove('skeleton');
     const from = values[key];
     values[key] = target;
     if (animIds[key]) { cancelAnimationFrame(animIds[key]); animIds[key] = 0; }
@@ -823,6 +783,7 @@
   function renderLine(period) {
     const host = els.lineChart;
     if (!host || !window.AnalyticsChart) return;
+    host.classList.remove('skeleton');
     const all = PERIODS[period].months;
     const offset = Math.max(0, all.length - storedLineMonths());
     const months = all.slice(offset);
@@ -841,6 +802,7 @@
   function renderBars(period, animate) {
     const fig = els.barFigure;
     if (!fig) return;
+    fig.classList.remove('skeleton');
     fig.textContent = '';
 
     const hours = GENRE_YEARS[period] || GENRE_YEARS.all;
@@ -1092,11 +1054,10 @@
 
   tabs.forEach((t, i) => {
     t.tabIndex = i === active ? 0 : -1;
-    t.addEventListener('click', () => { markInteracted(); setSpot(i); });
+    t.addEventListener('click', () => setSpot(i));
   });
 
   tablist.addEventListener('keydown', (e) => {
-    markInteracted();
     const n = tabs.length;
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
       e.preventDefault();
@@ -1117,59 +1078,8 @@
     }
   });
 
-  /* ── Auto-rotation: a gentle showcase that never fights the user ──
-     Starts when the section scrolls into view, cycles every 7s, pauses
-     while the pointer is over the section, and stops permanently on the
-     first click or key press. Never runs under prefers-reduced-motion. */
-  const reduceMotion = () => document.documentElement.dataset.motion === 'reduce' ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const projectsSec  = document.getElementById('projects');
-  const autoNote     = wrap.querySelector('.spot-autoplay-note');
-  let interacted = false;
-  let rotTimer   = null;
-
-  function stopRotation() {
-    if (rotTimer) { window.clearInterval(rotTimer); rotTimer = null; }
-    wrap.classList.remove('rotating');
-    if (autoNote) autoNote.hidden = true;
-  }
-
-  function startRotation() {
-    if (reduceMotion() || interacted || rotTimer || !projectsSec) return;
-    rotTimer = window.setInterval(() => setSpot((active + 1) % tabs.length), 7000);
-    wrap.classList.add('rotating');
-    if (autoNote) autoNote.hidden = false;
-  }
-
-  function markInteracted() {
-    interacted = true;
-    stopRotation();
-  }
-
-  if (projectsSec && 'IntersectionObserver' in window) {
-    const rotIO = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (en.isIntersecting) startRotation();
-        else stopRotation();
-      });
-    }, { threshold: 0.35 });
-    rotIO.observe(projectsSec);
-  } else {
-    startRotation();
-  }
-
-  wrap.addEventListener('pointerenter', stopRotation, { passive: true });
-  wrap.addEventListener('pointerleave', () => { if (!interacted) startRotation(); }, { passive: true });
-  wrap.addEventListener('focusin', stopRotation);
-  wrap.addEventListener('focusout', () => { if (!interacted) startRotation(); });
-
-  /* Rotation is the one loop that would keep moving after the footer switch is
-     turned on, so the switch's event stops it - and turning motion back on
-     resumes it without a reload. */
-  document.addEventListener('motionchange', (e) => {
-    if (e.detail && e.detail.reduce) stopRotation();
-    else startRotation();
-  });
+  /* No auto-rotation. The project card is a tab panel and changes only when
+     the reader picks a project, so it never moves the page on its own. */
 })();
 
 
