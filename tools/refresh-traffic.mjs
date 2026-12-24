@@ -70,6 +70,29 @@ export function todayIso(now = new Date()) {
   return isoDay(now);
 }
 
+/**
+ * Whether the committed file still needs today's (UTC) refresh. The file
+ * records the UTC date it was built for in `updatedOn`, so this is the same
+ * clock the fetch uses. A missing or malformed file needs a refresh; a file
+ * whose `updatedOn` is today does not. Pure: the workflow and the tests call
+ * the same decision.
+ */
+export function needsRefreshToday(currentText, today = todayIso()) {
+  if (typeof currentText !== 'string' || !currentText.trim()) {
+    return { needs: true, updatedOn: null, today };
+  }
+  let updatedOn = null;
+  try {
+    updatedOn = JSON.parse(currentText)?.updatedOn;
+  } catch {
+    updatedOn = null;
+  }
+  if (typeof updatedOn !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(updatedOn)) {
+    return { needs: true, updatedOn: null, today };
+  }
+  return { needs: updatedOn !== today, updatedOn, today };
+}
+
 /** The eight UTC dates ending on `today`: seven full days and today. */
 export function windowDays(today) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(today || '')) throw new Error(`not an ISO date: ${today}`);
@@ -297,6 +320,25 @@ function summaryOf(traffic) {
 }
 
 async function main() {
+  // The scheduled job runs every 30 minutes and asks first whether the file
+  // already carries today's UTC date. This needs no credentials and no fetch.
+  if (process.argv.includes('--needs-refresh')) {
+    let current = '';
+    try {
+      current = await readFile(FILE, 'utf8');
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error;
+    }
+    const due = needsRefreshToday(current);
+    console.error(due.needs
+      ? `data/traffic.json needs today's refresh: updatedOn is ${due.updatedOn ?? 'missing'}, today (UTC) is ${due.today}.`
+      : `data/traffic.json already carries today's refresh date: updatedOn is ${due.updatedOn} (UTC).`);
+    console.log(`needs=${due.needs}`);
+    console.log(`updated_on=${due.updatedOn ?? 'missing'}`);
+    console.log(`today=${due.today}`);
+    return 0;
+  }
+
   const token = process.env.CLOUDFLARE_API_TOKEN;
   const account = process.env.CLOUDFLARE_ACCOUNT_ID;
   if (!token || !account) {
