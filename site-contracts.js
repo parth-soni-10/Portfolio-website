@@ -64,7 +64,6 @@
       card: 'spot-card',
       num: 'sc-num',
       title: 'sc-title',
-      badge: 'proj-featured-badge',
       desc: 'sc-desc',
       media: 'sc-media',
       tags: 'sc-tags',

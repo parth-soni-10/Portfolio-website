@@ -325,6 +325,7 @@
     plot.addEventListener('focus', () => show(at));
     plot.addEventListener('blur', rest);
 
+    plot.classList.remove('skeleton');
     plot.textContent = '';
     plot.appendChild(svg);
     plot.setAttribute('tabindex', '0');
@@ -343,6 +344,7 @@
     const total = sums(series.weeks);
     if (range) range.textContent = rangeText(series.weeks);
     if (headline) {
+      headline.classList.remove('skeleton');
       headline.textContent = '';
       const pv = el('b', null, num(total.pageViews));
       const visits = el('b', null, num(total.visits));
@@ -392,10 +394,11 @@
       const read = fig.querySelector('[data-weekly-read]');
       const note = fig.querySelector('[data-weekly-note]');
       if (plot) {
+        plot.classList.remove('skeleton');
         plot.textContent = '';
         plot.appendChild(el('p', 'traffic-loading', 'Weekly traffic could not be loaded right now.'));
       }
-      if (headline) headline.textContent = 'Traffic unavailable';
+      if (headline) { headline.classList.remove('skeleton'); headline.textContent = 'Traffic unavailable'; }
       read && (read.textContent = '');
       note && (note.textContent = '');
       fig.dataset.weeklyError = '1';
@@ -437,10 +440,11 @@
           const read = fig.querySelector('[data-weekly-read]');
           const headline = fig.querySelector('[data-weekly-headline]');
           if (plot) {
+            plot.classList.remove('skeleton');
             plot.textContent = '';
             plot.appendChild(el('p', 'traffic-loading', 'Cloudflare returned no page views or visits in these weeks.'));
           }
-          if (headline) headline.textContent = 'No page views recorded yet';
+          if (headline) { headline.classList.remove('skeleton'); headline.textContent = 'No page views recorded yet'; }
           if (read) read.textContent = '';
           const note = fig.querySelector('[data-weekly-note]');
           if (note) note.textContent = [note.textContent, 'No numbers are shown because Cloudflare returned none.'].filter(Boolean).join(' ');

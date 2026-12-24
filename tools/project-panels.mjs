@@ -3,9 +3,9 @@
  *
  * The panel markup is the one list of projects on the site; this module turns
  * each panel into the record the project pages and the proof sheet use (number,
- * title, badge, image, description, stack tags, links). The class names come
- * from site-contracts.js, so a rename on either side fails the build instead of
- * quietly dropping a badge, a tag or a media block.
+ * title, image, description, stack tags, links). The class names come from
+ * site-contracts.js, so a rename on either side fails the build instead of
+ * quietly dropping a tag or a media block.
  */
 import contracts from '../site-contracts.js';
 import { SLUGS } from './project-copy.mjs';
@@ -29,7 +29,7 @@ const panelChunks = (html) => {
   const end = html.indexOf(`<p class="${PANEL.hint}">`, start);
   if (start < 0 || end < 0) throw new Error('could not find the #projects panels in index.html');
   const body = html.slice(start, end);
-  const missing = [PANEL.num, PANEL.title, PANEL.desc, PANEL.media, PANEL.tags, PANEL.tag, PANEL.links, PANEL.link, PANEL.badge]
+  const missing = [PANEL.num, PANEL.title, PANEL.desc, PANEL.media, PANEL.tags, PANEL.tag, PANEL.links, PANEL.link]
     .filter((name) => !hasClass(body, name));
   if (missing.length) {
     throw new Error(`index.html #projects has no .${missing.join(', .')} from the panel class contract in site-contracts.js`);
@@ -65,7 +65,6 @@ const parsePanel = (chunk) => {
     slug: SLUGS[id],
     num,
     title: collapse(title),
-    badge: chunk.match(new RegExp(`<span class="${escapePattern(PANEL.badge)}">([\\s\\S]*?)<\\/span>`))?.[1]?.trim() ?? null,
     description: collapse(desc),
     tags,
     links,

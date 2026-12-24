@@ -304,8 +304,7 @@ ${header()}
       <div class="pp-head">
         <span class="${PANEL.num}">${project.num}</span>
         <h1 class="pp-title" id="project-title">${project.title}</h1>
-${project.badge ? `        <span class="${PANEL.badge}">${project.badge}</span>
-` : ''}      </div>
+      </div>
 ${caseHtml}${media}      <nav class="pp-nav" aria-label="More projects">
 ${navLink(previous, 'prev')}
 ${navLink(next, 'next')}
