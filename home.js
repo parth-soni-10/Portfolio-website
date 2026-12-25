@@ -1045,7 +1045,16 @@
         li.appendChild(span);
         list.appendChild(li);
       });
-      noteSnapshot(false);
+      if (data.stale) {
+        /* The Function answered its last good cached list: real articles, but
+           not a fresh read, so say so instead of passing them off as live. */
+        if (note) {
+          note.hidden = false;
+          note.textContent = 'The Medium feed could not be refreshed just now, so these are the newest articles from the last good read.';
+        }
+      } else {
+        noteSnapshot(false);
+      }
     })
     .catch(() => noteSnapshot(true));    /* the list stays, and the note says why */
 })();
