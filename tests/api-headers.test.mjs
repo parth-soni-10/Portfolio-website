@@ -170,6 +170,43 @@ test("medium serves the last good list, marked stale, when every upstream attemp
   );
 });
 
+test("medium copies a fresh cache hit into the long-lived stale entry, even one written before this version", async () => {
+  const items = [{ title: "Cached post", link: "https://medium.com/@soni.soni.parth/cached", pubDate: "2026-12-20 10:00:00" }];
+  const puts = [];
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "caches");
+  Object.defineProperty(globalThis, "caches", {
+    configurable: true,
+    value: {
+      default: {
+        match: async (key) => {
+          if (String(key).endsWith("/stale")) return null;
+          return new Response(JSON.stringify({ items }), {
+            status: 200,
+            headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" },
+          });
+        },
+        put: async (key, response) => { puts.push({ key: String(key), response }); },
+      },
+    },
+  });
+  try {
+    const pending = [];
+    const response = await medium({ waitUntil: (promise) => pending.push(promise) });
+    await Promise.all(pending);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "public, max-age=600", "the fresh hit is still answered with its own headers");
+    assert.equal(puts.length, 1, "one stale entry is written");
+    assert.ok(puts[0].key.endsWith("/stale"));
+    assert.match(puts[0].response.headers.get("cache-control"), /max-age=604800/);
+    const saved = await puts[0].response.json();
+    assert.deepEqual(saved.items, items);
+    assert.equal(saved.fetchedAt, null, "the age of a migrated entry is unknown, so none is invented");
+  } finally {
+    if (previous) Object.defineProperty(globalThis, "caches", previous);
+    else delete globalThis.caches;
+  }
+});
+
 test("medium answers no-store 502 when every attempt fails and there is no stale list", async () => {
   let calls = 0;
   await withUpstream(

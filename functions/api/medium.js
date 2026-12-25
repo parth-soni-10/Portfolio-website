@@ -114,6 +114,17 @@ function withNoIndex(response) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+/** The long-lived copy of a good list, kept for a failed read. */
+function staleResponse(items, fetchedAt) {
+  return new Response(JSON.stringify({ items, fetchedAt: fetchedAt || null }), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': `public, max-age=${STALE_SECONDS}`,
+    },
+  });
+}
+
 /** Answer from the last good list. The body says it is stale, so neither the
     page nor a reader mistakes it for a fresh read. */
 function staleJson(saved) {
@@ -149,7 +160,19 @@ export const onRequestGet = async (context) => {
   const { waitUntil } = context;
 
   const hit = await caches.default.match(CACHE_KEY);
-  if (hit) return withNoIndex(hit);
+  if (hit) {
+    /* Make sure the long-lived stale copy exists even when this fresh entry
+       was written by an earlier version of the Function. Without it, the
+       first upstream failure after a deploy had nothing to fall back to. */
+    if (waitUntil) {
+      const copy = hit.clone();
+      waitUntil(copy.json().then((data) => {
+        if (!data || !Array.isArray(data.items) || !data.items.length) return;
+        return caches.default.put(STALE_CACHE_KEY, staleResponse(data.items, null));
+      }).catch(() => {}));
+    }
+    return withNoIndex(hit);
+  }
 
   const startedAt = Date.now();
   let body;
@@ -190,13 +213,7 @@ export const onRequestGet = async (context) => {
   }
 
   const fresh = json({ items });
-  const stale = new Response(JSON.stringify({ items, fetchedAt: new Date().toISOString() }), {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': `public, max-age=${STALE_SECONDS}`,
-    },
-  });
+  const stale = staleResponse(items, new Date().toISOString());
   if (waitUntil) {
     waitUntil(Promise.all([
       caches.default.put(CACHE_KEY, fresh.clone()),
