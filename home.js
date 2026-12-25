@@ -319,9 +319,19 @@
         }
         return;
       }
-      const original = copyBtn.textContent;
-      copyBtn.textContent = 'Copied \u2713';
-      window.setTimeout(() => { copyBtn.textContent = original; }, 2000);
+      const original = copyBtn.innerHTML;
+      copyBtn.classList.add('is-copied');
+      copyBtn.textContent = 'Copied';
+      const check = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      check.setAttribute('class', 'icon copy-check');
+      check.setAttribute('aria-hidden', 'true');
+      check.setAttribute('focusable', 'false');
+      check.setAttribute('viewBox', '0 0 24 24');
+      const tick = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      tick.setAttribute('d', 'M4 12.5l5 5L20 6.5');
+      check.appendChild(tick);
+      copyBtn.appendChild(check);
+      window.setTimeout(() => { copyBtn.classList.remove('is-copied'); copyBtn.innerHTML = original; }, 2000);
       if (status) {
         status.textContent = 'Email address copied to clipboard';
         window.setTimeout(() => { status.textContent = ''; }, 2000);

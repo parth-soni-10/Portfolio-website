@@ -183,6 +183,11 @@ section[id], div[id], footer[id] { scroll-margin-top: 80px; }
   font-family: var(--data);
   font-variant-numeric: tabular-nums;
 }
+/* Live-read values and their sub-lines keep a fixed digit width as they change */
+.dash-metric-sub, .dash-bar-val, .dash-len, .traffic-range, .traffic-note,
+.dash-snapshot-note, .dash-chart-sub {
+  font-variant-numeric: tabular-nums;
+}
 
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -325,7 +330,7 @@ html[data-motion="reduce"] .skeleton::after, html[data-motion="reduce"] .pc-plot
 #site-header nav a:hover { color: var(--ink); background: rgba(22,19,14,.05); }
 
 .theme-toggle {
-  display: inline-flex; align-items: center; justify-content: center;
+  display: inline-grid; place-items: center;
   width: 44px; height: 44px; padding: 0; flex: none;
   background: transparent; color: var(--ink-soft);
   border: 1px solid transparent; border-radius: 8px;
@@ -333,10 +338,19 @@ html[data-motion="reduce"] .skeleton::after, html[data-motion="reduce"] .pc-plot
 }
 .theme-toggle:hover { color: var(--ink); background: rgba(22,19,14,.05); border-color: var(--line); }
 .theme-toggle:active { transform: scale(.96); }
-.theme-toggle .theme-icon { width: 18px; height: 18px; }
-.theme-toggle .theme-icon-sun { display: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-html[data-theme="dark"] .theme-toggle .theme-icon-moon { display: none; }
-html[data-theme="dark"] .theme-toggle .theme-icon-sun { display: inline-block; }
+/* Both icons share the same 18px cell, so the swap cannot move the button.
+   The outgoing icon fades out with a short blur while the incoming one
+   sharpens into place (160ms). */
+.theme-toggle .theme-icon {
+  width: 18px; height: 18px; grid-area: 1 / 1;
+  transition: opacity .16s ease, transform .16s ease, filter .16s ease;
+}
+.theme-toggle .theme-icon-sun {
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
+  opacity: 0; transform: scale(.82); filter: blur(3px);
+}
+html[data-theme="dark"] .theme-toggle .theme-icon-moon { opacity: 0; transform: scale(.82); filter: blur(3px); }
+html[data-theme="dark"] .theme-toggle .theme-icon-sun { opacity: 1; transform: none; filter: none; }
 html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08); }
 
 .menu-toggle {
@@ -638,6 +652,24 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   border: 1px solid #0a66c2;
 }
 .connect-btn-linkedin:hover { transform: translateY(-1px); }
+
+/* Copy email confirmation: a short pulse on the button and a checkmark that
+   draws itself in beside the label (220ms; reduced motion shows it at once). */
+.copy-check {
+  width: 14px; height: 14px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2.4;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.copy-check path { stroke-dasharray: 26; stroke-dashoffset: 26; animation: copy-check-draw .22s ease-out forwards; }
+@keyframes copy-check-draw { to { stroke-dashoffset: 0; } }
+#copyEmail.is-copied { animation: copy-pulse .2s ease-out; }
+@keyframes copy-pulse { 45% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) {
+  .copy-check path { animation: none; stroke-dashoffset: 0; }
+  #copyEmail.is-copied { animation: none; }
+}
+html[data-motion="reduce"] .copy-check path { animation: none; stroke-dashoffset: 0; }
+html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .connect-skills {
   display: flex; flex-wrap: wrap; gap: 4px 14px;
   margin-top: 16px;
@@ -1806,7 +1838,8 @@ svg.icon {
   --gs-text: var(--ink);
   --gs-accent: var(--accent);
   --gs-radius: 10px;
-  --gs-inner-radius: 8px;
+  /* Concentric with the menu: 10px outer - 4px menu padding = 6px row. */
+  --gs-inner-radius: 6px;
   --gs-menu-w: 170px;
 }
 
