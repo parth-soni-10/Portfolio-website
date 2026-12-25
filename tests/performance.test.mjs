@@ -58,7 +58,7 @@ test("the first paint has one blocking stylesheet and no parser-blocking externa
   assert.deepEqual(external, ["script.js"], "only the page controller stays as a script tag");
 });
 
-test("the below-fold kits and home.js load after the load event, in dependency order", () => {
+test("the below-fold kits and home.js load without blocking first paint, in dependency order", () => {
   const controller = read("script.js");
   const listMatch = controller.match(/const KITS = \[([\s\S]*?)\];/);
   assert.ok(listMatch, "script.js carries the kit loader list");
@@ -76,10 +76,10 @@ test("the below-fold kits and home.js load after the load event, in dependency o
   assert.ok(kits.indexOf("/dash-aggregate.js") < kits.indexOf("/home.js"));
   assert.ok(kits.indexOf("/medium-feed.js") < kits.indexOf("/home.js"));
 
-  assert.equal(kits[0], "/gooey-nav.js", "the header kit loads with the other kits, after first paint");
-  assert.match(controller, /window\.addEventListener\('load', waitForIntent, \{ once: true \}\)/, "the loader waits for the load event");
-  assert.match(controller, /setTimeout\(start, 4000\)/, "or a 4 s timer, so the kits never run during the load window");
-  assert.match(controller, /\['scroll', 'pointerdown', 'keydown', 'touchstart'\]/, "or starts on the first visit signal");
+  assert.equal(kits[0], "/gooey-nav.js", "the header kit loads with the other kits, after the markup is parsed");
+  assert.match(controller, /Start now, while the page loads/, "the loader starts as soon as the controller runs");
+  assert.doesNotMatch(controller, /setTimeout\(start, 4000\)/, "it no longer waits for a scroll or a timer: a print before scrolling needs the dashboard built");
+  assert.doesNotMatch(controller, /waitForIntent/, "the scroll/tap intent gate is gone");
   assert.match(controller, /script\.async = false/, "inserted scripts keep their order");
   assert.match(controller, /querySelectorAll\('link\[data-async-css\]'\)/, "the loader switches the async stylesheets on");
   assert.match(controller, /sheet\.media = 'all'/, "the async stylesheets become live");

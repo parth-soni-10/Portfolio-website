@@ -90,6 +90,19 @@ test('the project rail keeps the chosen project on the history entry', () => {
   assert.match(js, /Object\.assign\(\{\}, history\.state \|\| \{\}, \{ period: period \}\)/, 'the dashboard filter keeps the project state when it rewrites the URL');
 });
 
+test('print before scrolling loads every image and paints the dashboard with real figures', () => {
+  const html = read('index.html');
+  assert.doesNotMatch(html, /loading="lazy"/, 'home images load with the page, so a print before scrolling never has an empty frame');
+  assert.doesNotMatch(read('tools/project-page.mjs'), /loading="lazy"/, 'the project page generator emits eager images too');
+  const js = read('home.js');
+  assert.match(js, /window\.addEventListener\('beforeprint', paintForPrint\)/, 'printing before the section scrolls into view paints it first');
+  assert.match(js, /function paintForPrint\(\) \{[\s\S]*?if \(inited\) return;[\s\S]*?applyBuilt\(FALLBACK, true\);[\s\S]*?paintDashboard\(false\);[\s\S]*?\}/, 'the print path uses live rows when present and the labelled snapshot otherwise, with no animation');
+  assert.match(js, /if \(renderedFromSnapshot\) \{ renderedFromSnapshot = false; paintDashboard\(false\); \}/, 'when the live rows land after a snapshot print, the section repaints');
+  const controller = read('script.js');
+  assert.match(controller, /Start now, while the page loads/, 'the kits load before the load event so home.js has attached its print handler');
+  assert.doesNotMatch(controller, /loading="lazy"/);
+});
+
 test('the pass adds no framework, no package, no inline style and no new first-paint script', () => {
   const pkg = JSON.parse(read('package.json'));
   for (const field of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
