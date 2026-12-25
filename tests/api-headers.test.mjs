@@ -117,7 +117,7 @@ test("medium retries a transient upstream failure and answers 200 when a later a
   }
 });
 
-test("medium stops retrying a non-transient upstream error and answers its status as a 502", async () => {
+test("medium stops retrying a non-transient upstream error and serves the baked snapshot", async () => {
   let calls = 0;
   await withUpstream(
     {
@@ -129,9 +129,13 @@ test("medium stops retrying a non-transient upstream error and answers its statu
     async (state) => {
       const response = await medium({ waitUntil() {} });
       assert.equal(calls, 1, "a 404 is asked once");
-      assert.equal(response.status, 502);
-      assert.equal(response.headers.get("cache-control"), "no-store");
-      assert.deepEqual(await response.json(), { error: "medium feed HTTP 404" });
+      assert.equal(response.status, 200, "a failure falls back to the list baked into the deploy, not a 502");
+      assert.equal(response.headers.get("x-medium-cache"), "snapshot");
+      assert.equal(response.headers.get("cache-control"), "public, max-age=60");
+      const data = await response.json();
+      assert.equal(data.stale, true);
+      assert.equal(data.snapshot, true);
+      assert.ok(data.items.length >= 1);
       assert.equal(state.putCalls, 0, "a failed fetch is never cached");
     },
   );
@@ -207,23 +211,34 @@ test("medium copies a fresh cache hit into the long-lived stale entry, even one 
   }
 });
 
-test("medium answers no-store 502 when every attempt fails and there is no stale list", async () => {
+test("medium serves the baked snapshot when every attempt fails and the colo has no stale entry", async () => {
   let calls = 0;
   await withUpstream(
     {
-      fetchImpl: async () => { calls += 1; return new Response("busy", { status: 503 }); },
+      fetchImpl: async () => { calls += 1; return new Response("challenged", { status: 403 }); },
     },
-    async () => {
+    async (state) => {
       const response = await medium({ waitUntil() {} });
-      assert.equal(calls, 3, "all three attempts are made when the upstream stays busy");
-      assert.equal(response.status, 502);
-      assert.equal(response.headers.get("x-medium-cache"), null);
-      assert.deepEqual(await response.json(), { error: "medium feed HTTP 503" });
+      assert.equal(calls, 3, "all three attempts are made when the upstream stays challenged");
+      assert.equal(response.status, 200, "an empty colo cache no longer turns a blocked upstream into a 502");
+      assert.equal(response.headers.get("x-medium-cache"), "snapshot");
+      assert.equal(response.headers.get("x-robots-tag"), "noindex");
+      assert.equal(response.headers.get("cache-control"), "public, max-age=60");
+      const data = await response.json();
+      assert.equal(data.stale, true);
+      assert.equal(data.snapshot, true);
+      assert.match(data.fetchedAt, /^\d{4}-\d{2}-\d{2}$/, "the snapshot date is the real data-taken date");
+      assert.equal(data.items.length, 3);
+      for (const it of data.items) {
+        assert.ok(it.title && it.link.startsWith("https://medium.com/@soni.soni.parth/"));
+        assert.match(it.pubDate, /^\d{4}-\d{2}-\d{2} /);
+      }
+      assert.equal(state.putCalls, 0, "the fallback is not written back as a fresh entry");
     },
   );
 });
 
-test("each API Function gives a slow upstream an 8 second abort signal and answers no-store 502", async () => {
+test("each API Function gives a slow upstream an 8 second abort signal and answers with its documented fallback", async () => {
   for (const [name, handler] of [["contributions", contributions], ["medium", medium], ["traffic", traffic]]) {
     await withUpstream(
       {
@@ -237,9 +252,16 @@ test("each API Function gives a slow upstream an 8 second abort signal and answe
           waitUntil() {},
           env: { CLOUDFLARE_API_TOKEN: "test-token", CLOUDFLARE_ACCOUNT_ID: "a".repeat(32) },
         });
-        assert.equal(response.status, 502, `${name}: timeout is a 502`);
-        assert.equal(response.headers.get("cache-control"), "no-store", `${name}: no-store on timeout`);
-        assert.equal(response.headers.get("x-robots-tag"), "noindex", `${name}: noindex on timeout`);
+        if (name === "medium") {
+          assert.equal(response.status, 200, "medium: a timeout falls back to the baked snapshot");
+          assert.equal(response.headers.get("x-medium-cache"), "snapshot");
+          assert.equal(response.headers.get("cache-control"), "public, max-age=60");
+          assert.equal(response.headers.get("x-robots-tag"), "noindex");
+        } else {
+          assert.equal(response.status, 502, `${name}: timeout is a 502`);
+          assert.equal(response.headers.get("cache-control"), "no-store", `${name}: no-store on timeout`);
+          assert.equal(response.headers.get("x-robots-tag"), "noindex", `${name}: noindex on timeout`);
+        }
         assert.equal(state.putCalls, 0, `${name}: failed fetch is never cached`);
       },
     );

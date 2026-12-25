@@ -44,8 +44,21 @@
  * deploy; a live check that only accepts 200 failed both runs until the block
  * lifted. The stale copy keeps the section and the check working through such
  * a window without hiding that the read was stale.
+ *
+ * The colo cache is per colo and can be empty (a fresh colo, or a request that
+ * arrives before the first success there). So after the colo stale entry misses,
+ * the Function serves the three articles baked into this deploy from
+ * medium-snapshot.js - the same list index.html ships, written by
+ * tools/snapshot-medium-fallback.mjs - with `snapshot: true`, `stale: true`,
+ * `fetchedAt` set to its `data-taken` date and `X-Medium-Cache: snapshot`.
+ * A 502 is answered only if even that module is unusable, which a unit test
+ * rules out. On 25 Dec 2026 the post-deploy live check failed on a second push
+ * with 403 on a colo that had no cache entry, while a request from another colo
+ * answered 200 from its own fresh entry; the baked list removes that dependence
+ * on which colo answered.
  * ------------------------------------------------------------------------ */
 import feed from '../../medium-feed.js';
+import snapshot from '../../medium-snapshot.js';
 
 const { FEED_SOURCE, parseFeed } = feed;
 
@@ -139,6 +152,29 @@ function staleJson(saved) {
   });
 }
 
+/** The list baked into this deploy, or null if the module has nothing usable. */
+function snapshotFallback() {
+  if (!snapshot || !Array.isArray(snapshot.items) || !snapshot.items.length) return null;
+  const items = snapshot.items
+    .filter((p) => p && typeof p.title === 'string' && typeof p.url === 'string')
+    .map((p) => ({ title: p.title, link: p.url, pubDate: p.pub || '' }));
+  if (!items.length) return null;
+  return new Response(JSON.stringify({
+    items,
+    stale: true,
+    snapshot: true,
+    fetchedAt: snapshot.taken || null,
+  }), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'X-Robots-Tag': 'noindex',
+      'X-Medium-Cache': 'snapshot',
+      'Cache-Control': 'public, max-age=60',
+    },
+  });
+}
+
 /** Prefer the last good list over a 502; answer the 502 only with no fallback. */
 async function failureResponse(failure) {
   try {
@@ -152,6 +188,11 @@ async function failureResponse(failure) {
     }
   } catch {
     /* an unreadable stale entry is the same as no fallback */
+  }
+  const baked = snapshotFallback();
+  if (baked) {
+    console.error(`medium feed failed (${failure}); serving the snapshot baked into this deploy`);
+    return baked;
   }
   return json({ error: failure }, 502);
 }

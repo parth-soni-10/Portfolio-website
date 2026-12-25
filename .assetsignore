@@ -10,6 +10,10 @@ tools/
 # the upload, and an ignored file cannot be served as a static file under
 # /functions/. Same rule the other sites in this collection use.
 functions/
+# The baked Medium list the Function imports as its last-resort fallback. It is
+# compiled into the Function, not fetched by the page (the page has the same
+# list inline in index.html), so it is not uploaded as a static file.
+medium-snapshot.js
 README.md
 CLAUDE.md
 # The Node test runner reads these; neither is part of the published site.
