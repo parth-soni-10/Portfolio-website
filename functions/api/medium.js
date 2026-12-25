@@ -34,6 +34,16 @@
  * browser-challenge 403, a rate limit or a server error) is retried twice with
  * a short backoff before that 502 path answers; a client error such as 404 is
  * not retried.
+ *
+ * Before answering 502, the last good list is served: every successful read
+ * also stores the same items under a second cache entry kept for a week, and a
+ * failed read (or a slow one that runs out of its 12 s budget) returns those
+ * items with `stale: true`, `fetchedAt`, and `X-Medium-Cache: stale`. That is
+ * real data from a real earlier read, never an invented list. On 25 Dec 2026
+ * Medium answered every attempt with HTTP 403 for several minutes after a
+ * deploy; a live check that only accepts 200 failed both runs until the block
+ * lifted. The stale copy keeps the section and the check working through such
+ * a window without hiding that the read was stale.
  * ------------------------------------------------------------------------ */
 import feed from '../../medium-feed.js';
 
@@ -44,6 +54,13 @@ const CACHE_SECONDS = 600;
 
 /** Give a slow or silent feed 8 seconds per attempt, then use the 502 path. */
 const FETCH_TIMEOUT_MS = 8000;
+
+/** Total time the attempts may take, so a slow feed cannot hold the request
+    for the full 3 x 8 s plus backoff (the live check waits on this route). */
+const FETCH_BUDGET_MS = 12000;
+
+/** How long the last good list is kept for a failed read, in seconds (7 days). */
+const STALE_SECONDS = 7 * 24 * 60 * 60;
 
 /** How many times the feed is asked before the endpoint reports a 502. */
 const FETCH_ATTEMPTS = 3;
@@ -61,6 +78,10 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     part of what this endpoint answers, so a cache-busting `?t=` from a client
     must not be able to force an upstream fetch. */
 const CACHE_KEY = 'https://medium-feed.internal/api/medium';
+
+/** The last good list, kept longer than the fresh entry and read only when a
+    read fails. Not the request URL, for the same reason as CACHE_KEY. */
+const STALE_CACHE_KEY = 'https://medium-feed.internal/api/medium/stale';
 
 /** What Medium's own feed is asked with. A bare fetch is sometimes answered
     with the challenge page meant for browsers, so the request says what it is. */
@@ -93,21 +114,59 @@ function withNoIndex(response) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+/** Answer from the last good list. The body says it is stale, so neither the
+    page nor a reader mistakes it for a fresh read. */
+function staleJson(saved) {
+  return new Response(JSON.stringify({ items: saved.items, stale: true, fetchedAt: saved.fetchedAt || null }), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'X-Robots-Tag': 'noindex',
+      'X-Medium-Cache': 'stale',
+      'Cache-Control': 'public, max-age=60',
+    },
+  });
+}
+
+/** Prefer the last good list over a 502; answer the 502 only with no fallback. */
+async function failureResponse(failure) {
+  try {
+    const stale = await caches.default.match(STALE_CACHE_KEY);
+    if (stale) {
+      const saved = await stale.json();
+      if (saved && Array.isArray(saved.items) && saved.items.length) {
+        console.error(`medium feed failed (${failure}); serving the last good cached list`);
+        return staleJson(saved);
+      }
+    }
+  } catch {
+    /* an unreadable stale entry is the same as no fallback */
+  }
+  return json({ error: failure }, 502);
+}
+
 export const onRequestGet = async (context) => {
   const { waitUntil } = context;
 
   const hit = await caches.default.match(CACHE_KEY);
   if (hit) return withNoIndex(hit);
 
+  const startedAt = Date.now();
   let body;
   let failure = null;
   for (let attempt = 0; attempt < FETCH_ATTEMPTS; attempt++) {
-    if (attempt > 0) await sleep(RETRY_DELAYS_MS[attempt - 1]);
+    if (attempt > 0) {
+      const wait = RETRY_DELAYS_MS[attempt - 1];
+      if (FETCH_BUDGET_MS - (Date.now() - startedAt) <= wait) break;
+      await sleep(wait);
+    }
+    const left = FETCH_BUDGET_MS - (Date.now() - startedAt);
+    if (left <= 0) break;
     try {
       const res = await fetch(FEED_SOURCE, {
         headers: UPSTREAM_HEADERS,
         redirect: 'follow',
-        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+        signal: AbortSignal.timeout(Math.min(FETCH_TIMEOUT_MS, left)),
       });
       if (res.ok) {
         body = await res.text();
@@ -122,15 +181,27 @@ export const onRequestGet = async (context) => {
       failure = 'medium feed unreachable';
     }
   }
-  if (failure) return json({ error: failure }, 502);
+  if (failure) return failureResponse(failure);
 
   const items = parseFeed(body);
   if (!items.length) {
     console.error('medium feed parsed to zero items');
-    return json({ error: 'medium feed had no items' }, 502);
+    return failureResponse('medium feed had no items');
   }
 
-  const response = json({ items });
-  if (waitUntil) waitUntil(caches.default.put(CACHE_KEY, response.clone()).catch(() => {}));
-  return response;
+  const fresh = json({ items });
+  const stale = new Response(JSON.stringify({ items, fetchedAt: new Date().toISOString() }), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': `public, max-age=${STALE_SECONDS}`,
+    },
+  });
+  if (waitUntil) {
+    waitUntil(Promise.all([
+      caches.default.put(CACHE_KEY, fresh.clone()),
+      caches.default.put(STALE_CACHE_KEY, stale),
+    ]).catch(() => {}));
+  }
+  return fresh;
 };

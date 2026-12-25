@@ -111,7 +111,7 @@ test("medium retries a transient upstream failure and answers 200 when a later a
         const data = await response.json();
         assert.equal(data.items.length, 1);
         assert.equal(data.items[0].title, "First post");
-        assert.equal(state.putCalls, 1, "a recovered answer is cached");
+        assert.equal(state.putCalls, 2, "a recovered answer is cached fresh and kept as the stale fallback");
       },
     );
   }
@@ -133,6 +133,55 @@ test("medium stops retrying a non-transient upstream error and answers its statu
       assert.equal(response.headers.get("cache-control"), "no-store");
       assert.deepEqual(await response.json(), { error: "medium feed HTTP 404" });
       assert.equal(state.putCalls, 0, "a failed fetch is never cached");
+    },
+  );
+});
+
+test("medium serves the last good list, marked stale, when every upstream attempt fails", async () => {
+  const saved = {
+    items: [{ title: "Saved post", link: "https://medium.com/@soni.soni.parth/saved", pubDate: "2026-12-20 10:00:00" }],
+    fetchedAt: "2026-12-20T10:00:00.000Z",
+  };
+  const keys = [];
+  await withUpstream(
+    {
+      fetchImpl: async () => new Response("challenged", { status: 403 }),
+      match: async (key) => {
+        keys.push(String(key));
+        if (String(key).endsWith("/stale")) {
+          return new Response(JSON.stringify(saved), { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=604800" } });
+        }
+        return null;
+      },
+    },
+    async (state) => {
+      const response = await medium({ waitUntil() {} });
+      assert.equal(response.status, 200, "a failed read falls back to the last good list instead of a 502");
+      assert.equal(response.headers.get("x-medium-cache"), "stale");
+      assert.equal(response.headers.get("x-robots-tag"), "noindex");
+      assert.equal(response.headers.get("cache-control"), "public, max-age=60");
+      const data = await response.json();
+      assert.equal(data.stale, true);
+      assert.equal(data.fetchedAt, saved.fetchedAt);
+      assert.deepEqual(data.items, saved.items);
+      assert.ok(keys.includes("https://medium-feed.internal/api/medium/stale"), "the stale entry is looked up after the fresh entry misses");
+      assert.equal(state.putCalls, 0, "the fallback is not written back as a fresh entry");
+    },
+  );
+});
+
+test("medium answers no-store 502 when every attempt fails and there is no stale list", async () => {
+  let calls = 0;
+  await withUpstream(
+    {
+      fetchImpl: async () => { calls += 1; return new Response("busy", { status: 503 }); },
+    },
+    async () => {
+      const response = await medium({ waitUntil() {} });
+      assert.equal(calls, 3, "all three attempts are made when the upstream stays busy");
+      assert.equal(response.status, 502);
+      assert.equal(response.headers.get("x-medium-cache"), null);
+      assert.deepEqual(await response.json(), { error: "medium feed HTTP 503" });
     },
   );
 });
