@@ -466,8 +466,7 @@ function renderMonthly(data, readDate) {
 
   const desc = `Monthly count of new decision rows for the four offices that publish a running or weekly file, from ${num(months[0].total)} in ${MONTHS[months[0].monthNum - 1]} to ${num(last.total)} in ${MONTHS[last.monthNum - 1]}, through ${dateText}.`;
 
-  return `        <p class="an-skill">01 &middot; Scraping and cleaning a public dataset</p>
-        <h2 id="an-scrape">Six flat reports, one table</h2>
+  return `        <h2 id="an-scrape">Six flat reports, one table</h2>
         <p class="an-copy">
           <b>The question.</b> The Irish visa offices publish their decisions as flat
           files with no history and no shared shape. Could those files become one table
@@ -542,8 +541,7 @@ function renderOffices(data, readDate) {
           Delhi&rsquo;s ${num(delhi.decisions)}. Put the count next to the share and the comparison stays
           honest; a single weekly report is still a small sample.`;
 
-  return `        <p class="an-skill">03 &middot; Comparing groups with sample sizes</p>
-        <h2 id="an-groups">One rate, six sample sizes</h2>
+  return `        <h2 id="an-groups">One rate, six sample sizes</h2>
         <p class="an-copy">
           <b>The question.</b> Which visa office approves the most? The honest answer
           starts with how many decisions each rate stands on.
@@ -620,8 +618,7 @@ function renderWatchlist(data, readDate) {
   const prose = `<b>What it showed.</b> ${contrast}${latestYear} stands at ${num(latest.hours)} hours to ${newest} on ${latest.titles} logged titles: a ${lighter}
           year so far, and a number that will keep moving because the year is not over.`;
 
-  return `        <p class="an-skill">02 &middot; Tracking a published number over time</p>
-        <h2 id="an-track">A watch log, measured by the year</h2>
+  return `        <h2 id="an-track">A watch log, measured by the year</h2>
         <p class="an-copy">
           <b>The question.</b> A dashboard shows this week and this year. Is the year
           actually different from the one before it, or does it only feel that way?
@@ -691,8 +688,7 @@ function renderTerra(data, readDate) {
           ${t2m.not_significant} temperature tiles that do not clear the test are reported as &ldquo;not
           clear&rdquo;, not as &ldquo;no change&rdquo;.`;
 
-  return `        <p class="an-skill">04 &middot; Geospatial and trend analysis</p>
-        <h2 id="an-geo">Where a ${years}-year trend can be read</h2>
+  return `        <h2 id="an-geo">Where a ${years}-year trend can be read</h2>
         <p class="an-copy">
           <b>The question.</b> &ldquo;The planet is warming&rdquo; is a global average. Where in a
           ${tested}-tile grid can the record actually show it, and where can it not?
@@ -778,8 +774,7 @@ function renderRbi(data, readDate) {
           million dollars. ${pathSentence} ${countWord} points is still a short series, so this is a
           reading of ${countLower} weeks and not a forecast.`;
 
-  return `        <p class="an-skill">05 &middot; Reading a short series without overclaiming</p>
-        <h2 id="an-week">${countWord} Fridays of the rupee</h2>
+  return `        <h2 id="an-week">${countWord} Fridays of the rupee</h2>
         <p class="an-copy">
           <b>The question.</b> The Reserve Bank of India publishes a fresh spreadsheet
           every week. What does a week tell you, and what does it hide?

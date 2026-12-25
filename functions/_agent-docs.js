@@ -147,7 +147,7 @@ export const HOME_MARKDOWN = lines(
 export const PRIVACY_MARKDOWN = lines(
   "# Privacy - Parth Soni Portfolio",
   "",
-  "Last updated: 18 December 2026",
+  "Last updated: 25 December 2026",
   "",
   "This is a personal portfolio at https://parth-portfolio-wb.pages.dev/. It has no accounts,",
   "no sign-in, no newsletter and no contact form. This page explains the small amount of data",
