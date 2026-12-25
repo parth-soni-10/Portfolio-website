@@ -457,6 +457,10 @@
       align = r.left + this.menu.offsetWidth > window.innerWidth - 8 ? 'right' : 'left';
     }
     this.menu.dataset.align = align;
+    /* Grow out of the corner nearest the trigger: below the chip it opens from
+       the top edge, above it from the bottom edge, and from the right edge when
+       the menu is aligned right. */
+    this.menu.style.setProperty('--gs-origin', (side === 'top' ? 'bottom' : 'top') + ' ' + (align === 'right' ? 'right' : 'left'));
   };
 
   GlideSelect.prototype.open = function (viaKey) {

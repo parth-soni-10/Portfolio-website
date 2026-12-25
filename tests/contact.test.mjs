@@ -73,5 +73,5 @@ test("the copy button reports success only after a copy really succeeds", () => 
   const handler = script.slice(start, end);
   assert.ok(handler.includes("copied = document.execCommand('copy') === true"), "the fallback checks the execCommand return value");
   assert.ok(handler.includes("if (!copied)"), "a failed copy has its own path");
-  assert.ok(handler.indexOf("if (!copied)") < handler.indexOf("Copied \\u2713"), "the success label comes after the failure return");
+  assert.ok(handler.indexOf("if (!copied)") < handler.indexOf("copyBtn.classList.add('is-copied')"), "the success confirmation comes after the failure return");
 });
