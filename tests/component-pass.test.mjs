@@ -55,6 +55,41 @@ test('the sections overlay builds a sliding pill behind the current row', () => 
   assert.match(css, /html\[data-motion="reduce"\] \.si-pill\s*\{[^}]*transition:\s*none/s);
 });
 
+test('no CSS custom property defines itself through a cycle', () => {
+  const sheets = ['style.css', 'analysis.css', 'privacy.css', 'proof.css', '404.css', 'scroll-island.css', 'github-activity.css'];
+  for (const name of sheets) {
+    const css = read(name).replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)) {
+      assert.doesNotMatch(m[2], new RegExp(`var\\(\\s*${m[1]}\\s*[,)]`), `${name}: ${m[1]} must not reference itself; a self-reference makes every rule that uses it invalid`);
+    }
+  }
+  const style = read('style.css');
+  assert.match(style, /--ink-a04:\s*rgba\(22,19,14,\.04\);/);
+  assert.match(style, /--accent-line:\s*rgba\(232,93,4,\.35\);/);
+  assert.match(style, /--accent-shadow:\s*rgba\(232,93,4,\.45\);/);
+});
+
+test('print hides the chrome and shows the below-fold blocks', () => {
+  const css = read('style.css');
+  const print = css.slice(css.indexOf('@media print {'));
+  assert.match(print, /#site-header, \.mobile-nav, \.skip-link, \.edge-blur, #splash,/);
+  assert.match(print, /\.footer-motion\s*\{\s*display: none !important;/);
+  assert.match(print, /\.fade-up\.visible,[\s\S]*?\.section-reveal\.is-revealed[\s\S]*?opacity: 1 !important;/);
+  assert.match(print, /html\[data-theme="dark"\][\s\S]*?--paper:\s*#ffffff/);
+  const privacy = read('privacy.css');
+  const pprint = privacy.slice(privacy.indexOf('@media print {'));
+  assert.match(pprint, /\.legal-header, \.skip-link \{ display: none !important; \}/);
+  assert.match(pprint, /--ink:\s*#16130e;/);
+});
+
+test('the project rail keeps the chosen project on the history entry', () => {
+  const js = read('home.js');
+  assert.match(js, /history\.state\.spot/);
+  assert.match(js, /history\.replaceState\(Object\.assign\(\{\}, history\.state \|\| \{\}, \{ spot: i \}\), '', location\.href\)/);
+  assert.match(js, /setSpot\(active, false\)/);
+  assert.match(js, /Object\.assign\(\{\}, history\.state \|\| \{\}, \{ period: period \}\)/, 'the dashboard filter keeps the project state when it rewrites the URL');
+});
+
 test('the pass adds no framework, no package, no inline style and no new first-paint script', () => {
   const pkg = JSON.parse(read('package.json'));
   for (const field of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {

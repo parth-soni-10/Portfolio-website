@@ -871,7 +871,7 @@
       f.classList.toggle('active', on);
       f.setAttribute('aria-pressed', String(on));
     });
-    history.replaceState(null, '', '?period=' + period + location.hash);
+    history.replaceState(Object.assign({}, history.state || {}, { period: period }), '', '?period=' + period + location.hash);
     updateMetrics(period, true);
     renderLine(period, true);
     renderBars(period, true);
@@ -1040,8 +1040,13 @@
 
   let active = tabs.findIndex(t => t.classList.contains('active'));
   if (active < 0) active = 0;
+  /* The chosen project is kept on the history entry, not in the URL: going to
+     a project page and pressing Back returns to the project the reader was
+     looking at instead of resetting to the first one. No new entry is added. */
+  const saved = history.state && Number.isInteger(history.state.spot) ? history.state.spot : -1;
+  if (saved >= 0 && saved < tabs.length) active = saved;
 
-  function setSpot(i) {
+  function setSpot(i, persist) {
     if (i < 0 || i >= tabs.length) return;
     active = i;
     tabs.forEach((t, j) => {
@@ -1050,7 +1055,10 @@
       t.tabIndex = j === i ? 0 : -1;
     });
     panels.forEach((p, j) => p.classList.toggle('active', j === i));
+    if (persist === false) return;
+    try { history.replaceState(Object.assign({}, history.state || {}, { spot: i }), '', location.href); } catch (e) { /* private mode */ }
   }
+  setSpot(active, false);
 
   tabs.forEach((t, i) => {
     t.tabIndex = i === active ? 0 : -1;

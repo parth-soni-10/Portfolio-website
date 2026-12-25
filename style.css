@@ -95,9 +95,9 @@
 
   /* Shared alpha values lifted from the literals this sheet already used;
      the light palette itself is unchanged. */
-  --ink-a04:      var(--ink-a04);
-  --accent-line:  var(--accent-line);
-  --accent-shadow: var(--accent-shadow);
+  --ink-a04:      rgba(22,19,14,.04);
+  --accent-line:  rgba(232,93,4,.35);
+  --accent-shadow: rgba(232,93,4,.45);
 
   /* Motion tokens - one curve, three durations. */
   --ease-out:     cubic-bezier(.22,1,.36,1);
@@ -2212,5 +2212,49 @@ html.theme-instant *, html.theme-instant *::before, html.theme-instant *::after 
 }
 @media (max-width: 340px) {
   .header-inner { padding: 0 16px; gap: 2px; }
+}
+
+/* ===================== PRINT ===================== */
+/* Printing is reading, not using the controls. Hide the navigation and the
+   floating chrome, keep the light palette even when the visitor chose dark
+   (a dark page printed with backgrounds off would be pale text on white),
+   and show every below-fold block: .fade-up and .section-reveal start hidden
+   until they scroll into view, so a print made before scrolling was blank. */
+@media print {
+  html,
+  html[data-theme="dark"] {
+    color-scheme: light;
+    --paper:        #ffffff;
+    --paper-raise:  #ffffff;
+    --ink:          #16130e;
+    --ink-soft:     #33302a;
+    --ink-mute:     #5b554b;
+    --line:         #c9c3b6;
+    --line-strong:  #99927f;
+    --accent:       #b44500;
+    --accent-deep:  #9a3b00;
+    --accent-active: #9a3b00;
+    --accent-soft:  #fdeee0;
+  }
+  html { scroll-behavior: auto; }
+  body { background: #ffffff; color: var(--ink); }
+  #site-header, .mobile-nav, .skip-link, .edge-blur, #splash,
+  .si, .theme-toggle, .menu-toggle, .footer-motion {
+    display: none !important;
+  }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .fade-up, .fade-up.visible,
+  .section-reveal, .section-reveal.is-revealed,
+  html[data-motion="reduce"] .fade-up, html[data-motion="reduce"] .fade-up.visible,
+  html[data-motion="reduce"] .section-reveal, html[data-motion="reduce"] .section-reveal.is-revealed {
+    opacity: 1 !important;
+    transform: none !important;
+    will-change: auto;
+  }
+  .hero-line-in, .hero-sub, .hero-cta-row, .hero-stat-block,
+  .profile-skill-list, .pull-quote {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 

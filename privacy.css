@@ -218,6 +218,27 @@ code {
 .legal-footer a { color: var(--ink-soft); text-decoration: none; }
 .legal-footer a:hover { color: var(--accent-deep); text-decoration: underline; }
 
+/* Print: the notice is the document; the header links and the skip link are
+   navigation, and a dark OS preference must not print light text on white. */
+@media print {
+  :root {
+    color-scheme: light;
+    --paper: #ffffff;
+    --paper-raise: #ffffff;
+    --ink: #16130e;
+    --ink-soft: #33302a;
+    --ink-mute: #5b554b;
+    --line: #c9c3b6;
+    --line-strong: #99927f;
+    --accent: #b44500;
+    --accent-deep: #9a3b00;
+  }
+  body { background: #ffffff; color: var(--ink); }
+  .legal-header, .skip-link { display: none !important; }
+  .legal-main { padding-top: 0; }
+  a { color: #000; }
+}
+
 @media (max-width: 640px) {
   .legal-main { padding-top: 48px; }
   .legal-toc li { padding: 0; }
