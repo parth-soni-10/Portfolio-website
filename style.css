@@ -608,6 +608,11 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .connect-gh-graph .ga-rank-label,
 .connect-gh-graph .ga-rank-n { font-family: var(--data); font-size: 12px; }
 .connect-gh-graph .ga-month { line-height: 16px; letter-spacing: 0; }
+/* 92px fits every week label except "20 Dec – 24 Dec", which the 12px data
+   face clips by 2px. The kit's phone layout below 561px is untouched. */
+@media (min-width: 561px) {
+  .connect-gh-graph .ga-rank li { grid-template-columns: 96px 1fr 42px; }
+}
 .gh-loading { font-size: 13px; color: var(--ink-mute); padding: 12px 0; }
 
 .connect-pane-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
