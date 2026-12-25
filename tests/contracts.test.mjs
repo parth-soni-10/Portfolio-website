@@ -66,8 +66,9 @@ test("every module.exports shim publishes exactly the names site-contracts.js li
 
 test("both sides of each shim read the contract, not the names it owns", () => {
   /* The home page no longer carries the below-fold kits as parser-time tags:
-     script.js loads them in dependency order after the load event, with
-     home.js last. The order is read from that loader list. */
+     script.js loads them in dependency order as soon as it runs, with home.js
+     last, so the load event waits for them. The order is read from that loader
+     list. */
   const controller = read("script.js");
   const listMatch = controller.match(/const KITS = \[([\s\S]*?)\];/);
   assert.ok(listMatch, "script.js holds the kit loader list");
@@ -79,7 +80,7 @@ test("both sides of each shim read the contract, not the names it owns", () => {
   assert.ok(at("dash-aggregate.js") < at("home.js"), "dash-aggregate.js loads before home.js");
   assert.ok(at("medium-feed.js") < at("home.js"), "medium-feed.js loads before home.js");
   assert.equal(at("home.js"), order.length - 1, "home.js runs last, after every kit");
-  assert.ok(controller.includes("window.addEventListener('load', waitForIntent"), "the kits load after the load event");
+  assert.ok(controller.includes("Start now, while the page loads"), "the kits load without blocking the first paint, before the load event ends");
 
   const script = read("script.js") + "\n" + read("home.js");
   assert.ok(!/window\.(DashAggregate|MediumFeed)\b/.test(script), "script.js and home.js do not name the browser globals themselves");

@@ -167,7 +167,7 @@ export const page = ({ project, previous, next, csp, referrer, chart }) => {
         <picture>
 ${project.media.webpSmall ? `          <source media="(max-width: 760px)" srcset="/${project.media.webpSmall}" type="image/webp" />
 ` : ''}${project.media.webp ? `          <source srcset="/${project.media.webp}" type="image/webp" />
-` : ''}          <img src="/${project.media.src}" alt="${escapeAttr(project.media.alt)}" width="${project.media.width}" height="${project.media.height}" loading="lazy" decoding="async" />
+` : ''}          <img src="/${project.media.src}" alt="${escapeAttr(project.media.alt)}" width="${project.media.width}" height="${project.media.height}" decoding="async" />
         </picture>
       </div>
 `
@@ -195,7 +195,7 @@ ${outward
     ? `\n        <div class="pp-shots${wideShots ? ' pp-shots-wide' : ''}" role="group" aria-label="${escapeAttr(`${project.title} app screens`)}">\n${shots
         .map(
           (shot) =>
-            `          <figure class="pp-shot">\n            <picture class="pp-shot-pic">\n              <source type="image/webp" srcset="/${shot.base}.webp" />\n              <img src="/${shot.base}.png" alt="${escapeAttr(shot.alt)}" width="${shot.width ?? 360}" height="${shot.height ?? 800}" loading="lazy" decoding="async" />\n            </picture>\n            <figcaption>${escapeAttr(shot.caption)}</figcaption>\n          </figure>`,
+            `          <figure class="pp-shot">\n            <picture class="pp-shot-pic">\n              <source type="image/webp" srcset="/${shot.base}.webp" />\n              <img src="/${shot.base}.png" alt="${escapeAttr(shot.alt)}" width="${shot.width ?? 360}" height="${shot.height ?? 800}" decoding="async" />\n            </picture>\n            <figcaption>${escapeAttr(shot.caption)}</figcaption>\n          </figure>`,
         )
         .join('\n')}\n        </div>`
     : '';

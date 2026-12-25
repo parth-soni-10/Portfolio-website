@@ -481,6 +481,8 @@
   let current     = 'all';
   let resetView  = null;
   let inited      = false;
+  let controlsWired = false;
+  let renderedFromSnapshot = false;
 
   /* ── Element refs ── */
   const els = {
@@ -675,7 +677,12 @@
        fresh, so the KPIs can never lag behind the live dashboard. */
     dataPromise = fetch(STORE_URL + '?_ts=' + Date.now(), { cache: 'no-store' })
       .then(res => { if (!res.ok) throw new Error('Store HTTP ' + res.status); return res.json(); })
-      .then(rows => applyBuilt(AGG.buildLive(rows), false))
+      .then(rows => {
+        applyBuilt(AGG.buildLive(rows), false);
+        /* A print that ran before the store answered used the snapshot; repaint
+           from the live rows now that they are here. */
+        if (renderedFromSnapshot) { renderedFromSnapshot = false; paintDashboard(false); }
+      })
       .catch(err => {
         console.warn('Dashboard: store unavailable, showing the embedded snapshot', err);
         applyBuilt(FALLBACK, true);
@@ -887,13 +894,10 @@
     if (els.barSub)  els.barSub.textContent  = GENRES.length + ' genres · ' + PERIODS[period].name;
   }
 
-  /* ── Init (render once data is ready, on first scroll into view) ── */
-  async function init(animate) {
-    if (inited) return;
-    inited = true;
-    await ensureData();
-    if (!PERIODS) return;
-
+  /* Build the filter picker, the month stepper and the undoable reset once. */
+  function wireControls() {
+    if (controlsWired) return;
+    controlsWired = true;
     const urlPeriod = new URLSearchParams(location.search).get('period');
     if (urlPeriod && PERIODS[urlPeriod]) current = urlPeriod;
     buildFilters(current);
@@ -917,12 +921,44 @@
         onCommit: () => { beforePeriod = null; }
       });
     }
+  }
 
+  /* Write every visible figure from the data currently in PERIODS. */
+  function paintDashboard(animate) {
     updateMetrics(current, animate);
     renderLine(current, animate);
     renderBars(current, animate);
     updateSubs(current);
   }
+
+  /* ── Init (render once data is ready, on first scroll into view) ── */
+  async function init(animate) {
+    if (inited) return;
+    inited = true;
+    await ensureData();
+    if (!PERIODS) return;
+    wireControls();
+    paintDashboard(animate);
+  }
+
+  /* ── Print before scrolling ──
+     The section below the fold stays a loading skeleton until it is scrolled
+     into view. A print made before that would carry empty cards, so before the
+     print snapshot is taken: use the live rows if they are here, otherwise the
+     embedded snapshot (labelled as one), and paint every card and chart at once
+     with no animation. Everything above runs synchronously, which is what a
+     beforeprint listener has to do. */
+  function paintForPrint() {
+    if (inited) return;
+    inited = true;
+    if (!PERIODS) {
+      applyBuilt(FALLBACK, true);
+      renderedFromSnapshot = true;
+    }
+    wireControls();
+    paintDashboard(false);
+  }
+  window.addEventListener('beforeprint', paintForPrint);
 
   /* The store read starts once the page has painted. It is a 90 KB answer for
      a section five screens down, and it competes for the same connection the

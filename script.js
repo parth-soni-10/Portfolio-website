@@ -674,10 +674,12 @@
 /* ── BELOW-THE-FOLD KITS + HOME BEHAVIOUR ─────────── */
 /* The first screen needs only style.css, the inlined gooey-nav.css and
    motion-init.js, gooey-nav.js and this file. Every other kit serves a section
-   below the fold, so the loader waits for the load event and an idle moment,
-   switches the async component stylesheets from print to all, then loads the
-   kits in dependency order followed by home.js. Project pages have none of the
-   home markers, so they load nothing extra. */
+   below the fold, so the loader inserts them after the page's own markup is
+   parsed: the inserted scripts keep their dependency order and the load event
+   waits for them, without blocking the first paint. It no longer waits for a
+   scroll, because a print made before scrolling needs the dashboard built and
+   its figures on the paper. Project pages have none of the home markers, so
+   they load nothing extra. */
 (function () {
   'use strict';
 
@@ -723,19 +725,10 @@
     });
   };
 
-  /* After load, start on the first real visit signal (scroll, tap, key) or
-     after a quiet idle stretch, whichever comes first. A visitor who scrolls
-     straight away gets the sections filled; a visitor who only reads the first
-     screen never pays for scripts they have not reached. */
-  const waitForIntent = () => {
-    /* A deep link or restored scroll position means a below-fold section is
-       already wanted, so fill the page straight away. */
-    if (location.hash || window.scrollY > 0) { start(); return; }
-    ['scroll', 'pointerdown', 'keydown', 'touchstart'].forEach((type) => {
-      window.addEventListener(type, start, { once: true, passive: true });
-    });
-    setTimeout(start, 4000);
-  };
-  if (document.readyState === 'complete') waitForIntent();
-  else window.addEventListener('load', waitForIntent, { once: true });
+  /* Start now, while the page loads: the inserted scripts do not block the
+     first paint, and the load event waits for them, so home.js has always run
+     by then - a visitor who prints before scrolling (even straight after the
+     page loads) gets the dashboard filled by its beforeprint handler and
+     every image loaded. */
+  start();
 })();
