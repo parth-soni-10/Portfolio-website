@@ -98,8 +98,8 @@
           "visits": 130
         },
         "this": {
-          "pageViews": 900,
-          "visits": 800
+          "pageViews": 1610,
+          "visits": 1370
         }
       },
       {
@@ -118,8 +118,8 @@
       }
     ],
     "thisWeek": {
-      "pageViews": 15840,
-      "visits": 9940
+      "pageViews": 16550,
+      "visits": 10510
     },
     "lastWeek": {
       "pageViews": 2450,
@@ -213,8 +213,8 @@
           "visits": 0
         },
         "this": {
-          "pageViews": 30,
-          "visits": 0
+          "pageViews": 130,
+          "visits": 40
         }
       },
       {
@@ -233,8 +233,8 @@
       }
     ],
     "thisWeek": {
-      "pageViews": 7090,
-      "visits": 3750
+      "pageViews": 7190,
+      "visits": 3790
     },
     "lastWeek": {
       "pageViews": 0,
@@ -276,11 +276,11 @@
     {
       "name": "Game Hours",
       "host": "gamehours.pages.dev",
-      "pageViews": 320,
-      "visits": 310,
+      "pageViews": 810,
+      "visits": 780,
       "thisWeek": {
-        "pageViews": 320,
-        "visits": 310
+        "pageViews": 810,
+        "visits": 780
       },
       "lastWeek": {
         "pageViews": 0,
@@ -291,11 +291,11 @@
     {
       "name": "Irish Visa Tracker",
       "host": "irishvisaupdatetracker.pages.dev",
-      "pageViews": 7090,
-      "visits": 3750,
+      "pageViews": 7190,
+      "visits": 3790,
       "thisWeek": {
-        "pageViews": 7090,
-        "visits": 3750
+        "pageViews": 7190,
+        "visits": 3790
       },
       "lastWeek": {
         "pageViews": 0,
@@ -306,11 +306,11 @@
     {
       "name": "Portfolio",
       "host": "parth-portfolio-wb.pages.dev",
-      "pageViews": 2410,
-      "visits": 1900,
+      "pageViews": 2470,
+      "visits": 1920,
       "thisWeek": {
-        "pageViews": 1730,
-        "visits": 1220
+        "pageViews": 1790,
+        "visits": 1240
       },
       "lastWeek": {
         "pageViews": 680,
@@ -321,11 +321,11 @@
     {
       "name": "RBI Weekly Dashboard",
       "host": "rbiweeklydashboard.pages.dev",
-      "pageViews": 720,
-      "visits": 660,
+      "pageViews": 760,
+      "visits": 700,
       "thisWeek": {
-        "pageViews": 590,
-        "visits": 530
+        "pageViews": 630,
+        "visits": 570
       },
       "lastWeek": {
         "pageViews": 130,
@@ -336,10 +336,10 @@
     {
       "name": "TerraLens",
       "host": "terralensearth.pages.dev",
-      "pageViews": 1970,
+      "pageViews": 1990,
       "visits": 1570,
       "thisWeek": {
-        "pageViews": 1180,
+        "pageViews": 1200,
         "visits": 950
       },
       "lastWeek": {
@@ -349,5 +349,5 @@
       "hasData": true
     }
   ],
-  "window": "2026-12-26T07:00 Europe/Dublin"
+  "window": "2026-12-26T16:00 Europe/Dublin"
 }
