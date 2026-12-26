@@ -103,12 +103,6 @@
     return diff === 0 ? `no change in ${label}` : `${signed(diff)} ${label} vs last week`;
   }
 
-  /* The change alone, for a table cell whose column already names the metric. */
-  function changeCell(current, previous) {
-    const diff = current - previous;
-    return diff === 0 ? 'no change' : `${signed(diff)} vs last week`;
-  }
-
   function sentence(day, data) {
     if (day.pending) {
       return `${day.weekday} ${shortDay(day.thisDate)}: not yet \u2014 the data runs to ${longDay(data.updatedOn)} UTC. ` +
@@ -350,7 +344,7 @@
     const old = details.querySelector('table');
     if (old) old.remove();
     const table = el('table', 'tr-table');
-    table.appendChild(el('caption', null, `${series.name}, weekday by weekday (UTC). Each cell shows last week \u2192 this week.`));
+    table.appendChild(el('caption', null, `${series.name}, weekday by weekday (UTC). Each cell shows last week \u2192 this week, and the change against last week.`));
     const head = document.createElement('thead');
     const headRow = document.createElement('tr');
     ['Weekday', 'Page views', 'Visits'].forEach((label) => headRow.appendChild(el('th', null, label)));
@@ -361,11 +355,16 @@
       const row = document.createElement('tr');
       const name = el('th', null, day.weekday);
       name.setAttribute('scope', 'row');
-      name.appendChild(el('span', 'tr-delta', `${shortDay(day.lastDate)} \u2192 ${shortDay(day.thisDate)}`));
+      const a = dateOf(day.lastDate);
+      const b = dateOf(day.thisDate);
+      name.appendChild(el('span', 'tr-delta', a.getUTCMonth() === b.getUTCMonth() && a.getUTCFullYear() === b.getUTCFullYear()
+        ? `${a.getUTCDate()}\u2013${b.getUTCDate()} ${MONTHS[b.getUTCMonth()]}`
+        : `${shortDay(day.lastDate)} \u2192 ${shortDay(day.thisDate)}`));
       row.appendChild(name);
       const cell = (last, here) => {
         const td = el('td', null, day.pending ? `${num(last)} \u2192 not yet` : `${num(last)} \u2192 ${num(here)}`);
-        td.appendChild(el('span', 'tr-delta', day.pending ? 'not yet' : changeCell(here, last)));
+        const diff = here - last;
+        td.appendChild(el('span', 'tr-delta', day.pending ? 'not yet' : (diff === 0 ? 'no change' : signed(diff))));
         return td;
       };
       row.appendChild(cell(day.last.pageViews, day.this.pageViews));
