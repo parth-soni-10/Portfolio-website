@@ -42,13 +42,13 @@
       },
       {
         "date": "2026-12-26",
-        "pageViews": 770,
-        "visits": 720
+        "pageViews": 900,
+        "visits": 800
       }
     ],
     "totals": {
-      "pageViews": 16520,
-      "visits": 10660
+      "pageViews": 16650,
+      "visits": 10740
     },
     "sitesWithData": 7,
     "sitesWithoutData": []
@@ -94,12 +94,12 @@
       },
       {
         "date": "2026-12-26",
-        "pageViews": 0,
+        "pageViews": 30,
         "visits": 0
       }
     ],
     "totals": {
-      "pageViews": 7060,
+      "pageViews": 7090,
       "visits": 3750
     },
     "hasData": true
@@ -129,15 +129,15 @@
     {
       "name": "Irish Visa Tracker",
       "host": "irishvisaupdatetracker.pages.dev",
-      "pageViews": 7060,
+      "pageViews": 7090,
       "visits": 3750,
       "hasData": true
     },
     {
       "name": "Portfolio",
       "host": "parth-portfolio-wb.pages.dev",
-      "pageViews": 1840,
-      "visits": 1350,
+      "pageViews": 1940,
+      "visits": 1430,
       "hasData": true
     },
     {
@@ -155,5 +155,5 @@
       "hasData": true
     }
   ],
-  "window": "2026-12-25T16:00 Europe/Dublin"
+  "window": "2026-12-26T07:00 Europe/Dublin"
 }
