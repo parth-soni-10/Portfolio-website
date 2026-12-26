@@ -151,7 +151,7 @@ test("traffic: fetchTraffic reads the RUM site list first, then the GraphQL page
     throw new Error(`unexpected URL in test: ${url}`);
   };
 
-  const built = await fetchTraffic({
+  const { daily, weekly } = await fetchTraffic({
     token: "test-token",
     account: "aa3d5156a2c1f5099f6c1521a54d6aec",
     fetchImpl,
@@ -165,17 +165,20 @@ test("traffic: fetchTraffic reads the RUM site list first, then the GraphQL page
   const body = JSON.parse(calls[1].options.body);
   assert.match(body.query, /rumPageloadEventsAdaptiveGroups/);
   assert.match(body.query, /siteTag_in/);
-  assert.match(body.query, /limit:\s*500/, "one page of rows is enough for 8 days across the sites");
+  assert.match(body.query, /limit:\s*1000/, "one page of rows is enough for two weeks across the sites");
   assert.deepEqual(body.variables, {
     accountTag: "aa3d5156a2c1f5099f6c1521a54d6aec",
-    from: "2026-12-15",
+    from: "2026-12-14",
     to: "2026-12-22",
     siteTags: [IRISH, PORTFOLIO],
-  });
-  assert.equal(built.updatedOn, "2026-12-22");
-  assert.equal(built.allSites.totals.pageViews, 5);
-  assert.equal(built.irishVisa.totals.pageViews, 5);
-  assert.ok(!JSON.stringify(built).includes("secret"), "the site token never reaches the output");
+  }, "one GraphQL pull covers the previous Monday through today for both files");
+  assert.equal(daily.updatedOn, "2026-12-22");
+  assert.equal(daily.allSites.totals.pageViews, 5);
+  assert.equal(daily.irishVisa.totals.pageViews, 5);
+  assert.equal(weekly.updatedOn, "2026-12-22");
+  assert.equal(weekly.allSites.thisWeek.pageViews, 5);
+  assert.equal(weekly.irishVisa.thisWeek.pageViews, 5);
+  assert.ok(!JSON.stringify({ daily, weekly }).includes("secret"), "the site token never reaches the output");
 });
 
 test("traffic: fetchTraffic fails on a missing credential, a non-200 or a GraphQL error", async () => {
@@ -343,10 +346,11 @@ test("traffic: refreshNeed uses two Dublin windows and the window stamp in data/
   }
 });
 
-test("traffic: a whole day makes two pulls at most, and repeat or outside checks make no request", async () => {
+test("traffic: a whole day makes two pulls at most, writes both files once per pull, and repeat or outside checks make no request", async () => {
   let requests = 0;
   let writes = 0;
-  let fileText = "";
+  const files = {};
+  const missing = () => { const error = new Error("missing"); error.code = "ENOENT"; return error; };
   const fetchImpl = async (url) => {
     requests += 1;
     if (String(url).endsWith("/rum/site_info/list")) {
@@ -359,9 +363,13 @@ test("traffic: a whole day makes two pulls at most, and repeat or outside checks
     account: "a".repeat(32),
     fetchImpl,
     now: new Date(iso),
-    file: "memory",
-    read: async () => fileText,
-    write: async (_target, text) => { writes += 1; fileText = text; },
+    file: "daily.json",
+    weekFile: "weekly.json",
+    read: async (target) => {
+      if (!(target in files)) throw missing();
+      return files[target];
+    },
+    write: async (target, text) => { writes += 1; files[target] = text; },
   });
 
   // 07:15: first check in the morning window -> one pull (two HTTP requests).
@@ -369,8 +377,12 @@ test("traffic: a whole day makes two pulls at most, and repeat or outside checks
   assert.equal(first.changed, true);
   assert.equal(first.decision.reason, "inside-window");
   assert.equal(requests, 2, "one pull = the RUM site list + one GraphQL query");
-  assert.equal(JSON.parse(fileText).window, "2026-12-24T07:00 Europe/Dublin");
-  assert.equal(JSON.parse(fileText).updatedOn, "2026-12-24");
+  assert.equal(writes, 2, "the one pull writes data/traffic.json and data/traffic-weekly.json");
+  assert.equal(JSON.parse(files["daily.json"]).window, "2026-12-24T07:00 Europe/Dublin");
+  assert.equal(JSON.parse(files["daily.json"]).updatedOn, "2026-12-24");
+  assert.equal(JSON.parse(files["weekly.json"]).window, "2026-12-24T07:00 Europe/Dublin");
+  assert.equal(JSON.parse(files["weekly.json"]).updatedOn, "2026-12-24");
+  assert.equal(JSON.parse(files["weekly.json"]).timeZone, "UTC");
 
   // Later checks in the morning window and outside it: no request, no write.
   for (const iso of ["2026-12-24T07:45:00Z", "2026-12-24T08:40:00Z", "2026-12-24T12:00:00Z"]) {
@@ -378,22 +390,24 @@ test("traffic: a whole day makes two pulls at most, and repeat or outside checks
     assert.equal(repeat.skipped, true, `skipped at ${iso}`);
     assert.equal(repeat.decision.reason, "done", `done at ${iso}`);
     assert.equal(repeat.traffic, null, "nothing was fetched");
+    assert.equal(repeat.weekly, null, "nothing was fetched");
   }
   assert.equal(requests, 2, "still one pull");
-  assert.equal(writes, 1, "still one write");
+  assert.equal(writes, 2, "still one write of each file");
 
   // 16:05: first check in the evening window -> the second pull of the day.
   const second = await run("2026-12-24T16:05:00Z");
   assert.equal(second.changed, true);
   assert.equal(requests, 4, "two pulls = four HTTP requests");
-  assert.equal(writes, 2);
-  assert.equal(JSON.parse(fileText).window, "2026-12-24T16:00 Europe/Dublin");
+  assert.equal(writes, 4, "one write of each file per pull");
+  assert.equal(JSON.parse(files["daily.json"]).window, "2026-12-24T16:00 Europe/Dublin");
+  assert.equal(JSON.parse(files["weekly.json"]).window, "2026-12-24T16:00 Europe/Dublin");
 
   for (const iso of ["2026-12-24T16:40:00Z", "2026-12-24T18:00:00Z", "2026-12-24T23:50:00Z"]) {
     assert.equal((await run(iso)).skipped, true, `skipped at ${iso}`);
   }
   assert.equal(requests, 4, "the whole day stayed at two pulls");
-  assert.equal(writes, 2, "the whole day stayed at two writes");
+  assert.equal(writes, 4, "the whole day stayed at two writes of each file");
 
   // The next morning is a new window and pulls once.
   const nextDay = await run("2026-12-25T07:05:00Z");
@@ -427,7 +441,10 @@ test("traffic: refuses to overwrite good figures with an all-zero answer, and wr
 
 test("traffic: a morning window no check served is caught up by the next check, not lost", async () => {
   let requests = 0;
-  let fileText = "";
+  const files = {
+    "daily.json": JSON.stringify({ window: "2026-12-23T16:00 Europe/Dublin", allSites: {}, irishVisa: {}, sites: [] }),
+  };
+  const missing = () => { const error = new Error("missing"); error.code = "ENOENT"; return error; };
   const fetchImpl = async (url) => {
     requests += 1;
     if (String(url).endsWith("/rum/site_info/list")) {
@@ -440,31 +457,36 @@ test("traffic: a morning window no check served is caught up by the next check, 
     account: "a".repeat(32),
     fetchImpl,
     now: new Date(iso),
-    file: "memory",
-    read: async () => fileText,
-    write: async (_target, text) => { fileText = text; },
+    file: "daily.json",
+    weekFile: "weekly.json",
+    read: async (target) => {
+      if (!(target in files)) throw missing();
+      return files[target];
+    },
+    write: async (target, text) => { files[target] = text; },
   });
-  fileText = JSON.stringify({ window: "2026-12-23T16:00 Europe/Dublin", allSites: {}, irishVisa: {}, sites: [] });
 
   // No check ran between 07:00 and 09:00; the 12:00 check catches the morning window up.
   const catchUp = await run("2026-12-24T12:00:00Z");
   assert.equal(catchUp.changed, true);
   assert.equal(catchUp.decision.reason, "catch-up");
-  assert.equal(JSON.parse(fileText).window, "2026-12-24T07:00 Europe/Dublin");
+  assert.equal(JSON.parse(files["daily.json"]).window, "2026-12-24T07:00 Europe/Dublin");
+  assert.equal(JSON.parse(files["weekly.json"]).window, "2026-12-24T07:00 Europe/Dublin");
   assert.equal(requests, 2);
 
   // The evening window is still its own pull, so the day has two pulls, not three.
   const evening = await run("2026-12-24T16:10:00Z");
   assert.equal(evening.changed, true);
-  assert.equal(JSON.parse(fileText).window, "2026-12-24T16:00 Europe/Dublin");
+  assert.equal(JSON.parse(files["daily.json"]).window, "2026-12-24T16:00 Europe/Dublin");
+  assert.equal(JSON.parse(files["weekly.json"]).window, "2026-12-24T16:00 Europe/Dublin");
   assert.equal(requests, 4);
   assert.equal((await run("2026-12-24T17:00:00Z")).skipped, true);
   assert.equal(requests, 4);
 });
 
-test("the traffic refresh workflow runs every 30 minutes, refreshes twice a day by window stamp, uses repo secrets and commits as Parth Soni", () => {
+test("the traffic refresh workflow runs every 30 minutes, refreshes both files twice a day by window stamp, uses repo secrets and commits as Parth Soni", () => {
   const workflow = read(".github/workflows/refresh-traffic.yml");
-  assert.match(workflow, /^name: Refresh daily traffic$/m);
+  assert.match(workflow, /^name: Refresh traffic$/m);
   const crons = [...workflow.matchAll(/cron:\s*["']([^"']+)["']/g)].map((match) => match[1].trim());
   assert.deepEqual(crons, ["10,40 * * * *"], "every 30 minutes, off the hour, so a late or missed run is retried soon");
   for (const cron of crons) assert.equal(cron.split(/\s+/).length, 5, "a five-field cron in UTC");
@@ -480,7 +502,9 @@ test("the traffic refresh workflow runs every 30 minutes, refreshes twice a day 
   assert.match(workflow, /if: steps\.due\.outputs\.needs != 'true'/, "a repeat run reports that this window is already done");
   assert.match(workflow, /steps\.due\.outputs\.window/, "the skip report names the current window");
   assert.match(workflow, /steps\.due\.outputs\.done/, "the skip report names the stamp in the file");
-  assert.doesNotMatch(workflow.split("\n").filter((line) => !/^\s*#/.test(line)).join("\n"), /weekly/i, "the refresh is daily now");
+  assert.match(workflow, /data\/traffic-weekly\.json/, "the same job refreshes the week-on-week file too");
+  assert.match(workflow, /one pull writes both files/, "the weekly file costs no extra Cloudflare pull or schedule");
+  assert.equal((workflow.match(/^\s*- cron:/gm) || []).length, 1, "no new schedule was added");
   assert.match(workflow, /workflow_dispatch:\s*\{\}/, "manual runs are enabled");
   assert.match(workflow, /permissions:\s*\n\s*contents:\s*write/);
   assert.match(workflow, /CLOUDFLARE_API_TOKEN:\s*\$\{\{\s*secrets\.CLOUDFLARE_API_TOKEN\s*\}\}/);

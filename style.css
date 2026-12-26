@@ -1994,12 +1994,12 @@ svg.icon {
 
 /* ===================== TRAFFIC CHARTS ===================== */
 /* Daily and weekly traffic charts from Cloudflare Web Analytics, in the
-   #built section beside the live sites they count. The daily cards read the
-   static data file; the weekly cards read the site's own /api/traffic
-   Function. traffic-chart.js and weekly-chart.js draw the grouped bars after
-   load. One card per chart on desktop, one column on a phone, and every label
-   is at least 11.5px in a viewBox drawn at the card's real width, so nothing
-   scrolls sideways. */
+   #built section beside the live sites they count. The daily cards read
+   data/traffic.json and the weekly cards read data/traffic-weekly.json; both
+   files are written by the same twice-a-day job. traffic-chart.js and
+   weekly-chart.js draw the grouped bars after load. One card per chart on
+   desktop, one column on a phone, and every label is at least 11.5px in a
+   viewBox drawn at the card's real width, so nothing scrolls sideways. */
 .traffic { margin-top: 42px; padding-top: 30px; border-top: 1px solid var(--line); }
 .traffic-head {
   display: flex; flex-direction: column; align-items: flex-start;
@@ -2021,7 +2021,7 @@ svg.icon {
 .traffic-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
 .traffic-key-pv { background: var(--accent); }
 .traffic-key-visits { background: var(--ink-soft); }
-.traffic-key-partial { background: var(--ink-soft); opacity: .5; }
+.traffic-key-last { background: var(--ink-soft); opacity: .45; }
 .traffic-weekly { margin-top: 48px; padding-top: 36px; border-top: 1px solid var(--line); }
 .traffic-grid {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2095,8 +2095,13 @@ svg.icon {
 .tr-visits { fill: var(--ink-soft); }
 .tr-bar.is-on.tr-pv { fill: var(--accent-deep); }
 .tr-bar.is-on.tr-visits { fill: var(--ink); }
-/* The week still in progress: lighter, and the note says why. */
-.tr-bar.is-partial { opacity: .5; }
+/* Last week's bars in the week-on-week charts: lighter, and the legend says
+   so. On hover or keyboard focus the bar still darkens a little but keeps the
+   last-week colour, separate from this week's bar beside it. */
+.tr-bar.tr-last.tr-pv { fill: var(--accent); }
+.tr-bar.tr-last.tr-visits { fill: var(--ink-soft); }
+.tr-bar.tr-last { opacity: .42; }
+.tr-bar.is-on.tr-last { opacity: .72; }
 .tr-enter .tr-bar {
   transform-box: fill-box; transform-origin: bottom;
   animation: tr-bar-grow .6s var(--ease-out) both;

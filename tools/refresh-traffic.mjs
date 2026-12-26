@@ -1,16 +1,25 @@
 #!/usr/bin/env node
 /**
- * Refresh the daily traffic file the home page charts read.
+ * Refresh the two traffic data files the home page charts read.
  *
- *   node tools/refresh-traffic.mjs [--check]
+ *   node tools/refresh-traffic.mjs [--check] [--force]
  *
  * Reads Cloudflare Web Analytics through the account-level GraphQL Analytics
  * API: the RUM page-load dataset (`rumPageloadEventsAdaptiveGroups`) grouped
- * by day and site tag, for the last seven full UTC days plus today. The site
- * tags come from the RUM site list endpoint on every run - none is typed here.
- * The home page only reads `data/traffic.json`; the API token and account id
- * are read from the environment, so they never reach the browser or a
- * committed file.
+ * by day and site tag. One pull writes both files:
+ *
+ *   data/traffic.json         last seven full UTC days plus today, day by day
+ *   data/traffic-weekly.json  this week against last week, weekday by weekday
+ *                             (Monday to Sunday UTC), all sites and Irish Visa
+ *
+ * The site tags come from the RUM site list endpoint on every run - none is
+ * typed here. The home page only reads the two static files; the API token
+ * and account id are read from the environment, so they never reach the
+ * browser or a committed file.
+ *
+ * --force pulls and writes even when the current refresh window is already
+ * stamped. It is for seeding a newly added data file by hand; the scheduled
+ * workflow never passes it, so the twice-a-day limit is unchanged.
  *
  *   CLOUDFLARE_API_TOKEN   read-only token for the account's RUM analytics
  *   CLOUDFLARE_ACCOUNT_ID  the account that owns the RUM sites
@@ -28,6 +37,8 @@ import { pathToFileURL } from 'node:url';
 
 const HERE = new URL('..', import.meta.url);
 export const FILE = new URL('data/traffic.json', HERE);
+export const WEEK_FILE = new URL('data/traffic-weekly.json', HERE);
+export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const API = 'https://api.cloudflare.com/client/v4';
 const GRAPHQL = `${API}/graphql`;
@@ -51,7 +62,7 @@ const QUERY = `query Traffic($accountTag: String!, $from: Date!, $to: Date!, $si
   viewer {
     accounts(filter: { accountTag: $accountTag }) {
       rumPageloadEventsAdaptiveGroups(
-        limit: 500
+        limit: 1000
         filter: { date_geq: $from, date_leq: $to, siteTag_in: $siteTags }
         orderBy: [date_ASC]
       ) {
@@ -65,9 +76,56 @@ const QUERY = `query Traffic($accountTag: String!, $from: Date!, $to: Date!, $si
 
 const num = (n) => Number(n).toLocaleString('en-US');
 const isoDay = (date) => date.toISOString().slice(0, 10);
+const DAY_MS = 86400000;
 
 export function todayIso(now = new Date()) {
   return isoDay(now);
+}
+
+/** A real calendar day as a UTC Date; throws on a bad or impossible date. */
+function dayOf(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error(`not an ISO date: ${value}`);
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime()) || isoDay(date) !== value) throw new Error(`not a real date: ${value}`);
+  return date;
+}
+
+export function addDays(day, days) {
+  const date = dayOf(day);
+  date.setUTCDate(date.getUTCDate() + days);
+  return isoDay(date);
+}
+
+/** The Monday of the Monday-to-Sunday UTC week that contains `day`. */
+export function mondayOf(day) {
+  const date = dayOf(day);
+  const back = (date.getUTCDay() + 6) % 7;
+  date.setUTCDate(date.getUTCDate() - back);
+  return isoDay(date);
+}
+
+/**
+ * The two Monday-to-Sunday UTC weeks the weekly charts compare: this week so
+ * far and the full week before it. `from` is the first day to fetch (the
+ * previous Monday), `to` is today. The current week is `partial` until Sunday
+ * and `daysElapsed` counts the days received so far (1 to 7).
+ */
+export function weekWindow(today) {
+  dayOf(today);
+  const thisMonday = mondayOf(today);
+  const thisSunday = addDays(thisMonday, 6);
+  const lastMonday = addDays(thisMonday, -7);
+  const lastSunday = addDays(thisMonday, -1);
+  return {
+    thisMonday,
+    thisSunday,
+    lastMonday,
+    lastSunday,
+    from: lastMonday,
+    to: today,
+    partial: today < thisSunday,
+    daysElapsed: Math.round((dayOf(today) - dayOf(thisMonday)) / DAY_MS) + 1,
+  };
 }
 
 /**
@@ -201,10 +259,8 @@ function totals(days) {
  * returned no row for it), and a site with no rows at all is named in
  * `sitesWithoutData` instead of being given a made-up figure.
  */
-export function buildTraffic({ today, sites, rows }) {
-  const days = windowDays(today);
-  const dayKeys = new Set(days);
-
+/** Validate the RUM site list once for both builders. */
+function validateSites(sites) {
   if (!Array.isArray(sites) || !sites.length) throw new Error('the RUM site list returned no sites');
   const list = sites.map((site) => {
     const tag = site?.siteTag;
@@ -218,6 +274,13 @@ export function buildTraffic({ today, sites, rows }) {
   }
   const irish = list.find((site) => site.host === IRISH_VISA_HOST);
   if (!irish) throw new Error(`the RUM site list has no ${IRISH_VISA_HOST} site — refusing to guess its tag`);
+  return { list, irish };
+}
+
+export function buildTraffic({ today, sites, rows }) {
+  const days = windowDays(today);
+  const dayKeys = new Set(days);
+  const { list, irish } = validateSites(sites);
 
   const byDay = new Map(days.map((date) => [date, { date, pageViews: 0, visits: 0 }]));
   const ivByDay = new Map(days.map((date) => [date, { date, pageViews: 0, visits: 0 }]));
@@ -284,6 +347,118 @@ export function buildTraffic({ today, sites, rows }) {
   };
 }
 
+/**
+ * Shape the same RUM rows into the week-on-week answer the weekly charts read:
+ * this week against last week, weekday by weekday (Monday to Sunday UTC), for
+ * every site summed and for the Irish Visa Tracker alone. Pure. A day in the
+ * two weeks with no Cloudflare row is a real zero, never a gap; a weekday this
+ * week that has not happened yet is `pending` with zeros so the page can say
+ * "not yet" instead of drawing a fall day as a real zero. Page views and
+ * visits stay separate series. Sites with no rows at all are named in
+ * `sitesWithoutData`, never given a made-up figure.
+ */
+export function buildWeeklyTraffic({ today, sites, rows }) {
+  const win = weekWindow(today);
+  const { thisMonday, thisSunday, lastMonday, lastSunday, from, to, partial, daysElapsed } = win;
+  const { list, irish } = validateSites(sites);
+
+  const zero = () => ({ pageViews: 0, visits: 0 });
+  const dates = [];
+  for (let day = lastMonday; day <= to; day = addDays(day, 1)) dates.push(day);
+  const allByDate = new Map(dates.map((date) => [date, zero()]));
+  const ivByDate = new Map(dates.map((date) => [date, zero()]));
+  const bySite = new Map(list.map((site) => [site.siteTag, {
+    ...site, all: zero(), last: zero(), this: zero(), hasData: false,
+  }]));
+
+  if (!Array.isArray(rows)) throw new Error('the GraphQL answer carried no rows');
+  for (const row of rows) {
+    const date = row?.dimensions?.date;
+    const tag = row?.dimensions?.siteTag;
+    dayOf(date);
+    if (date < from || date > to) throw new Error(`the GraphQL answer carried a row outside the window: ${date}`);
+    const site = bySite.get(tag);
+    if (!site) throw new Error(`the GraphQL answer carried an unknown site tag: ${tag}`);
+    const pageViews = amount(row.count, `page views for ${site.name} on ${date}`);
+    const visits = amount(row.sum?.visits, `visits for ${site.name} on ${date}`);
+    const add = (target) => { target.pageViews += pageViews; target.visits += visits; };
+    add(allByDate.get(date));
+    add(date < thisMonday ? site.last : site.this);
+    add(site.all);
+    site.hasData = true;
+    if (tag === irish.siteTag) add(ivByDate.get(date));
+  }
+
+  const weekdaysFor = (byDate) => WEEKDAYS.map((weekday, index) => {
+    const lastDate = addDays(lastMonday, index);
+    const thisDate = addDays(thisMonday, index);
+    const pending = thisDate > to;
+    const last = byDate.get(lastDate);
+    const here = pending ? zero() : byDate.get(thisDate);
+    return {
+      weekday,
+      lastDate,
+      thisDate,
+      pending,
+      last: { pageViews: last.pageViews, visits: last.visits },
+      this: { pageViews: here.pageViews, visits: here.visits },
+    };
+  });
+  const sumThis = (days) => days.reduce(
+    (sum, day) => ({ pageViews: sum.pageViews + day.this.pageViews, visits: sum.visits + day.this.visits }),
+    zero(),
+  );
+  const sumLast = (days) => days.reduce(
+    (sum, day) => ({ pageViews: sum.pageViews + day.last.pageViews, visits: sum.visits + day.last.visits }),
+    zero(),
+  );
+
+  const allWeekdays = weekdaysFor(allByDate);
+  const ivWeekdays = weekdaysFor(ivByDate);
+  const siteList = list
+    .map((site) => {
+      const built = bySite.get(site.siteTag);
+      return {
+        name: built.name,
+        host: built.host,
+        pageViews: built.all.pageViews,
+        visits: built.all.visits,
+        thisWeek: { pageViews: built.this.pageViews, visits: built.this.visits },
+        lastWeek: { pageViews: built.last.pageViews, visits: built.last.visits },
+        hasData: built.hasData,
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const without = siteList.filter((site) => !site.hasData).map((site) => ({ name: site.name, host: site.host }));
+
+  return {
+    updatedOn: today,
+    timeZone: 'UTC',
+    from,
+    to,
+    thisWeek: { start: thisMonday, end: thisSunday, partial, daysElapsed },
+    lastWeek: { start: lastMonday, end: lastSunday, partial: false, daysElapsed: 7 },
+    allSites: {
+      name: 'All sites',
+      weekdays: allWeekdays,
+      thisWeek: sumThis(allWeekdays),
+      lastWeek: sumLast(allWeekdays),
+      hasData: siteList.some((site) => site.hasData),
+      sitesWithData: siteList.length - without.length,
+      sitesWithoutData: without,
+    },
+    irishVisa: {
+      name: 'Irish Visa Tracker',
+      host: irish.host,
+      weekdays: ivWeekdays,
+      thisWeek: sumThis(ivWeekdays),
+      lastWeek: sumLast(ivWeekdays),
+      hasData: bySite.get(irish.siteTag).hasData,
+    },
+    sites: siteList,
+  };
+}
+
 async function answerJson(response, label) {
   let body;
   try {
@@ -301,6 +476,7 @@ export async function fetchTraffic({ token, account, fetchImpl = fetch, now = ne
 
   const today = todayIso(now);
   const days = windowDays(today);
+  const week = weekWindow(today);
   const auth = { Authorization: `Bearer ${token}`, ...UA };
 
   let listResponse;
@@ -333,7 +509,7 @@ export async function fetchTraffic({ token, account, fetchImpl = fetch, now = ne
       headers: { ...auth, 'content-type': 'application/json' },
       body: JSON.stringify({
         query: QUERY,
-        variables: { accountTag: account, from: days[0], to: days[days.length - 1], siteTags: tags },
+        variables: { accountTag: account, from: week.from, to: today, siteTags: tags },
       }),
       cache: 'no-store',
     });
@@ -348,15 +524,21 @@ export async function fetchTraffic({ token, account, fetchImpl = fetch, now = ne
   const rows = body?.data?.viewer?.accounts?.[0]?.rumPageloadEventsAdaptiveGroups;
   if (!Array.isArray(rows)) throw new Error('Cloudflare GraphQL returned no rumPageloadEventsAdaptiveGroups rows');
 
-  return buildTraffic({ today, sites, rows });
+  // The weekly builder checks every row and the dates; the daily builder then
+  // gets only its own eight-day slice of the same answer.
+  const weekly = buildWeeklyTraffic({ today, sites, rows });
+  const dayKeys = new Set(days);
+  const daily = buildTraffic({ today, sites, rows: rows.filter((row) => dayKeys.has(row?.dimensions?.date)) });
+  return { daily, weekly };
 }
 
 /**
- * Fetch, compare with the committed file and (unless `--check`) write it.
- * The window decision runs first: when the current window is already stamped
- * in the file, this makes no Cloudflare request and writes nothing, so the
- * whole day stays at two pulls. Nothing is written on a failed read, and an
- * unchanged read writes nothing.
+ * Fetch, compare with the committed files and (unless `--check`) write them.
+ * One Cloudflare pull feeds both data/traffic.json and data/traffic-weekly.json,
+ * so the twice-a-day cadence is unchanged. The window decision runs first:
+ * when the current window is already stamped in the daily file, this makes no
+ * Cloudflare request and writes nothing. Nothing is written on a failed read,
+ * and a file whose content did not change is not rewritten.
  */
 export async function refreshTraffic({
   token,
@@ -364,27 +546,32 @@ export async function refreshTraffic({
   fetchImpl = fetch,
   now = new Date(),
   check = false,
+  force = false,
   file = FILE,
+  weekFile = WEEK_FILE,
   read = (target) => readFile(target, 'utf8'),
   write = (target, text) => writeFile(target, text),
 } = {}) {
-  let current = null;
-  try {
-    current = await read(file);
-  } catch (error) {
-    if (error?.code !== 'ENOENT') throw error;
-  }
+  const readIfAny = async (target) => {
+    try {
+      return await read(target);
+    } catch (error) {
+      if (error?.code === 'ENOENT') return null;
+      throw error;
+    }
+  };
+  const current = await readIfAny(file);
   const decision = refreshNeed(current ?? '', now);
-  if (!check && !decision.needs) {
-    return { changed: false, stale: false, skipped: true, decision, traffic: null };
+  if (!check && !force && !decision.needs) {
+    return { changed: false, stale: false, skipped: true, decision, traffic: null, weekly: null };
   }
-  const traffic = await fetchTraffic({ token, account, fetchImpl, now });
-  // An all-zero answer is accepted only when the file has no figures yet. A
-  // real read on 24 Dec 2026 once returned no rows for every site while the
-  // file held 10,214 page views; replacing good figures with zeros would lose
-  // data, so this fails the run and writes nothing for the next check to retry.
+  const { daily, weekly } = await fetchTraffic({ token, account, fetchImpl, now });
+  // An all-zero answer is accepted only when the daily file has no figures
+  // yet. A real read on 24 Dec 2026 once returned no rows for every site while
+  // the file held 10,214 page views; replacing good figures with zeros would
+  // lose data, so this fails the run and writes nothing for the next check.
   const pageViewsOf = (value) => value?.allSites?.totals?.pageViews ?? 0;
-  if (pageViewsOf(traffic) === 0) {
+  if (pageViewsOf(daily) === 0) {
     let currentPageViews = 0;
     try {
       currentPageViews = pageViewsOf(JSON.parse(current));
@@ -398,23 +585,36 @@ export async function refreshTraffic({
       );
     }
   }
-  const dataOnly = JSON.stringify(traffic, null, 2) + '\n';
-  const stamped = { ...traffic, window: decision.window };
+  const currentWeek = await readIfAny(weekFile);
+  const dailyData = JSON.stringify(daily, null, 2) + '\n';
+  const weeklyData = JSON.stringify(weekly, null, 2) + '\n';
+  const stamped = { ...daily, window: decision.window };
+  const stampedWeek = { ...weekly, window: decision.window };
   const next = JSON.stringify(stamped, null, 2) + '\n';
-  if (current === next) return { changed: false, stale: false, skipped: false, decision, traffic: stamped };
+  const nextWeek = JSON.stringify(stampedWeek, null, 2) + '\n';
   if (check) {
-    let currentData = null;
-    try {
-      const object = JSON.parse(current);
-      delete object.window;
-      currentData = JSON.stringify(object, null, 2) + '\n';
-    } catch {
-      currentData = null;
-    }
-    return { changed: false, stale: currentData !== dataOnly, skipped: false, decision, traffic: stamped };
+    const dataOnly = (text) => {
+      try {
+        const object = JSON.parse(text);
+        delete object.window;
+        return JSON.stringify(object, null, 2) + '\n';
+      } catch {
+        return null;
+      }
+    };
+    const stale = dataOnly(current) !== dailyData || dataOnly(currentWeek) !== weeklyData;
+    return { changed: false, stale, skipped: false, decision, traffic: stamped, weekly: stampedWeek };
   }
-  await write(file, next);
-  return { changed: true, stale: false, skipped: false, decision, traffic: stamped };
+  let changed = false;
+  if (current !== next) {
+    await write(file, next);
+    changed = true;
+  }
+  if (currentWeek !== nextWeek) {
+    await write(weekFile, nextWeek);
+    changed = true;
+  }
+  return { changed, stale: false, skipped: false, decision, traffic: stamped, weekly: stampedWeek };
 }
 
 function summaryOf(traffic) {
@@ -422,6 +622,16 @@ function summaryOf(traffic) {
   const iv = traffic.irishVisa.totals;
   return `${num(all.pageViews)} page views and ${num(all.visits)} visits across ${traffic.sites.length} sites, ` +
     `Irish Visa Tracker ${num(iv.pageViews)} page views and ${num(iv.visits)} visits, ${traffic.from} to ${traffic.to}`;
+}
+
+function weeklySummaryOf(weekly) {
+  const all = weekly.allSites;
+  const iv = weekly.irishVisa;
+  const done = weekly.thisWeek.partial ? `${weekly.thisWeek.daysElapsed} of 7 days so far` : 'complete';
+  return `week on week (${weekly.thisWeek.start} to ${weekly.thisWeek.end}, ${done}): all sites ` +
+    `${num(all.thisWeek.pageViews)} page views / ${num(all.thisWeek.visits)} visits vs ` +
+    `${num(all.lastWeek.pageViews)} / ${num(all.lastWeek.visits)} last week, Irish Visa Tracker ` +
+    `${num(iv.thisWeek.pageViews)} / ${num(iv.thisWeek.visits)} vs ${num(iv.lastWeek.pageViews)} / ${num(iv.lastWeek.visits)}`;
 }
 
 async function main() {
@@ -453,21 +663,22 @@ async function main() {
     return 1;
   }
   const check = process.argv.includes('--check');
+  const force = process.argv.includes('--force');
   try {
-    const result = await refreshTraffic({ token, account, check });
+    const result = await refreshTraffic({ token, account, check, force });
     if (result.skipped) {
-      console.log(`✓ data/traffic.json already carries the ${result.decision.window} window (${result.decision.done}); no Cloudflare request was made.`);
+      console.log(`✓ data/traffic.json and data/traffic-weekly.json already carry the ${result.decision.window} window (${result.decision.done}); no Cloudflare request was made.`);
       return 0;
     }
-    const summary = summaryOf(result.traffic);
+    const summary = `${summaryOf(result.traffic)}; ${weeklySummaryOf(result.weekly)}`;
     if (result.stale) {
-      console.error(`✗ data/traffic.json is stale — Cloudflare now reads: ${summary}`);
+      console.error(`✗ data/traffic.json or data/traffic-weekly.json is stale — Cloudflare now reads: ${summary}`);
       return 1;
     }
     if (result.changed) {
-      console.log(`✓ rewrote data/traffic.json for the ${result.decision.window} window: ${summary}`);
+      console.log(`✓ rewrote data/traffic.json and data/traffic-weekly.json for the ${result.decision.window} window: ${summary}`);
     } else {
-      console.log(`✓ data/traffic.json is current: ${summary}`);
+      console.log(`✓ data/traffic.json and data/traffic-weekly.json are current: ${summary}`);
     }
     const missing = result.traffic.allSites.sitesWithoutData.map((site) => site.name);
     if (missing.length) console.log(`  no data in the window: ${missing.join(', ')}`);

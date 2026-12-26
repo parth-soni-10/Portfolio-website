@@ -1,0 +1,353 @@
+{
+  "updatedOn": "2026-12-26",
+  "timeZone": "UTC",
+  "from": "2026-12-14",
+  "to": "2026-12-26",
+  "thisWeek": {
+    "start": "2026-12-21",
+    "end": "2026-12-27",
+    "partial": true,
+    "daysElapsed": 6
+  },
+  "lastWeek": {
+    "start": "2026-12-14",
+    "end": "2026-12-20",
+    "partial": false,
+    "daysElapsed": 7
+  },
+  "allSites": {
+    "name": "All sites",
+    "weekdays": [
+      {
+        "weekday": "Mon",
+        "lastDate": "2026-12-14",
+        "thisDate": "2026-12-21",
+        "pending": false,
+        "last": {
+          "pageViews": 80,
+          "visits": 80
+        },
+        "this": {
+          "pageViews": 1700,
+          "visits": 820
+        }
+      },
+      {
+        "weekday": "Tue",
+        "lastDate": "2026-12-15",
+        "thisDate": "2026-12-22",
+        "pending": false,
+        "last": {
+          "pageViews": 320,
+          "visits": 280
+        },
+        "this": {
+          "pageViews": 2280,
+          "visits": 820
+        }
+      },
+      {
+        "weekday": "Wed",
+        "lastDate": "2026-12-16",
+        "thisDate": "2026-12-23",
+        "pending": false,
+        "last": {
+          "pageViews": 70,
+          "visits": 60
+        },
+        "this": {
+          "pageViews": 3600,
+          "visits": 1380
+        }
+      },
+      {
+        "weekday": "Thu",
+        "lastDate": "2026-12-17",
+        "thisDate": "2026-12-24",
+        "pending": false,
+        "last": {
+          "pageViews": 1120,
+          "visits": 970
+        },
+        "this": {
+          "pageViews": 2710,
+          "visits": 1900
+        }
+      },
+      {
+        "weekday": "Fri",
+        "lastDate": "2026-12-18",
+        "thisDate": "2026-12-25",
+        "pending": false,
+        "last": {
+          "pageViews": 50,
+          "visits": 40
+        },
+        "this": {
+          "pageViews": 4650,
+          "visits": 4220
+        }
+      },
+      {
+        "weekday": "Sat",
+        "lastDate": "2026-12-19",
+        "thisDate": "2026-12-26",
+        "pending": false,
+        "last": {
+          "pageViews": 130,
+          "visits": 130
+        },
+        "this": {
+          "pageViews": 770,
+          "visits": 720
+        }
+      },
+      {
+        "weekday": "Sun",
+        "lastDate": "2026-12-20",
+        "thisDate": "2026-12-27",
+        "pending": true,
+        "last": {
+          "pageViews": 680,
+          "visits": 670
+        },
+        "this": {
+          "pageViews": 0,
+          "visits": 0
+        }
+      }
+    ],
+    "thisWeek": {
+      "pageViews": 15710,
+      "visits": 9860
+    },
+    "lastWeek": {
+      "pageViews": 2450,
+      "visits": 2230
+    },
+    "hasData": true,
+    "sitesWithData": 7,
+    "sitesWithoutData": []
+  },
+  "irishVisa": {
+    "name": "Irish Visa Tracker",
+    "host": "irishvisaupdatetracker.pages.dev",
+    "weekdays": [
+      {
+        "weekday": "Mon",
+        "lastDate": "2026-12-14",
+        "thisDate": "2026-12-21",
+        "pending": false,
+        "last": {
+          "pageViews": 0,
+          "visits": 0
+        },
+        "this": {
+          "pageViews": 1020,
+          "visits": 250
+        }
+      },
+      {
+        "weekday": "Tue",
+        "lastDate": "2026-12-15",
+        "thisDate": "2026-12-22",
+        "pending": false,
+        "last": {
+          "pageViews": 0,
+          "visits": 0
+        },
+        "this": {
+          "pageViews": 1620,
+          "visits": 460
+        }
+      },
+      {
+        "weekday": "Wed",
+        "lastDate": "2026-12-16",
+        "thisDate": "2026-12-23",
+        "pending": false,
+        "last": {
+          "pageViews": 0,
+          "visits": 0
+        },
+        "this": {
+          "pageViews": 900,
+          "visits": 340
+        }
+      },
+      {
+        "weekday": "Thu",
+        "lastDate": "2026-12-17",
+        "thisDate": "2026-12-24",
+        "pending": false,
+        "last": {
+          "pageViews": 0,
+          "visits": 0
+        },
+        "this": {
+          "pageViews": 1280,
+          "visits": 650
+        }
+      },
+      {
+        "weekday": "Fri",
+        "lastDate": "2026-12-18",
+        "thisDate": "2026-12-25",
+        "pending": false,
+        "last": {
+          "pageViews": 0,
+          "visits": 0
+        },
+        "this": {
+          "pageViews": 2240,
+          "visits": 2050
+        }
+      },
+      {
+        "weekday": "Sat",
+        "lastDate": "2026-12-19",
+        "thisDate": "2026-12-26",
+        "pending": false,
+        "last": {
+          "pageViews": 0,
+          "visits": 0
+        },
+        "this": {
+          "pageViews": 0,
+          "visits": 0
+        }
+      },
+      {
+        "weekday": "Sun",
+        "lastDate": "2026-12-20",
+        "thisDate": "2026-12-27",
+        "pending": true,
+        "last": {
+          "pageViews": 0,
+          "visits": 0
+        },
+        "this": {
+          "pageViews": 0,
+          "visits": 0
+        }
+      }
+    ],
+    "thisWeek": {
+      "pageViews": 7060,
+      "visits": 3750
+    },
+    "lastWeek": {
+      "pageViews": 0,
+      "visits": 0
+    },
+    "hasData": true
+  },
+  "sites": [
+    {
+      "name": "Content Tracking Dashboard",
+      "host": "contenttrackerdashboard.pages.dev",
+      "pageViews": 2620,
+      "visits": 2540,
+      "thisWeek": {
+        "pageViews": 2020,
+        "visits": 1990
+      },
+      "lastWeek": {
+        "pageViews": 600,
+        "visits": 550
+      },
+      "hasData": true
+    },
+    {
+      "name": "CSNL Module Picker",
+      "host": "ucdcsnlmodulepicker.pages.dev",
+      "pageViews": 3160,
+      "visits": 1440,
+      "thisWeek": {
+        "pageViews": 2910,
+        "visits": 1190
+      },
+      "lastWeek": {
+        "pageViews": 250,
+        "visits": 250
+      },
+      "hasData": true
+    },
+    {
+      "name": "Game Hours",
+      "host": "gamehours.pages.dev",
+      "pageViews": 320,
+      "visits": 310,
+      "thisWeek": {
+        "pageViews": 320,
+        "visits": 310
+      },
+      "lastWeek": {
+        "pageViews": 0,
+        "visits": 0
+      },
+      "hasData": true
+    },
+    {
+      "name": "Irish Visa Tracker",
+      "host": "irishvisaupdatetracker.pages.dev",
+      "pageViews": 7060,
+      "visits": 3750,
+      "thisWeek": {
+        "pageViews": 7060,
+        "visits": 3750
+      },
+      "lastWeek": {
+        "pageViews": 0,
+        "visits": 0
+      },
+      "hasData": true
+    },
+    {
+      "name": "Portfolio",
+      "host": "parth-portfolio-wb.pages.dev",
+      "pageViews": 2310,
+      "visits": 1820,
+      "thisWeek": {
+        "pageViews": 1630,
+        "visits": 1140
+      },
+      "lastWeek": {
+        "pageViews": 680,
+        "visits": 680
+      },
+      "hasData": true
+    },
+    {
+      "name": "RBI Weekly Dashboard",
+      "host": "rbiweeklydashboard.pages.dev",
+      "pageViews": 720,
+      "visits": 660,
+      "thisWeek": {
+        "pageViews": 590,
+        "visits": 530
+      },
+      "lastWeek": {
+        "pageViews": 130,
+        "visits": 130
+      },
+      "hasData": true
+    },
+    {
+      "name": "TerraLens",
+      "host": "terralensearth.pages.dev",
+      "pageViews": 1970,
+      "visits": 1570,
+      "thisWeek": {
+        "pageViews": 1180,
+        "visits": 950
+      },
+      "lastWeek": {
+        "pageViews": 790,
+        "visits": 620
+      },
+      "hasData": true
+    }
+  ],
+  "window": "2026-12-25T16:00 Europe/Dublin"
+}
