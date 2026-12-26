@@ -1,11 +1,13 @@
-name: Refresh daily traffic
+name: Refresh traffic
 
-# The home page's two traffic charts read data/traffic.json, written from the
-# Cloudflare Web Analytics GraphQL API by tools/refresh-traffic.mjs. The read
-# needs a read-only Cloudflare token, so it cannot run in a pull-request check;
-# this job refreshes the file twice a day and commits it as Parth Soni only
-# when it changed. The push uses the job's own token, so it does not start
-# Check or Live - the check steps below are the judge.
+# The home page's traffic charts read data/traffic.json (day by day) and
+# data/traffic-weekly.json (this week against last week, weekday by weekday),
+# both written in one pull from the Cloudflare Web Analytics GraphQL API by
+# tools/refresh-traffic.mjs. The read needs a read-only Cloudflare token, so it
+# cannot run in a pull-request check; this job refreshes both files twice a day
+# and commits them as Parth Soni only when they changed. The push uses the
+# job's own token, so it does not start Check or Live - the check steps below
+# are the judge.
 #
 # Two pulls a day, not one per check: the refresh windows start at 07:00 and
 # 16:00 Dublin time and each stays open for two hours. Every window is stamped
@@ -63,9 +65,9 @@ jobs:
 
       # The token and account id live in repository secrets and reach only this
       # process. The script fetches the RUM site list first and reads the tags
-      # from it, then asks the account-level page-load dataset for the last
-      # seven full UTC days plus today.
-      - name: Refresh the daily traffic file from Cloudflare Web Analytics
+      # from it, then asks the account-level page-load dataset once for the
+      # previous Monday through today; that one pull writes both files.
+      - name: Refresh the two traffic data files from Cloudflare Web Analytics
         if: steps.due.outputs.needs == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -88,16 +90,16 @@ jobs:
           # -u, not -A: only the tracked files this tool rewrites.
           git add -u
           if git diff --cached --quiet; then
-            echo "Nothing to change: data/traffic.json already matched Cloudflare Web Analytics, so this run committed nothing."
-            echo "::notice title=Nothing to refresh::The daily traffic file already matched Cloudflare Web Analytics. This run changed nothing and committed nothing."
+            echo "Nothing to change: data/traffic.json and data/traffic-weekly.json already matched Cloudflare Web Analytics, so this run committed nothing."
+            echo "::notice title=Nothing to refresh::Both traffic data files already matched Cloudflare Web Analytics. This run changed nothing and committed nothing."
             {
               echo "### Refresh traffic: nothing to change"
               echo
-              echo "data/traffic.json already matched Cloudflare Web Analytics. This run changed nothing and committed nothing, which is a result, not a failure."
+              echo "data/traffic.json and data/traffic-weekly.json already matched Cloudflare Web Analytics. This run changed nothing and committed nothing, which is a result, not a failure."
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          git commit -m "chore: refresh daily site traffic from Cloudflare Web Analytics"
+          git commit -m "chore: refresh site traffic from Cloudflare Web Analytics"
           # A manual push can land on main while this run is fetching. Rebase
           # this single commit onto origin/main, then retry once on a race.
           git pull --rebase origin main && git push || \

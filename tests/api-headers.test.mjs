@@ -3,7 +3,6 @@ import { test } from "node:test";
 
 import { onRequestGet as contributions } from "../functions/api/contributions.js";
 import { onRequestGet as medium } from "../functions/api/medium.js";
-import { onRequestGet as traffic } from "../functions/api/traffic.js";
 
 async function withUpstream({ fetchImpl, match = async () => null }, fn) {
   const previousFetch = Object.getOwnPropertyDescriptor(globalThis, "fetch");
@@ -35,7 +34,7 @@ async function withUpstream({ fetchImpl, match = async () => null }, fn) {
   }
 }
 
-for (const [name, handler] of [["contributions", contributions], ["medium", medium], ["traffic", traffic]]) {
+for (const [name, handler] of [["contributions", contributions], ["medium", medium]]) {
   test(`${name} reapplies noindex to an entry cached before the header contract`, async () => {
     const previous = Object.getOwnPropertyDescriptor(globalThis, "caches");
     const cached = new Response('{"cached":true}', {
@@ -239,7 +238,7 @@ test("medium serves the baked snapshot when every attempt fails and the colo has
 });
 
 test("each API Function gives a slow upstream an 8 second abort signal and answers with its documented fallback", async () => {
-  for (const [name, handler] of [["contributions", contributions], ["medium", medium], ["traffic", traffic]]) {
+  for (const [name, handler] of [["contributions", contributions], ["medium", medium]]) {
     await withUpstream(
       {
         fetchImpl: async (_url, options) => {

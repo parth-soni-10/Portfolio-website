@@ -332,9 +332,10 @@
 
 
 /* ── WEEKLY TRAFFIC CHARTS ────────────────────────── */
-/* The two weekly charts read this site's own /api/traffic Function, which
-   holds the Cloudflare token server-side. The drawing code loads after the
-   load event, like the daily charts, so it is not in the first paint's path. */
+/* The two weekly charts read the static data/traffic-weekly.json file the
+   same twice-a-day job writes beside data/traffic.json. The drawing code
+   loads after the load event, like the daily charts, so it is not in the
+   first paint's path. */
 (function () {
   if (!document.querySelector('[data-weekly-chart]')) return;
   let started = false;
