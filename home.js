@@ -551,23 +551,23 @@
      the SNAPSHOT:START/END block below. */
   /* SNAPSHOT:START */
   const FALLBACK = {
-    "taken": "2026-12-24",
+    "taken": "2026-12-27",
     "periods": {
       "2024": {
         "name": "2024",
         "months": [143,45,82,31,106,95,63,139,74,165,59,73],
-        "titles": 131,
+        "titles": 130,
         "hours": 1073,
         "shows": 106,
-        "movies": 25,
-        "sub": ["active in period","Jan-Dec 2024","81% of titles","19% of titles"],
+        "movies": 24,
+        "sub": ["active in period","Jan-Dec 2024","82% of titles","18% of titles"],
         "monthsLabel": "Jan-Dec 2024"
       },
       "2025": {
         "name": "2025",
-        "months": [138,121,74,110,140,115,85,248,112,64,78,52],
+        "months": [124,111,74,101,189,115,85,248,112,64,78,52],
         "titles": 159,
-        "hours": 1336,
+        "hours": 1352,
         "shows": 123,
         "movies": 36,
         "sub": ["active in period","Jan-Dec 2025","77% of titles","23% of titles"],
@@ -575,23 +575,13 @@
       },
       "2026": {
         "name": "2026",
-        "months": [165,156,15,64,46,65,10,39,46,68,10,33],
+        "months": [141,162,14,64,46,65,10,39,46,68,10,33],
         "titles": 111,
-        "hours": 715,
+        "hours": 697,
         "shows": 74,
         "movies": 37,
         "sub": ["active in period","Jan-Dec 2026","67% of titles","33% of titles"],
         "monthsLabel": "Jan-Dec 2026"
-      },
-      "2027": {
-        "name": "2027",
-        "months": [0,0,0,0],
-        "titles": 1,
-        "hours": 0,
-        "shows": 1,
-        "movies": 0,
-        "sub": ["active in period","Jan-Apr 2027","100% of titles","0% of titles"],
-        "monthsLabel": "Jan-Apr 2027"
       },
       "all": {
         "name": "All Time",
@@ -608,11 +598,11 @@
           165,
           59,
           73,
-          138,
-          121,
+          124,
+          111,
           74,
-          110,
-          140,
+          101,
+          189,
           115,
           85,
           248,
@@ -620,9 +610,9 @@
           64,
           78,
           52,
-          165,
-          156,
-          15,
+          141,
+          162,
+          14,
           64,
           46,
           65,
@@ -631,33 +621,29 @@
           46,
           68,
           10,
-          33,
-          0,
-          0,
-          0,
-          0
+          33
         ],
-        "titles": 402,
-        "hours": 3124,
-        "shows": 304,
-        "movies": 98,
-        "sub": ["series + movies","since Jan 2024","75.6% of titles","24.4% of titles"],
-        "monthsLabel": "Jan 2024-Apr 2027"
+        "titles": 400,
+        "hours": 3122,
+        "shows": 303,
+        "movies": 97,
+        "sub": ["series + movies","since Jan 2024","75.8% of titles","24.3% of titles"],
+        "monthsLabel": "Jan 2024-Dec 2026"
       }
     },
     "genres": [
       "Drama",
-      "Thriller",
       "Comedy",
       "Crime",
+      "Thriller",
       "Action",
       "Sci-Fi",
       "Romance",
       "Documentary",
-      "Superhero",
+      "Action & Adventure",
       "Sitcom",
       "Mystery",
-      "Action & Adventure",
+      "Superhero",
       "Animation",
       "Sci-Fi & Fantasy",
       "War & Politics",
@@ -667,15 +653,14 @@
       "Horror"
     ],
     "genreYears": {
-      "2024": [428,88,179,144,55,90,47,35,0,0,0,0,7,0,0,0,0,0,0],
-      "2025": [349,234,255,204,111,49,38,34,31,23,0,0,3,0,0,2,0,0,2],
-      "2026": [147,179,58,143,87,3,22,19,6,0,21,12,0,9,4,0,2,2,0],
-      "2027": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-      "all": [924,501,493,492,253,141,108,88,37,23,21,12,10,9,4,2,2,2,2]
+      "2024": [428,179,144,88,55,90,47,35,0,0,0,0,7,0,0,0,0,0,0],
+      "2025": [431,254,204,181,111,49,38,34,12,23,0,6,3,0,0,2,0,0,2],
+      "2026": [170,51,112,179,87,3,22,19,12,0,18,6,0,9,4,0,2,2,0],
+      "all": [1029,485,460,448,253,141,108,88,24,23,18,12,10,9,4,2,2,2,2]
     },
     "startYear": 2024,
     "startC": 0,
-    "yearOrder": ["2027","2026","2025","2024"]
+    "yearOrder": ["2026","2025","2024"]
   };
   /* SNAPSHOT:END */
 

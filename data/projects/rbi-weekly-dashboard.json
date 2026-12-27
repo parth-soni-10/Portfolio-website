@@ -4,20 +4,15 @@
   "kind": "line",
   "unit": "rupees per dollar",
   "headline": {
-    "value": "92.75",
-    "label": "rupees per dollar on 11 December 2026"
+    "value": "92.30",
+    "label": "rupees per dollar on 18 December 2026"
   },
   "featured": false,
-  "note": "The rate moved from 94.71 on 23 October 2026 to 92.75 on 11 December 2026, with a high of 95.15 on 30 October 2026 and a low of 92.25 on 4 December 2026.",
-  "source": "RBI Weekly Dashboard, data/forex-weekly.json, which stores each Friday’s figure from the RBI Weekly Statistical Supplement: 23 October to 11 December 2026.",
+  "note": "The rate moved from 95.15 on 30 October 2026 to 92.30 on 18 December 2026, with a high of 95.15 on 30 October 2026 and a low of 92.25 on 4 December 2026.",
+  "source": "RBI Weekly Dashboard, data/forex-weekly.json, which stores each Friday’s figure from the RBI Weekly Statistical Supplement: 30 October to 18 December 2026.",
   "sourceUrl": "https://rbiweeklydashboard.pages.dev/data/forex-weekly.json",
-  "readOn": "2026-12-18",
+  "readOn": "2026-12-27",
   "points": [
-    {
-      "label": "23 Oct",
-      "value": 94.71,
-      "display": "94.71"
-    },
     {
       "label": "30 Oct",
       "value": 95.15,
@@ -52,6 +47,11 @@
       "label": "11 Dec",
       "value": 92.75,
       "display": "92.75"
+    },
+    {
+      "label": "18 Dec",
+      "value": 92.3,
+      "display": "92.30"
     }
   ]
 }
