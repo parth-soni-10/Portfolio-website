@@ -1,15 +1,10 @@
 {
-  "updatedOn": "2026-12-26",
-  "from": "2026-12-19",
-  "to": "2026-12-26",
+  "updatedOn": "2026-12-27",
+  "from": "2026-12-20",
+  "to": "2026-12-27",
   "allSites": {
     "name": "All sites",
     "days": [
-      {
-        "date": "2026-12-19",
-        "pageViews": 130,
-        "visits": 130
-      },
       {
         "date": "2026-12-20",
         "pageViews": 680,
@@ -42,13 +37,18 @@
       },
       {
         "date": "2026-12-26",
-        "pageViews": 1610,
-        "visits": 1370
+        "pageViews": 1960,
+        "visits": 1720
+      },
+      {
+        "date": "2026-12-27",
+        "pageViews": 300,
+        "visits": 220
       }
     ],
     "totals": {
-      "pageViews": 17360,
-      "visits": 11310
+      "pageViews": 17880,
+      "visits": 11750
     },
     "sitesWithData": 7,
     "sitesWithoutData": []
@@ -57,11 +57,6 @@
     "name": "Irish Visa Tracker",
     "host": "irishvisaupdatetracker.pages.dev",
     "days": [
-      {
-        "date": "2026-12-19",
-        "pageViews": 0,
-        "visits": 0
-      },
       {
         "date": "2026-12-20",
         "pageViews": 0,
@@ -94,13 +89,18 @@
       },
       {
         "date": "2026-12-26",
-        "pageViews": 130,
-        "visits": 40
+        "pageViews": 140,
+        "visits": 50
+      },
+      {
+        "date": "2026-12-27",
+        "pageViews": 50,
+        "visits": 10
       }
     ],
     "totals": {
-      "pageViews": 7190,
-      "visits": 3790
+      "pageViews": 7250,
+      "visits": 3810
     },
     "hasData": true
   },
@@ -108,8 +108,8 @@
     {
       "name": "Content Tracking Dashboard",
       "host": "contenttrackerdashboard.pages.dev",
-      "pageViews": 2430,
-      "visits": 2390,
+      "pageViews": 2310,
+      "visits": 2270,
       "hasData": true
     },
     {
@@ -122,15 +122,15 @@
     {
       "name": "Game Hours",
       "host": "gamehours.pages.dev",
-      "pageViews": 810,
-      "visits": 780,
+      "pageViews": 1390,
+      "visits": 1320,
       "hasData": true
     },
     {
       "name": "Irish Visa Tracker",
       "host": "irishvisaupdatetracker.pages.dev",
-      "pageViews": 7190,
-      "visits": 3790,
+      "pageViews": 7250,
+      "visits": 3810,
       "hasData": true
     },
     {
@@ -155,5 +155,5 @@
       "hasData": true
     }
   ],
-  "window": "2026-12-26T16:00 Europe/Dublin"
+  "window": "2026-12-27T07:00 Europe/Dublin"
 }

@@ -1,13 +1,13 @@
 {
-  "updatedOn": "2026-12-26",
+  "updatedOn": "2026-12-27",
   "timeZone": "UTC",
   "from": "2026-12-14",
-  "to": "2026-12-26",
+  "to": "2026-12-27",
   "thisWeek": {
     "start": "2026-12-21",
     "end": "2026-12-27",
-    "partial": true,
-    "daysElapsed": 6
+    "partial": false,
+    "daysElapsed": 7
   },
   "lastWeek": {
     "start": "2026-12-14",
@@ -98,28 +98,28 @@
           "visits": 130
         },
         "this": {
-          "pageViews": 1610,
-          "visits": 1370
+          "pageViews": 1960,
+          "visits": 1720
         }
       },
       {
         "weekday": "Sun",
         "lastDate": "2026-12-20",
         "thisDate": "2026-12-27",
-        "pending": true,
+        "pending": false,
         "last": {
           "pageViews": 680,
           "visits": 670
         },
         "this": {
-          "pageViews": 0,
-          "visits": 0
+          "pageViews": 300,
+          "visits": 220
         }
       }
     ],
     "thisWeek": {
-      "pageViews": 16550,
-      "visits": 10510
+      "pageViews": 17200,
+      "visits": 11080
     },
     "lastWeek": {
       "pageViews": 2450,
@@ -213,28 +213,28 @@
           "visits": 0
         },
         "this": {
-          "pageViews": 130,
-          "visits": 40
+          "pageViews": 140,
+          "visits": 50
         }
       },
       {
         "weekday": "Sun",
         "lastDate": "2026-12-20",
         "thisDate": "2026-12-27",
-        "pending": true,
+        "pending": false,
         "last": {
           "pageViews": 0,
           "visits": 0
         },
         "this": {
-          "pageViews": 0,
-          "visits": 0
+          "pageViews": 50,
+          "visits": 10
         }
       }
     ],
     "thisWeek": {
-      "pageViews": 7190,
-      "visits": 3790
+      "pageViews": 7250,
+      "visits": 3810
     },
     "lastWeek": {
       "pageViews": 0,
@@ -276,11 +276,11 @@
     {
       "name": "Game Hours",
       "host": "gamehours.pages.dev",
-      "pageViews": 810,
-      "visits": 780,
+      "pageViews": 1390,
+      "visits": 1320,
       "thisWeek": {
-        "pageViews": 810,
-        "visits": 780
+        "pageViews": 1390,
+        "visits": 1320
       },
       "lastWeek": {
         "pageViews": 0,
@@ -291,11 +291,11 @@
     {
       "name": "Irish Visa Tracker",
       "host": "irishvisaupdatetracker.pages.dev",
-      "pageViews": 7190,
-      "visits": 3790,
+      "pageViews": 7250,
+      "visits": 3810,
       "thisWeek": {
-        "pageViews": 7190,
-        "visits": 3790
+        "pageViews": 7250,
+        "visits": 3810
       },
       "lastWeek": {
         "pageViews": 0,
@@ -306,11 +306,11 @@
     {
       "name": "Portfolio",
       "host": "parth-portfolio-wb.pages.dev",
-      "pageViews": 2470,
-      "visits": 1920,
+      "pageViews": 2480,
+      "visits": 1930,
       "thisWeek": {
-        "pageViews": 1790,
-        "visits": 1240
+        "pageViews": 1800,
+        "visits": 1250
       },
       "lastWeek": {
         "pageViews": 680,
@@ -349,5 +349,5 @@
       "hasData": true
     }
   ],
-  "window": "2026-12-26T16:00 Europe/Dublin"
+  "window": "2026-12-27T07:00 Europe/Dublin"
 }
