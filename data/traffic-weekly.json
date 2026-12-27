@@ -112,14 +112,14 @@
           "visits": 670
         },
         "this": {
-          "pageViews": 300,
-          "visits": 220
+          "pageViews": 520,
+          "visits": 350
         }
       }
     ],
     "thisWeek": {
-      "pageViews": 17200,
-      "visits": 11080
+      "pageViews": 17420,
+      "visits": 11210
     },
     "lastWeek": {
       "pageViews": 2450,
@@ -227,14 +227,14 @@
           "visits": 0
         },
         "this": {
-          "pageViews": 50,
-          "visits": 10
+          "pageViews": 100,
+          "visits": 20
         }
       }
     ],
     "thisWeek": {
-      "pageViews": 7250,
-      "visits": 3810
+      "pageViews": 7300,
+      "visits": 3820
     },
     "lastWeek": {
       "pageViews": 0,
@@ -261,11 +261,11 @@
     {
       "name": "CSNL Module Picker",
       "host": "ucdcsnlmodulepicker.pages.dev",
-      "pageViews": 3160,
-      "visits": 1440,
+      "pageViews": 3170,
+      "visits": 1450,
       "thisWeek": {
-        "pageViews": 2910,
-        "visits": 1190
+        "pageViews": 2920,
+        "visits": 1200
       },
       "lastWeek": {
         "pageViews": 250,
@@ -276,11 +276,11 @@
     {
       "name": "Game Hours",
       "host": "gamehours.pages.dev",
-      "pageViews": 1390,
-      "visits": 1320,
+      "pageViews": 1480,
+      "visits": 1400,
       "thisWeek": {
-        "pageViews": 1390,
-        "visits": 1320
+        "pageViews": 1480,
+        "visits": 1400
       },
       "lastWeek": {
         "pageViews": 0,
@@ -291,11 +291,11 @@
     {
       "name": "Irish Visa Tracker",
       "host": "irishvisaupdatetracker.pages.dev",
-      "pageViews": 7250,
-      "visits": 3810,
+      "pageViews": 7300,
+      "visits": 3820,
       "thisWeek": {
-        "pageViews": 7250,
-        "visits": 3810
+        "pageViews": 7300,
+        "visits": 3820
       },
       "lastWeek": {
         "pageViews": 0,
@@ -306,11 +306,11 @@
     {
       "name": "Portfolio",
       "host": "parth-portfolio-wb.pages.dev",
-      "pageViews": 2480,
-      "visits": 1930,
+      "pageViews": 2550,
+      "visits": 1960,
       "thisWeek": {
-        "pageViews": 1800,
-        "visits": 1250
+        "pageViews": 1870,
+        "visits": 1280
       },
       "lastWeek": {
         "pageViews": 680,
@@ -349,5 +349,5 @@
       "hasData": true
     }
   ],
-  "window": "2026-12-27T07:00 Europe/Dublin"
+  "window": "2026-12-27T16:00 Europe/Dublin"
 }
