@@ -1,4 +1,4 @@
-/* Weekly traffic charts - this week against last week, weekday by weekday
+/* Week-on-week traffic chart - this week against last week, weekday by weekday
  * (Monday to Sunday UTC), in page views and visits, from the site's own
  * build-time data/traffic-weekly.json.
  *
@@ -12,24 +12,32 @@
  * Four bars per weekday: last week's page views and visits (lighter) then
  * this week's page views and visits (solid). The current week is part-day
  * until Sunday; weekdays after the latest data are marked "not yet" instead
- * of drawn as a real zero. Hover, tap and the arrow keys move one cursor and
- * print the same sentence in [data-weekly-read], with the change against last
- * week. The table of every weekday is a real <table> inside the figure's
- * <details>. Cloudflare's page-load data has no click count, so none is shown.
+ * of drawn as a real zero. A day part with no Cloudflare row (`lastHasData` or
+ * `thisHasData` false) is shown as "no data" in the read-out and the table,
+ * never as a zero bar. Hover, tap and the arrow keys move one cursor and print
+ * the same sentence in [data-weekly-read], with the change against last week.
+ * The table of every weekday is a real <table> inside the figure's <details>.
+ * Cloudflare's page-load data has no click count, so none is shown.
  *
  * A failed read says so in the card and shows no numbers: a missing file is
  * never turned into a zero.
  *
  * Loaded by script.js after the window load event, and only on a page that
  * has a [data-weekly-chart] figure, so it is not in the first paint's path.
+ *
+ * The pure helpers (spanText, rangeText, totalsOf, change, sentence,
+ * notesFor, freshnessText, niceScale, validSeries, validData) are exported
+ * under Node for tests; the browser runs init().
  */
-(function () {
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) { module.exports = api; return; }
+  if (typeof document !== 'undefined') api.init();
+})(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
   const NS = 'http://www.w3.org/2000/svg';
-  const charts = Array.from(document.querySelectorAll('[data-weekly-chart]'));
-  if (!charts.length) return;
-
   const SOURCE = '/data/traffic-weekly.json';
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -59,22 +67,23 @@
 
   function validWeekday(day) {
     return day && typeof day.weekday === 'string' && iso(day.lastDate) && iso(day.thisDate)
-      && typeof day.pending === 'boolean' && validPoint(day.last) && validPoint(day.this);
+      && typeof day.pending === 'boolean' && typeof day.lastHasData === 'boolean' && typeof day.thisHasData === 'boolean'
+      && validPoint(day.last) && validPoint(day.this);
   }
 
   function validSeries(series) {
-    return series && typeof series.name === 'string'
+    return !!(series && typeof series.name === 'string'
       && Array.isArray(series.weekdays) && series.weekdays.length === 7
       && series.weekdays.every(validWeekday)
-      && validPoint(series.thisWeek) && validPoint(series.lastWeek);
+      && validPoint(series.thisWeek) && validPoint(series.lastWeek));
   }
 
   function validData(data) {
-    return data && iso(data.updatedOn) && iso(data.from) && iso(data.to) && data.timeZone === 'UTC'
+    return !!(data && iso(data.updatedOn) && iso(data.from) && iso(data.to) && data.timeZone === 'UTC'
       && data.thisWeek && data.lastWeek && iso(data.thisWeek.start) && iso(data.thisWeek.end)
       && iso(data.lastWeek.start) && typeof data.thisWeek.partial === 'boolean'
       && typeof data.thisWeek.daysElapsed === 'number'
-      && validSeries(data.allSites) && validSeries(data.irishVisa);
+      && validSeries(data.allSites));
   }
 
   /* "14–20 December 2026", or across a month or year boundary. */
@@ -97,21 +106,42 @@
 
   const signed = (value) => (value > 0 ? `+${num(value)}` : `\u2212${num(Math.abs(value))}`);
 
-  /* The change against last week's same weekday. */
+  /* The change against last week's same weekday, or null when last week has
+     no data for that weekday to compare with. */
   function change(current, previous, label) {
+    if (previous == null) return null;
     const diff = current - previous;
     return diff === 0 ? `no change in ${label}` : `${signed(diff)} ${label} vs last week`;
   }
 
   function sentence(day, data) {
+    const lastText = day.lastHasData
+      ? `${num(day.last.pageViews)} page views and ${num(day.last.visits)} visits`
+      : 'no data from Cloudflare';
+    const lastLabel = `Last ${day.weekday} ${shortDay(day.lastDate)}: ${lastText}.`;
     if (day.pending) {
-      return `${day.weekday} ${shortDay(day.thisDate)}: not yet \u2014 the data runs to ${longDay(data.updatedOn)} UTC. ` +
-        `Last ${day.weekday} ${shortDay(day.lastDate)}: ${num(day.last.pageViews)} page views and ${num(day.last.visits)} visits.`;
+      return `${day.weekday} ${shortDay(day.thisDate)}: not yet \u2014 the data runs to ${longDay(data.updatedOn)} UTC. ${lastLabel}`;
+    }
+    if (!day.thisHasData) {
+      return `${day.weekday} ${shortDay(day.thisDate)}: no data from Cloudflare. ${lastLabel}`;
+    }
+    const own = `${num(day.this.pageViews)} page views and ${num(day.this.visits)} visits`;
+    if (!day.lastHasData) {
+      return `${day.weekday} ${shortDay(day.thisDate)}: ${own}. No last-week data for this weekday to compare with. ${lastLabel}`;
     }
     const pv = change(day.this.pageViews, day.last.pageViews, 'page views');
     const visits = change(day.this.visits, day.last.visits, 'visits');
-    return `${day.weekday} ${shortDay(day.thisDate)}: ${num(day.this.pageViews)} page views and ${num(day.this.visits)} visits ` +
-      `(${pv}; ${visits}). Last ${day.weekday} ${shortDay(day.lastDate)}: ${num(day.last.pageViews)} page views and ${num(day.last.visits)} visits.`;
+    return `${day.weekday} ${shortDay(day.thisDate)}: ${own} (${pv}; ${visits}). ${lastLabel}`;
+  }
+
+  /* Weekdays in either week with no Cloudflare row, by date. */
+  function missingDays(series) {
+    const out = [];
+    series.weekdays.forEach((day) => {
+      if (!day.lastHasData) out.push(`${shortDay(day.lastDate)} (last week)`);
+      if (!day.pending && !day.thisHasData) out.push(`${shortDay(day.thisDate)} (this week)`);
+    });
+    return out;
   }
 
   function notesFor(key, data, series) {
@@ -121,12 +151,16 @@
     } else {
       notes.push(`The current week is complete: Monday ${shortDay(data.thisWeek.start)} to Sunday ${longDay(data.thisWeek.end)} UTC.`);
     }
+    const missing = missingDays(series);
+    if (missing.length) {
+      notes.push(`Cloudflare returned no rows for ${missing.join(', ')}, so ${missing.length === 1 ? 'that day shows' : 'those days show'} no data, not zero.`);
+    }
     notes.push('Page views and visits are separate series and are never added together.');
     if (key === 'allSites') {
-      const missing = (data.sites || []).filter((site) => site && !site.hasData);
-      if (missing.length) {
-        const names = missing.map((site) => site.name).join(', ');
-        notes.push(`Cloudflare returned no rows for ${names} in these two weeks, so ${missing.length === 1 ? 'it has' : 'they have'} no figure in these charts.`);
+      const noSites = (data.sites || []).filter((site) => site && !site.hasData);
+      if (noSites.length) {
+        const names = noSites.map((site) => site.name).join(', ');
+        notes.push(`Cloudflare returned no rows for ${names} in these two weeks, so ${noSites.length === 1 ? 'it has' : 'they have'} no figure in this chart.`);
       }
     } else if (!series.hasData) {
       notes.push('Cloudflare returned no rows for Irish Visa Tracker in these two weeks, so no figures are shown.');
@@ -179,8 +213,12 @@
     const pad = { top: 24, right: 8, bottom: 30, left: 42 };
     const innerW = width - pad.left - pad.right;
     const innerH = height - pad.top - pad.bottom;
-    const values = days.flatMap((day) => [day.last.pageViews, day.last.visits, day.this.pageViews, day.this.visits]);
-    const scale = niceScale(Math.max(...values));
+    const values = [];
+    days.forEach((day) => {
+      if (day.lastHasData) values.push(day.last.pageViews, day.last.visits);
+      if (day.thisHasData && !day.pending) values.push(day.this.pageViews, day.this.visits);
+    });
+    const scale = niceScale(values.length ? Math.max(...values) : 0);
     const y = (value) => pad.top + innerH - (value / scale.max) * innerH;
     const slot = innerW / days.length;
     const midGap = Math.max(3, Math.min(6, slot * 0.08));
@@ -189,7 +227,7 @@
     const centre = (i) => pad.left + slot * (i + 0.5);
     const base = y(0);
 
-    const latest = days.filter((day) => !day.pending).slice(-1)[0] || days[0];
+    const latest = days.filter((day) => !day.pending && day.thisHasData).slice(-1)[0] || days[0];
     const summary = `${series.name}, this week against last week, Monday to Sunday UTC. ` +
       `This week (${spanText(data.thisWeek)}${data.thisWeek.partial ? `, ${data.thisWeek.daysElapsed} of 7 days so far` : ''}): ` +
       `${num(totals.thisWeek.pageViews)} page views and ${num(totals.thisWeek.visits)} visits. ` +
@@ -226,12 +264,15 @@
         height: Math.max(0, base - y(value)).toFixed(1),
         rx: 2,
       });
-      const pair = [
-        bar(lastPvX, day.last.pageViews, 'pv', true),
-        bar(lastVisitsX, day.last.visits, 'visits', true),
-        bar(thisPvX, day.this.pageViews, 'pv', false),
-        bar(thisVisitsX, day.this.visits, 'visits', false),
-      ];
+      const pair = [];
+      if (day.lastHasData) {
+        pair.push(bar(lastPvX, day.last.pageViews, 'pv', true));
+        pair.push(bar(lastVisitsX, day.last.visits, 'visits', true));
+      }
+      if (day.thisHasData && !day.pending) {
+        pair.push(bar(thisPvX, day.this.pageViews, 'pv', false));
+        pair.push(bar(thisVisitsX, day.this.visits, 'visits', false));
+      }
       bars.push(pair);
       pair.forEach((node) => svg.appendChild(node));
       svg.appendChild(svgEl('text', { class: 'tr-axis', x: c.toFixed(1), y: height - 10, 'text-anchor': 'middle' }, day.weekday));
@@ -251,7 +292,7 @@
     });
     svg.appendChild(hit);
 
-    const lastWithData = days.reduce((best, day, i) => (day.pending ? best : i), 0);
+    const lastWithData = days.reduce((best, day, i) => (!day.pending && day.thisHasData ? i : best), 0);
     let at = lastWithData;
 
     function show(index) {
@@ -344,7 +385,7 @@
     const old = details.querySelector('table');
     if (old) old.remove();
     const table = el('table', 'tr-table');
-    table.appendChild(el('caption', null, `${series.name}, weekday by weekday (UTC). Each cell shows last week \u2192 this week, and the change against last week.`));
+    table.appendChild(el('caption', null, `${series.name}, weekday by weekday (UTC). Each cell shows last week \u2192 this week, and the change against last week. A day with no Cloudflare row says no data, not zero.`));
     const head = document.createElement('thead');
     const headRow = document.createElement('tr');
     ['Weekday', 'Page views', 'Visits'].forEach((label) => headRow.appendChild(el('th', null, label)));
@@ -362,9 +403,17 @@
         : `${shortDay(day.lastDate)} \u2192 ${shortDay(day.thisDate)}`));
       row.appendChild(name);
       const cell = (last, here) => {
-        const td = el('td', null, day.pending ? `${num(last)} \u2192 not yet` : `${num(last)} \u2192 ${num(here)}`);
-        const diff = here - last;
-        td.appendChild(el('span', 'tr-delta', day.pending ? 'not yet' : (diff === 0 ? 'no change' : signed(diff))));
+        const td = el('td');
+        const lastText = day.lastHasData ? num(last) : 'no data';
+        const thisText = day.pending ? 'not yet' : (day.thisHasData ? num(here) : 'no data');
+        td.textContent = `${lastText} \u2192 ${thisText}`;
+        let delta = 'no data';
+        if (day.pending) delta = 'not yet';
+        else if (day.thisHasData && day.lastHasData) {
+          const diff = here - last;
+          delta = diff === 0 ? 'no change' : signed(diff);
+        } else if (day.thisHasData && !day.lastHasData) delta = 'no last-week data';
+        td.appendChild(el('span', 'tr-delta', delta));
         return td;
       };
       row.appendChild(cell(day.last.pageViews, day.this.pageViews));
@@ -376,6 +425,7 @@
   }
 
   function fail(key) {
+    const charts = Array.from(document.querySelectorAll('[data-weekly-chart]'));
     charts.filter((fig) => fig.getAttribute('data-weekly-chart') === key).forEach((fig) => {
       const plot = fig.querySelector('[data-weekly-plot]');
       const headline = fig.querySelector('[data-weekly-headline]');
@@ -422,55 +472,76 @@
     }
   }
 
-  fetch(SOURCE, { credentials: 'same-origin', cache: 'no-store' })
-    .then((res) => {
-      if (!res.ok) throw new Error(`${SOURCE} answered ${res.status}`);
-      return res.json();
-    })
-    .then((data) => {
-      const updated = document.querySelector('[data-weekly-updated]');
-      if (!validData(data)) {
+  function init() {
+    const charts = Array.from(document.querySelectorAll('[data-weekly-chart]'));
+    if (!charts.length) return;
+
+    fetch(SOURCE, { credentials: 'same-origin', cache: 'no-store' })
+      .then((res) => {
+        if (!res.ok) throw new Error(`${SOURCE} answered ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        const updated = document.querySelector('[data-weekly-updated]');
+        if (!validData(data)) {
+          if (updated) updated.textContent = ' Weekly traffic could not be loaded.';
+          charts.forEach((fig) => fail(fig.getAttribute('data-weekly-chart')));
+          return;
+        }
+        if (updated) updated.textContent = freshnessText(data);
+        for (const fig of charts) {
+          const key = fig.getAttribute('data-weekly-chart');
+          const series = data[key];
+          if (!validSeries(series)) {
+            fail(key);
+            continue;
+          }
+          fillHead(fig, key, data, series);
+          const totals = totalsOf(series);
+          if (!series.hasData || (totals.thisWeek.pageViews === 0 && totals.thisWeek.visits === 0
+            && totals.lastWeek.pageViews === 0 && totals.lastWeek.visits === 0)) {
+            const plot = fig.querySelector('[data-weekly-plot]');
+            const read = fig.querySelector('[data-weekly-read]');
+            const headline = fig.querySelector('[data-weekly-headline]');
+            if (plot) {
+              plot.classList.remove('skeleton');
+              plot.textContent = '';
+              plot.appendChild(el('p', 'traffic-loading', 'Cloudflare returned no page views or visits for this chart in these two weeks.'));
+            }
+            if (headline) {
+              headline.classList.remove('skeleton');
+              headline.textContent = 'No page views recorded';
+            }
+            if (read) read.textContent = '';
+            const note = fig.querySelector('[data-weekly-note]');
+            if (note) note.textContent = [note.textContent, 'No numbers are shown because Cloudflare returned none.'].filter(Boolean).join(' ');
+            fig.dataset.weeklyReady = '1';
+            continue;
+          }
+          fillTable(fig, data, series);
+          watch(fig, key, data);
+        }
+      })
+      .catch(() => {
+        const updated = document.querySelector('[data-weekly-updated]');
         if (updated) updated.textContent = ' Weekly traffic could not be loaded.';
         charts.forEach((fig) => fail(fig.getAttribute('data-weekly-chart')));
-        return;
-      }
-      if (updated) updated.textContent = freshnessText(data);
-      for (const fig of charts) {
-        const key = fig.getAttribute('data-weekly-chart');
-        const series = data[key];
-        if (!validSeries(series)) {
-          fail(key);
-          continue;
-        }
-        fillHead(fig, key, data, series);
-        const totals = totalsOf(series);
-        if (!series.hasData || (totals.thisWeek.pageViews === 0 && totals.thisWeek.visits === 0
-          && totals.lastWeek.pageViews === 0 && totals.lastWeek.visits === 0)) {
-          const plot = fig.querySelector('[data-weekly-plot]');
-          const read = fig.querySelector('[data-weekly-read]');
-          const headline = fig.querySelector('[data-weekly-headline]');
-          if (plot) {
-            plot.classList.remove('skeleton');
-            plot.textContent = '';
-            plot.appendChild(el('p', 'traffic-loading', 'Cloudflare returned no page views or visits for this chart in these two weeks.'));
-          }
-          if (headline) {
-            headline.classList.remove('skeleton');
-            headline.textContent = 'No page views recorded';
-          }
-          if (read) read.textContent = '';
-          const note = fig.querySelector('[data-weekly-note]');
-          if (note) note.textContent = [note.textContent, 'No numbers are shown because Cloudflare returned none.'].filter(Boolean).join(' ');
-          fig.dataset.weeklyReady = '1';
-          continue;
-        }
-        fillTable(fig, data, series);
-        watch(fig, key, data);
-      }
-    })
-    .catch(() => {
-      const updated = document.querySelector('[data-weekly-updated]');
-      if (updated) updated.textContent = ' Weekly traffic could not be loaded.';
-      charts.forEach((fig) => fail(fig.getAttribute('data-weekly-chart')));
-    });
-})();
+      });
+  }
+
+  return {
+    SOURCE,
+    spanText,
+    rangeText,
+    totalsOf,
+    change,
+    sentence,
+    missingDays,
+    notesFor,
+    freshnessText,
+    niceScale,
+    validSeries,
+    validData,
+    init,
+  };
+});

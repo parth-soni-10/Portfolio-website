@@ -311,7 +311,7 @@
 
 
 /* ── TRAFFIC CHARTS ───────────────────────────────── */
-/* The two traffic charts read one small JSON file written by a scheduled job.
+/* The day-on-day traffic chart reads one small JSON file written by a scheduled job.
    The drawing code loads after the load event, like the project charts, so
    it is not in the first paint's path. */
 (function () {
@@ -332,7 +332,7 @@
 
 
 /* ── WEEKLY TRAFFIC CHARTS ────────────────────────── */
-/* The two weekly charts read the static data/traffic-weekly.json file the
+/* The week-on-week traffic chart reads the static data/traffic-weekly.json file the
    same twice-a-day job writes beside data/traffic.json. The drawing code
    loads after the load event, like the daily charts, so it is not in the
    first paint's path. */

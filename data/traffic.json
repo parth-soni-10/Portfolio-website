@@ -8,42 +8,50 @@
       {
         "date": "2026-12-21",
         "pageViews": 1700,
-        "visits": 820
+        "visits": 820,
+        "hasData": true
       },
       {
         "date": "2026-12-22",
         "pageViews": 2280,
-        "visits": 820
+        "visits": 820,
+        "hasData": true
       },
       {
         "date": "2026-12-23",
         "pageViews": 3600,
-        "visits": 1380
+        "visits": 1380,
+        "hasData": true
       },
       {
         "date": "2026-12-24",
         "pageViews": 2710,
-        "visits": 1900
+        "visits": 1900,
+        "hasData": true
       },
       {
         "date": "2026-12-25",
         "pageViews": 4650,
-        "visits": 4220
+        "visits": 4220,
+        "hasData": true
       },
       {
         "date": "2026-12-26",
         "pageViews": 1960,
-        "visits": 1720
+        "visits": 1720,
+        "hasData": true
       },
       {
         "date": "2026-12-27",
         "pageViews": 740,
-        "visits": 490
+        "visits": 490,
+        "hasData": true
       },
       {
         "date": "2026-12-28",
         "pageViews": 220,
-        "visits": 100
+        "visits": 100,
+        "hasData": true
       }
     ],
     "totals": {
@@ -60,42 +68,50 @@
       {
         "date": "2026-12-21",
         "pageViews": 1020,
-        "visits": 250
+        "visits": 250,
+        "hasData": true
       },
       {
         "date": "2026-12-22",
         "pageViews": 1620,
-        "visits": 460
+        "visits": 460,
+        "hasData": true
       },
       {
         "date": "2026-12-23",
         "pageViews": 900,
-        "visits": 340
+        "visits": 340,
+        "hasData": true
       },
       {
         "date": "2026-12-24",
         "pageViews": 1280,
-        "visits": 650
+        "visits": 650,
+        "hasData": true
       },
       {
         "date": "2026-12-25",
         "pageViews": 2240,
-        "visits": 2050
+        "visits": 2050,
+        "hasData": true
       },
       {
         "date": "2026-12-26",
         "pageViews": 140,
-        "visits": 50
+        "visits": 50,
+        "hasData": true
       },
       {
         "date": "2026-12-27",
         "pageViews": 230,
-        "visits": 90
+        "visits": 90,
+        "hasData": true
       },
       {
         "date": "2026-12-28",
         "pageViews": 170,
-        "visits": 70
+        "visits": 70,
+        "hasData": true
       }
     ],
     "totals": {

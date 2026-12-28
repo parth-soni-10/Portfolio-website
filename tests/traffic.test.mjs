@@ -74,10 +74,10 @@ test("traffic: buildTraffic sums every site per day and the Irish Visa tag alone
   assert.equal(built.from, "2026-12-15");
   assert.equal(built.to, "2026-12-22");
   assert.deepEqual(built.allSites.days.map((day) => day.date), DAYS);
-  assert.deepEqual(built.allSites.days[0], { date: "2026-12-15", pageViews: 10, visits: 8 });
-  assert.deepEqual(built.allSites.days[6], { date: "2026-12-21", pageViews: 100, visits: 50 });
-  assert.deepEqual(built.allSites.days[7], { date: "2026-12-22", pageViews: 205, visits: 120 });
-  assert.deepEqual(built.allSites.days[5], { date: "2026-12-20", pageViews: 0, visits: 0 }, "a day with no row is a real zero");
+  assert.deepEqual(built.allSites.days[0], { date: "2026-12-15", pageViews: 10, visits: 8, hasData: true });
+  assert.deepEqual(built.allSites.days[6], { date: "2026-12-21", pageViews: 100, visits: 50, hasData: true });
+  assert.deepEqual(built.allSites.days[7], { date: "2026-12-22", pageViews: 205, visits: 120, hasData: true });
+  assert.deepEqual(built.allSites.days[5], { date: "2026-12-20", pageViews: 0, visits: 0, hasData: false }, "a day with no row is marked no data, not a real zero");
   assert.deepEqual(built.allSites.totals, sums(built.allSites.days));
   assert.deepEqual(built.allSites.totals, { pageViews: 315, visits: 178 });
 
@@ -85,9 +85,9 @@ test("traffic: buildTraffic sums every site per day and the Irish Visa tag alone
   assert.equal(built.irishVisa.name, "Irish Visa Tracker");
   assert.equal(built.irishVisa.host, IRISH_VISA_HOST);
   assert.equal(built.irishVisa.hasData, true);
-  assert.deepEqual(built.irishVisa.days[6], { date: "2026-12-21", pageViews: 100, visits: 50 });
-  assert.deepEqual(built.irishVisa.days[7], { date: "2026-12-22", pageViews: 200, visits: 120 });
-  assert.deepEqual(built.irishVisa.days[0], { date: "2026-12-15", pageViews: 0, visits: 0 });
+  assert.deepEqual(built.irishVisa.days[6], { date: "2026-12-21", pageViews: 100, visits: 50, hasData: true });
+  assert.deepEqual(built.irishVisa.days[7], { date: "2026-12-22", pageViews: 200, visits: 120, hasData: true });
+  assert.deepEqual(built.irishVisa.days[0], { date: "2026-12-15", pageViews: 0, visits: 0, hasData: false }, "the tracker had no row on the 15th, so it is no data");
   assert.deepEqual(built.irishVisa.totals, { pageViews: 300, visits: 170 });
 
   assert.equal(built.allSites.sitesWithData, 2);
@@ -96,6 +96,44 @@ test("traffic: buildTraffic sums every site per day and the Irish Visa tag alone
   assert.deepEqual(gameHours, { name: "Game Hours", host: "gamehours.pages.dev", pageViews: 0, visits: 0, hasData: false });
   assert.equal(built.sites.find((site) => site.name === "Irish Visa Tracker").pageViews, 300);
   assert.ok(!JSON.stringify(built).includes("siteTag"), "the file carries no tags or tokens");
+});
+
+test("traffic: a day with no Cloudflare row carries hasData false, never a zero figure", () => {
+  // Rows on the 15th and 22nd only: the six days between them have no row.
+  const sparse = [
+    { dimensions: { date: "2026-12-15", siteTag: PORTFOLIO }, count: 10, sum: { visits: 8 } },
+    { dimensions: { date: "2026-12-22", siteTag: IRISH }, count: 200, sum: { visits: 120 } },
+  ];
+  const built = buildTraffic({ today: "2026-12-22", sites, rows: sparse });
+  const all = built.allSites.days;
+  assert.deepEqual(all.map((day) => day.hasData), [true, false, false, false, false, false, false, true]);
+  for (const day of all.filter((d) => !d.hasData)) {
+    assert.deepEqual(day, { date: day.date, pageViews: 0, visits: 0, hasData: false }, `${day.date}: no row is flagged no data`);
+  }
+  assert.deepEqual(built.allSites.totals, { pageViews: 210, visits: 128 }, "totals count only the days received");
+  const iv = built.irishVisa.days;
+  assert.deepEqual(iv.map((day) => day.hasData), [false, false, false, false, false, false, false, true], "a Portfolio row does not give the tracker data");
+  assert.deepEqual(built.irishVisa.totals, { pageViews: 200, visits: 120 });
+});
+
+test("traffic: an empty read and a single-day window keep the shape and mark no data", () => {
+  const empty = buildTraffic({ today: "2026-12-22", sites, rows: [] });
+  assert.equal(empty.allSites.days.length, 8, "an empty read still lists the eight dates");
+  assert.ok(empty.allSites.days.every((day) => day.hasData === false), "every day is no data");
+  assert.deepEqual(empty.allSites.totals, { pageViews: 0, visits: 0 });
+  assert.equal(empty.irishVisa.hasData, false);
+
+  // A single day of rows: one real day and seven no-data days.
+  const one = buildTraffic({
+    today: "2026-12-22", sites,
+    rows: [{ dimensions: { date: "2026-12-22", siteTag: PORTFOLIO }, count: 3, sum: { visits: 2 } }],
+  });
+  assert.deepEqual(one.allSites.days.map((day) => day.hasData), [false, false, false, false, false, false, false, true]);
+  assert.deepEqual(one.allSites.days[7], { date: "2026-12-22", pageViews: 3, visits: 2, hasData: true });
+  assert.deepEqual(one.allSites.totals, { pageViews: 3, visits: 2 });
+  assert.equal(one.irishVisa.days[7].hasData, false, "the tracker had no row that day");
+  assert.equal(one.allSites.sitesWithData, 1, "only Portfolio had rows");
+  assert.deepEqual(one.allSites.sitesWithoutData.map((site) => site.name).sort(), ["Game Hours", "Irish Visa Tracker"]);
 });
 
 test("traffic: a list without the Irish Visa site, or a bad row, refuses instead of guessing", () => {
@@ -218,12 +256,18 @@ test("data/traffic.json is a small real-data file the charts can read", () => {
     assert.equal(series.days.length, WINDOW_DAYS, `${key}: eight days`);
     assert.deepEqual(series.days.map((day) => day.date), windowDays(data.updatedOn), `${key}: the eight dates in order`);
     for (const day of series.days) {
-      assert.deepEqual(Object.keys(day).sort(), ["date", "pageViews", "visits"], `${key} ${day.date}: only the fields the data has`);
+      assert.deepEqual(Object.keys(day).sort(), ["date", "hasData", "pageViews", "visits"], `${key} ${day.date}: only the fields the data has`);
+      assert.equal(typeof day.hasData, "boolean", `${key} ${day.date}: hasData is a boolean`);
       for (const field of ["pageViews", "visits"]) {
         assert.equal(typeof day[field], "number", `${key} ${day.date}: ${field} is a number`);
         assert.ok(Number.isFinite(day[field]) && day[field] >= 0, `${key} ${day.date}: ${field} is finite and not negative`);
       }
+      if (!day.hasData) {
+        assert.equal(day.pageViews, 0, `${key} ${day.date}: no row carries no page views`);
+        assert.equal(day.visits, 0, `${key} ${day.date}: no row carries no visits`);
+      }
     }
+    assert.ok(series.days.some((day) => day.hasData), `${key}: the committed file has real days`);
     assert.deepEqual(series.totals, sums(series.days), `${key}: totals are the day sums`);
   }
 
@@ -248,8 +292,13 @@ test("the home page reads only the static traffic file and never calls Cloudflar
   const chart = read("traffic-chart.js");
 
   assert.match(home, /data-traffic-chart="allSites"/);
-  assert.match(home, /data-traffic-chart="irishVisa"/);
-  assert.ok(home.includes("Traffic, day by day"));
+  assert.ok(!home.includes("data-traffic-chart=\"irishVisa\""), "the second day chart is removed");
+  assert.equal((home.match(/data-traffic-chart="/g) || []).length, 1, "one day-on-day chart");
+  assert.ok(home.includes("Traffic, day on day"));
+  assert.ok(home.includes("Each day against the day before"));
+  assert.ok(home.includes("shown as no data, not zero"), "the page says a day with no data is no data, not zero");
+  assert.ok(home.includes("All sites, day on day"));
+  assert.ok(home.includes("Day before (lighter)"), "the legend names the lighter bars");
   assert.ok(home.includes("data/traffic.json"), "the source line names the file");
   assert.ok(home.includes("fetched twice a day"), "the source line says the file is refreshed twice a day");
   assert.ok(home.includes("07:00-09:00 and 16:00-18:00 Dublin time"), "the source line names both windows in Dublin time");
@@ -257,8 +306,13 @@ test("the home page reads only the static traffic file and never calls Cloudflar
   assert.ok(!home.includes("fetched once a day"), "the source line no longer promises one refresh a day");
   assert.ok(!home.includes("08:00 Dublin time"), "the source line no longer promises an 08:00 refresh");
   assert.ok(home.includes("no click count"), "the page says plainly that Cloudflare has no clicks");
-  assert.match(chart, /vs yesterday/, "the chart shows the change from the previous day");
+  assert.match(chart, /hasData/, "the chart reads the per-day hasData flag");
+  assert.match(chart, /no data/, "a day with no row is shown as no data");
+  assert.match(chart, /not zero/, "the note says a missing day is not zero");
+  assert.match(chart, /No earlier day in this data/, "the first day says it has no earlier day");
+  assert.match(chart, /vs \$\{prevLabel/, "the chart shows the change against the real date of the day before");
   assert.match(chart, /tr-delta/, "the table shows the change from the previous day");
+  assert.ok(!chart.includes("show zero"), "the chart no longer turns a missing day into zero");
   assert.match(script, /script\.src = '\/traffic-chart\.js'/);
   assert.match(script, /window\.addEventListener\('load', idle\)/);
   assert.match(chart, /fetch\(SOURCE, \{ credentials: 'same-origin', cache: 'no-store' \}\)/);
