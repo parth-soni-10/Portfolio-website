@@ -81,19 +81,23 @@ test("weekly: weekday bucketing crosses the week and year boundary, and one site
   assert.deepEqual(wd.map((day) => day.weekday), WEEKDAYS);
   assert.deepEqual(wd[0], {
     weekday: "Mon", lastDate: "2026-12-21", thisDate: "2026-12-28", pending: false,
+    lastHasData: false, thisHasData: true,
     last: { pageViews: 0, visits: 0 }, this: { pageViews: 25, visits: 15 },
-  }, "Monday the 28th is this week, not last week");
+  }, "Monday the 28th is this week, not last week; no row on the 21st means no data");
   assert.deepEqual(wd[3], {
     weekday: "Thu", lastDate: "2026-12-24", thisDate: "2026-12-31", pending: false,
+    lastHasData: false, thisHasData: true,
     last: { pageViews: 0, visits: 0 }, this: { pageViews: 7, visits: 2 },
   }, "31 December belongs to the week that starts on 28 December");
   assert.deepEqual(wd[4].this, { pageViews: 30, visits: 3 });
   assert.deepEqual(wd[5], {
     weekday: "Sat", lastDate: "2026-12-26", thisDate: "2027-01-02", pending: true,
+    lastHasData: false, thisHasData: false,
     last: { pageViews: 0, visits: 0 }, this: { pageViews: 0, visits: 0 },
   }, "a weekday that has not happened yet is pending, not a past zero");
   assert.deepEqual(wd[6], {
     weekday: "Sun", lastDate: "2026-12-27", thisDate: "2027-01-03", pending: true,
+    lastHasData: true, thisHasData: false,
     last: { pageViews: 10, visits: 5 }, this: { pageViews: 0, visits: 0 },
   }, "Sunday the 27th is last week's Sunday");
   assert.deepEqual(built.allSites.thisWeek, { pageViews: 62, visits: 20 });
@@ -118,7 +122,7 @@ test("weekly: weekday bucketing crosses the week and year boundary, and one site
   assert.ok(!JSON.stringify(built).includes("siteTag"), "the file carries no tags or tokens");
 });
 
-test("weekly: a partial current week sums only the days received, and missing days are real zeros", () => {
+test("weekly: a partial current week sums only the days received, and missing days are marked no data", () => {
   // Wednesday 23 December 2026: Monday to Wednesday received, Thursday to Sunday pending.
   const rows = [
     { dimensions: { date: "2026-12-21", siteTag: IRISH }, count: 100, sum: { visits: 40 } },
@@ -136,6 +140,8 @@ test("weekly: a partial current week sums only the days received, and missing da
     { pageViews: 0, visits: 0 },
   ], "last week had no rows at all, so every day is a real zero");
   assert.deepEqual(built.allSites.weekdays.map((day) => day.this.pageViews), [100, 20, 30, 0, 0, 0, 0]);
+  assert.deepEqual(built.allSites.weekdays.map((day) => day.thisHasData), [true, true, true, false, false, false, false], "days with no row and pending days are not given data");
+  assert.deepEqual(built.allSites.weekdays.map((day) => day.lastHasData), [false, false, false, false, false, false, false], "last week had no rows at all");
   assert.deepEqual(built.allSites.thisWeek, { pageViews: 150, visits: 52 });
   assert.deepEqual(built.allSites.lastWeek, { pageViews: 0, visits: 0 });
 
@@ -159,15 +165,28 @@ test("weekly: a partial current week sums only the days received, and missing da
   assert.equal(built.sites.find((site) => site.name === "Game Hours").hasData, false);
 });
 
-test("weekly: an empty read is all real zeros and names every site as having no data", () => {
+test("weekly: an empty read and a single-day week keep the shape and mark no data", () => {
   const built = buildWeeklyTraffic({ today: "2026-12-23", sites, rows: [] });
   assert.equal(built.allSites.weekdays.length, 7);
   assert.deepEqual(built.allSites.thisWeek, { pageViews: 0, visits: 0 });
   assert.deepEqual(built.allSites.lastWeek, { pageViews: 0, visits: 0 });
+  assert.ok(built.allSites.weekdays.every((day) => day.lastHasData === false && day.thisHasData === false), "an empty read gives no day data, not a zero figure");
   assert.equal(built.allSites.hasData, false);
   assert.equal(built.irishVisa.hasData, false);
   assert.equal(built.allSites.sitesWithoutData.length, 3);
   assert.equal(built.allSites.sitesWithData, 0);
+
+  // A Monday: one day into the week, one row on that day, the other six pending.
+  const one = buildWeeklyTraffic({
+    today: "2026-12-21", sites,
+    rows: [{ dimensions: { date: "2026-12-21", siteTag: IRISH }, count: 40, sum: { visits: 9 } }],
+  });
+  assert.deepEqual(one.thisWeek, { start: "2026-12-21", end: "2026-12-27", partial: true, daysElapsed: 1 });
+  assert.deepEqual(one.allSites.weekdays.map((day) => day.pending), [false, true, true, true, true, true, true]);
+  assert.deepEqual(one.allSites.weekdays.map((day) => day.thisHasData), [true, false, false, false, false, false, false]);
+  assert.equal(one.allSites.weekdays[0].lastHasData, false, "the previous Monday had no row");
+  assert.deepEqual(one.allSites.weekdays[0].this, { pageViews: 40, visits: 9 });
+  assert.deepEqual(one.allSites.thisWeek, { pageViews: 40, visits: 9 });
 });
 
 test("weekly: a list without the Irish Visa site, or a bad row, refuses instead of guessing", () => {
@@ -240,11 +259,18 @@ test("data/traffic-weekly.json is a small real-data file the weekly charts can r
     const sumThis = { pageViews: 0, visits: 0 };
     const sumLast = { pageViews: 0, visits: 0 };
     series.weekdays.forEach((day, i) => {
-      assert.deepEqual(Object.keys(day).sort(), ["last", "lastDate", "pending", "this", "thisDate", "weekday"], `${key} ${day.weekday}: only the fields the data has`);
+      assert.deepEqual(Object.keys(day).sort(), ["last", "lastDate", "lastHasData", "pending", "this", "thisDate", "thisHasData", "weekday"], `${key} ${day.weekday}: only the fields the data has`);
       assert.equal(day.lastDate, addDays(lastMonday, i));
       assert.equal(day.thisDate, addDays(thisMonday, i));
       assert.equal(day.pending, day.thisDate > data.updatedOn, `${key} ${day.weekday}: pending only after the data date`);
-      if (day.pending) assert.deepEqual(day.this, { pageViews: 0, visits: 0 }, `${key} ${day.weekday}: a pending day carries zeros, not a guess`);
+      assert.equal(typeof day.lastHasData, "boolean", `${key} ${day.weekday}: lastHasData is a boolean`);
+      assert.equal(typeof day.thisHasData, "boolean", `${key} ${day.weekday}: thisHasData is a boolean`);
+      if (!day.lastHasData) assert.deepEqual(day.last, { pageViews: 0, visits: 0 }, `${key} ${day.weekday}: a day with no row has no figure`);
+      if (!day.thisHasData) assert.deepEqual(day.this, { pageViews: 0, visits: 0 }, `${key} ${day.weekday}: a day with no row or a pending day has no figure`);
+      if (day.pending) {
+        assert.deepEqual(day.this, { pageViews: 0, visits: 0 }, `${key} ${day.weekday}: a pending day carries zeros, not a guess`);
+        assert.equal(day.thisHasData, false, `${key} ${day.weekday}: a pending day has no data yet`);
+      }
       for (const part of ["last", "this"]) {
         for (const field of ["pageViews", "visits"]) {
           const value = day[part][field];
@@ -283,11 +309,13 @@ test("the weekly charts read only the static weekly file and never call Cloudfla
   const css = read("style.css");
 
   assert.match(home, /data-weekly-chart="allSites"/);
-  assert.match(home, /data-weekly-chart="irishVisa"/);
-  assert.equal((home.match(/data-weekly-chart="/g) || []).length, 2, "two weekly charts");
-  assert.equal((home.match(/<summary>Table of every weekday<\/summary>/g) || []).length, 2, "each chart keeps a table of every weekday");
+  assert.ok(!home.includes("data-weekly-chart=\"irishVisa\""), "the second weekly chart is removed");
+  assert.equal((home.match(/data-weekly-chart="/g) || []).length, 1, "one weekly chart");
+  assert.equal((home.match(/<summary>Table of every weekday<\/summary>/g) || []).length, 1, "the chart keeps a table of every weekday");
   assert.ok(home.includes("Traffic, week on week"));
   assert.ok(home.includes("This week against last week, weekday by weekday (Monday to Sunday, UTC)"));
+  assert.ok(home.includes("for every site in my Cloudflare Web Analytics account combined"));
+  assert.ok(!home.includes("Irish Visa Tracker alone"), "the Irish Visa Tracker-only chart is gone");
   assert.ok(home.includes("The figures are not added together"));
   assert.ok(home.includes("The current week is part-day until Sunday"), "the page says the current week is part-day");
   assert.ok(home.includes("data/traffic-weekly.json"), "the source line names the file");
@@ -301,6 +329,10 @@ test("the weekly charts read only the static weekly file and never call Cloudfla
   assert.match(chart, /vs last week/, "the chart shows the change against last week");
   assert.match(chart, /tr-delta/, "the table shows the change against last week");
   assert.match(chart, /not yet/, "a weekday that has not happened yet says so");
+  assert.match(chart, /lastHasData/, "the chart reads whether last week has a row for the weekday");
+  assert.match(chart, /thisHasData/, "the chart reads whether this week has a row for the weekday");
+  assert.match(chart, /no data/, "a day with no row is shown as no data");
+  assert.match(chart, /not zero/, "the note says a missing day is not zero");
   assert.match(chart, /Last updated/);
   assert.match(chart, /thisWeek\.partial/);
   assert.match(chart, /daysElapsed/);

@@ -470,14 +470,14 @@ async function main() {
       `${calMs} ms: ${calendar.cells} cells (${calendar.shaded} shaded), ${calendar.months} month labels`,
     );
 
-    /* 7a. The two daily traffic charts read the site's own traffic file,
-       draw both series, show each day's change against the previous day and
-       keep every value in a table. No request may go to the Cloudflare API
-       from the browser. */
+    /* 7a. The one day-on-day traffic chart reads the site's own traffic file,
+       draws each day against the day before, shows the change against that
+       day and keeps every value in a table. No request may go to the
+       Cloudflare API from the browser. */
     await evaluate("document.getElementById('traffic').scrollIntoView({ block: 'start' })");
     const trafficMs = await waitFor(
-      "(() => { const c = document.querySelectorAll('[data-traffic-chart]'); return c.length === 2 && [...c].every(f => f.dataset.trafficReady === '1'); })()",
-      'the traffic charts to draw',
+      "(() => { const c = document.querySelectorAll('[data-traffic-chart]'); return c.length === 1 && [...c].every(f => f.dataset.trafficReady === '1'); })()",
+      'the day-on-day traffic chart to draw',
     );
     const traffic = await evaluate(`(async () => {
       const cards = [...document.querySelectorAll('[data-traffic-chart]')];
@@ -497,14 +497,38 @@ async function main() {
       };
     })()`);
     record(
-      'traffic charts draw from the static JSON',
-      traffic.cards === 2 && traffic.bars.every((n) => n >= 16) && traffic.rows.every((n) => n === traffic.allDays)
+      'traffic chart draws from the static JSON',
+      traffic.cards === 1 && traffic.bars.every((n) => n >= traffic.allDays * 2) && traffic.rows.every((n) => n === traffic.allDays)
         && traffic.deltas.every((n) => n === traffic.allDays * 2) && traffic.headers.every((h) => !/click/i.test(h))
         && traffic.headline.includes(traffic.allPv) && /page views/.test(traffic.reads[0]) && /visits/.test(traffic.reads[0])
-        && /vs yesterday|no change/.test(traffic.reads[0])
-        && /page views/.test(traffic.reads[1]) && /visits/.test(traffic.reads[1])
-        && /vs yesterday|no change/.test(traffic.reads[1]) && traffic.external.length === 0,
+        && /vs [A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2}|no change|no data/.test(traffic.reads[0])
+        && traffic.external.length === 0,
       `${trafficMs} ms: bars ${traffic.bars.join('/')}, tables ${traffic.rows.join('/')} rows, change cells ${traffic.deltas.join('/')}, headline \"${traffic.headline.trim()}\", Cloudflare API calls=${traffic.external.length}`,
+    );
+
+    /* 7a-bis. The one week-on-week traffic chart draws the all-sites figure
+       from its own static file, with one bar set per weekday. */
+    const weeklyMs = await waitFor(
+      "(() => { const c = document.querySelectorAll('[data-weekly-chart]'); return c.length === 1 && [...c].every(f => f.dataset.weeklyReady === '1'); })()",
+      'the week-on-week traffic chart to draw',
+    );
+    const weekly = await evaluate(`(() => {
+      const cards = [...document.querySelectorAll('[data-weekly-chart]')];
+      return {
+        cards: cards.length,
+        bars: cards.map(f => f.querySelectorAll('.tr-bar').length),
+        rows: cards.map(f => f.querySelectorAll('.tr-table tbody tr').length),
+        title: (cards[0].querySelector('.traffic-title') || {}).textContent || '',
+        range: (cards[0].querySelector('[data-weekly-range]') || {}).textContent || '',
+        read: (cards[0].querySelector('[data-weekly-read]') || {}).textContent || '',
+      };
+    })()`);
+    record(
+      'week-on-week chart draws from the static JSON',
+      weekly.cards === 1 && weekly.bars.every((n) => n >= 7) && weekly.rows.every((n) => n === 7)
+        && /All sites, this week vs last week/.test(weekly.title) && /Last week .* This week /.test(weekly.range)
+        && /page views/.test(weekly.read) && /visits/.test(weekly.read),
+      `${weeklyMs} ms: bars ${weekly.bars.join('/')}, tables ${weekly.rows.join('/')} rows, title \"${weekly.title.trim()}\", range \"${weekly.range.trim()}\"`,
     );
 
     /* 7b. The traffic table sorts by any heading from the keyboard: a real

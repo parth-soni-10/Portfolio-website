@@ -1304,39 +1304,27 @@
         </li>
       </ul>
 
-      <!-- Two daily traffic charts from Cloudflare Web Analytics. The data is
-           fetched and validated by tools/refresh-traffic.mjs into
+      <!-- One day-on-day traffic chart from Cloudflare Web Analytics. The data
+           is fetched and validated by tools/refresh-traffic.mjs into
            data/traffic.json and refreshed by a scheduled workflow; the page
            reads only that same-origin file, so no token reaches the browser.
-           traffic-chart.js draws both figures after the load event. -->
+           traffic-chart.js draws the figure after the load event. -->
       <div class="traffic" id="traffic" aria-labelledby="trafficHeading">
         <div class="traffic-head">
           <div>
-            <h3 class="traffic-h3" id="trafficHeading">Traffic, day by day</h3>
-            <p class="traffic-intro">Page views and visits for every site in my Cloudflare Web Analytics account, day by day. Page views count every page load; visits count page views that start from another site or a direct link. There is no click count, because the page-load data has none.</p>
+            <h3 class="traffic-h3" id="trafficHeading">Traffic, day on day</h3>
+            <p class="traffic-intro">Each day against the day before, in page views and visits, for every site in my Cloudflare Web Analytics account. Page views count every page load; visits count page views that start from another site or a direct link. There is no click count, because the page-load data has none. A day with no data from Cloudflare is shown as no data, not zero.</p>
           </div>
           <ul class="traffic-legend" aria-label="Chart colours">
             <li><span class="traffic-key traffic-key-pv" aria-hidden="true"></span>Page views</li>
             <li><span class="traffic-key traffic-key-visits" aria-hidden="true"></span>Visits</li>
+            <li><span class="traffic-key traffic-key-last" aria-hidden="true"></span>Day before (lighter)</li>
           </ul>
         </div>
         <div class="traffic-grid">
           <figure class="traffic-card" data-traffic-chart="allSites">
             <figcaption class="traffic-cap">
-              <span class="traffic-title">All sites, day by day</span>
-              <span class="traffic-range" data-traffic-range></span>
-            </figcaption>
-            <p class="traffic-headline skeleton" data-traffic-headline><span class="sr-only">Loading traffic</span></p>
-            <div class="traffic-plot skeleton" data-traffic-plot></div>
-            <p class="traffic-read" data-traffic-read aria-live="polite"></p>
-            <p class="traffic-note" data-traffic-note></p>
-            <details class="traffic-details" data-traffic-details>
-              <summary>Table of every day</summary>
-            </details>
-          </figure>
-          <figure class="traffic-card" data-traffic-chart="irishVisa">
-            <figcaption class="traffic-cap">
-              <span class="traffic-title">Irish Visa Tracker, day by day</span>
+              <span class="traffic-title">All sites, day on day</span>
               <span class="traffic-range" data-traffic-range></span>
             </figcaption>
             <p class="traffic-headline skeleton" data-traffic-headline><span class="sr-only">Loading traffic</span></p>
@@ -1348,20 +1336,20 @@
             </details>
           </figure>
         </div>
-        <p class="traffic-source">Source: Cloudflare Web Analytics, account-level page loads, fetched twice a day in two windows (07:00-09:00 and 16:00-18:00 Dublin time) by a scheduled job. The job checks that <code>data/traffic.json</code> has the current window's stamp, then updates it. The browser reads only that file.<span data-traffic-updated></span></p>
+        <p class="traffic-source">Source: Cloudflare Web Analytics, account-level page loads, fetched twice a day in two windows (07:00-09:00 and 16:00-18:00 Dublin time) by a scheduled job. Days are UTC days; page views and visits are shown separately. The job checks that <code>data/traffic.json</code> has the current window's stamp, then updates it. The browser reads only that file.<span data-traffic-updated></span></p>
 
-        <!-- Two week-on-week traffic charts from Cloudflare Web Analytics,
+        <!-- One week-on-week traffic chart from Cloudflare Web Analytics,
              this week against last week by weekday (Monday to Sunday, UTC).
              The data is fetched and validated by tools/refresh-traffic.mjs
              into data/traffic-weekly.json in the same twice-a-day job as
              data/traffic.json; the page reads only that same-origin file, so
-             no token reaches the browser. weekly-chart.js draws both figures
+             no token reaches the browser. weekly-chart.js draws the figure
              after the load event. -->
         <div class="traffic-weekly" id="traffic-weekly">
           <div class="traffic-head">
             <div>
               <h3 class="traffic-h3" id="weeklyHeading">Traffic, week on week</h3>
-              <p class="traffic-intro">This week against last week, weekday by weekday (Monday to Sunday, UTC), in page views and visits. All sites in my Cloudflare Web Analytics account combined, and Irish Visa Tracker alone. Page views count every page load; visits count page views that start from another site or a direct link. The figures are not added together. The current week is part-day until Sunday: it covers only the days received so far.</p>
+              <p class="traffic-intro">This week against last week, weekday by weekday (Monday to Sunday, UTC), in page views and visits, for every site in my Cloudflare Web Analytics account combined. Page views count every page load; visits count page views that start from another site or a direct link. The figures are not added together. The current week is part-day until Sunday: it covers only the days received so far.</p>
             </div>
             <ul class="traffic-legend" aria-label="Chart colours">
               <li><span class="traffic-key traffic-key-pv" aria-hidden="true"></span>Page views</li>
@@ -1373,19 +1361,6 @@
             <figure class="traffic-card" data-weekly-chart="allSites">
               <figcaption class="traffic-cap">
                 <span class="traffic-title">All sites, this week vs last week</span>
-                <span class="traffic-range" data-weekly-range></span>
-              </figcaption>
-              <p class="traffic-headline skeleton" data-weekly-headline><span class="sr-only">Loading traffic</span></p>
-              <div class="traffic-plot skeleton" data-weekly-plot></div>
-              <p class="traffic-read" data-weekly-read aria-live="polite"></p>
-              <p class="traffic-note" data-weekly-note></p>
-              <details class="traffic-details" data-weekly-details>
-                <summary>Table of every weekday</summary>
-              </details>
-            </figure>
-            <figure class="traffic-card" data-weekly-chart="irishVisa">
-              <figcaption class="traffic-cap">
-                <span class="traffic-title">Irish Visa Tracker, this week vs last week</span>
                 <span class="traffic-range" data-weekly-range></span>
               </figcaption>
               <p class="traffic-headline skeleton" data-weekly-headline><span class="sr-only">Loading traffic</span></p>

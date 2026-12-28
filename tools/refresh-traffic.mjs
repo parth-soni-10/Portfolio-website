@@ -8,9 +8,12 @@
  * API: the RUM page-load dataset (`rumPageloadEventsAdaptiveGroups`) grouped
  * by day and site tag. One pull writes both files:
  *
- *   data/traffic.json         last seven full UTC days plus today, day by day
+ *   data/traffic.json         last seven full UTC days plus today, day by day,
+ *                             each day marked with whether Cloudflare returned
+ *                             a row for it (so the page shows no data, not zero)
  *   data/traffic-weekly.json  this week against last week, weekday by weekday
- *                             (Monday to Sunday UTC), all sites and Irish Visa
+ *                             (Monday to Sunday UTC), all sites and Irish Visa,
+ *                             each day marked the same way
  *
  * The site tags come from the RUM site list endpoint on every run - none is
  * typed here. The home page only reads the two static files; the API token
@@ -255,9 +258,10 @@ function totals(days) {
 
 /**
  * Shape the RUM rows into the small file the page reads. Pure: the same inputs
- * always make the same object. Every missing day is a real zero (Cloudflare
- * returned no row for it), and a site with no rows at all is named in
- * `sitesWithoutData` instead of being given a made-up figure.
+ * always make the same object. A day with no Cloudflare row keeps zero values
+ * and `hasData: false`, so the page shows "no data" for it, never a zero bar.
+ * A site with no rows at all is named in `sitesWithoutData` instead of being
+ * given a made-up figure.
  */
 /** Validate the RUM site list once for both builders. */
 function validateSites(sites) {
@@ -282,8 +286,8 @@ export function buildTraffic({ today, sites, rows }) {
   const dayKeys = new Set(days);
   const { list, irish } = validateSites(sites);
 
-  const byDay = new Map(days.map((date) => [date, { date, pageViews: 0, visits: 0 }]));
-  const ivByDay = new Map(days.map((date) => [date, { date, pageViews: 0, visits: 0 }]));
+  const byDay = new Map(days.map((date) => [date, { date, pageViews: 0, visits: 0, hasData: false }]));
+  const ivByDay = new Map(days.map((date) => [date, { date, pageViews: 0, visits: 0, hasData: false }]));
   const bySite = new Map(list.map((site) => [site.siteTag, { ...site, pageViews: 0, visits: 0, hasData: false }]));
 
   if (!Array.isArray(rows)) throw new Error('the GraphQL answer carried no rows');
@@ -299,6 +303,7 @@ export function buildTraffic({ today, sites, rows }) {
     const day = byDay.get(date);
     day.pageViews += pageViews;
     day.visits += visits;
+    day.hasData = true;
     site.pageViews += pageViews;
     site.visits += visits;
     site.hasData = true;
@@ -306,6 +311,7 @@ export function buildTraffic({ today, sites, rows }) {
       const iv = ivByDay.get(date);
       iv.pageViews += pageViews;
       iv.visits += visits;
+      iv.hasData = true;
     }
   }
 
@@ -348,14 +354,15 @@ export function buildTraffic({ today, sites, rows }) {
 }
 
 /**
- * Shape the same RUM rows into the week-on-week answer the weekly charts read:
+ * Shape the same RUM rows into the week-on-week answer the weekly chart reads:
  * this week against last week, weekday by weekday (Monday to Sunday UTC), for
- * every site summed and for the Irish Visa Tracker alone. Pure. A day in the
- * two weeks with no Cloudflare row is a real zero, never a gap; a weekday this
- * week that has not happened yet is `pending` with zeros so the page can say
- * "not yet" instead of drawing a fall day as a real zero. Page views and
- * visits stay separate series. Sites with no rows at all are named in
- * `sitesWithoutData`, never given a made-up figure.
+ * every site summed and for the Irish Visa Tracker alone. Pure. Each day part
+ * carries `hasData` (`lastHasData`, `thisHasData`) so a day with no Cloudflare
+ * row is shown as "no data", never as zero. A weekday this week that has not
+ * happened yet is `pending` with zeros so the page can say "not yet" instead of
+ * drawing a fall day as a real zero. Page views and visits stay separate
+ * series. Sites with no rows at all are named in `sitesWithoutData`, never
+ * given a made-up figure.
  */
 export function buildWeeklyTraffic({ today, sites, rows }) {
   const win = weekWindow(today);
@@ -363,10 +370,11 @@ export function buildWeeklyTraffic({ today, sites, rows }) {
   const { list, irish } = validateSites(sites);
 
   const zero = () => ({ pageViews: 0, visits: 0 });
+  const bucket = () => ({ pageViews: 0, visits: 0, hasData: false });
   const dates = [];
   for (let day = lastMonday; day <= to; day = addDays(day, 1)) dates.push(day);
-  const allByDate = new Map(dates.map((date) => [date, zero()]));
-  const ivByDate = new Map(dates.map((date) => [date, zero()]));
+  const allByDate = new Map(dates.map((date) => [date, bucket()]));
+  const ivByDate = new Map(dates.map((date) => [date, bucket()]));
   const bySite = new Map(list.map((site) => [site.siteTag, {
     ...site, all: zero(), last: zero(), this: zero(), hasData: false,
   }]));
@@ -382,11 +390,17 @@ export function buildWeeklyTraffic({ today, sites, rows }) {
     const pageViews = amount(row.count, `page views for ${site.name} on ${date}`);
     const visits = amount(row.sum?.visits, `visits for ${site.name} on ${date}`);
     const add = (target) => { target.pageViews += pageViews; target.visits += visits; };
-    add(allByDate.get(date));
+    const all = allByDate.get(date);
+    add(all);
+    all.hasData = true;
     add(date < thisMonday ? site.last : site.this);
     add(site.all);
     site.hasData = true;
-    if (tag === irish.siteTag) add(ivByDate.get(date));
+    if (tag === irish.siteTag) {
+      const iv = ivByDate.get(date);
+      add(iv);
+      iv.hasData = true;
+    }
   }
 
   const weekdaysFor = (byDate) => WEEKDAYS.map((weekday, index) => {
@@ -394,12 +408,14 @@ export function buildWeeklyTraffic({ today, sites, rows }) {
     const thisDate = addDays(thisMonday, index);
     const pending = thisDate > to;
     const last = byDate.get(lastDate);
-    const here = pending ? zero() : byDate.get(thisDate);
+    const here = pending ? bucket() : byDate.get(thisDate);
     return {
       weekday,
       lastDate,
       thisDate,
       pending,
+      lastHasData: last.hasData,
+      thisHasData: !pending && here.hasData,
       last: { pageViews: last.pageViews, visits: last.visits },
       this: { pageViews: here.pageViews, visits: here.visits },
     };
