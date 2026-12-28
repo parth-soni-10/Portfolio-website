@@ -1,17 +1,17 @@
 {
-  "updatedOn": "2026-12-27",
+  "updatedOn": "2026-12-28",
   "timeZone": "UTC",
-  "from": "2026-12-14",
-  "to": "2026-12-27",
+  "from": "2026-12-21",
+  "to": "2026-12-28",
   "thisWeek": {
-    "start": "2026-12-21",
-    "end": "2026-12-27",
-    "partial": false,
-    "daysElapsed": 7
+    "start": "2026-12-28",
+    "end": "2027-01-03",
+    "partial": true,
+    "daysElapsed": 1
   },
   "lastWeek": {
-    "start": "2026-12-14",
-    "end": "2026-12-20",
+    "start": "2026-12-21",
+    "end": "2026-12-27",
     "partial": false,
     "daysElapsed": 7
   },
@@ -20,110 +20,110 @@
     "weekdays": [
       {
         "weekday": "Mon",
-        "lastDate": "2026-12-14",
-        "thisDate": "2026-12-21",
+        "lastDate": "2026-12-21",
+        "thisDate": "2026-12-28",
         "pending": false,
         "last": {
-          "pageViews": 80,
-          "visits": 80
-        },
-        "this": {
           "pageViews": 1700,
           "visits": 820
+        },
+        "this": {
+          "pageViews": 70,
+          "visits": 40
         }
       },
       {
         "weekday": "Tue",
-        "lastDate": "2026-12-15",
-        "thisDate": "2026-12-22",
-        "pending": false,
+        "lastDate": "2026-12-22",
+        "thisDate": "2026-12-29",
+        "pending": true,
         "last": {
-          "pageViews": 320,
-          "visits": 280
-        },
-        "this": {
           "pageViews": 2280,
           "visits": 820
+        },
+        "this": {
+          "pageViews": 0,
+          "visits": 0
         }
       },
       {
         "weekday": "Wed",
-        "lastDate": "2026-12-16",
-        "thisDate": "2026-12-23",
-        "pending": false,
+        "lastDate": "2026-12-23",
+        "thisDate": "2026-12-30",
+        "pending": true,
         "last": {
-          "pageViews": 70,
-          "visits": 60
-        },
-        "this": {
           "pageViews": 3600,
           "visits": 1380
+        },
+        "this": {
+          "pageViews": 0,
+          "visits": 0
         }
       },
       {
         "weekday": "Thu",
-        "lastDate": "2026-12-17",
-        "thisDate": "2026-12-24",
-        "pending": false,
+        "lastDate": "2026-12-24",
+        "thisDate": "2026-12-31",
+        "pending": true,
         "last": {
-          "pageViews": 1120,
-          "visits": 970
-        },
-        "this": {
           "pageViews": 2710,
           "visits": 1900
+        },
+        "this": {
+          "pageViews": 0,
+          "visits": 0
         }
       },
       {
         "weekday": "Fri",
-        "lastDate": "2026-12-18",
-        "thisDate": "2026-12-25",
-        "pending": false,
+        "lastDate": "2026-12-25",
+        "thisDate": "2027-01-01",
+        "pending": true,
         "last": {
-          "pageViews": 50,
-          "visits": 40
-        },
-        "this": {
           "pageViews": 4650,
           "visits": 4220
+        },
+        "this": {
+          "pageViews": 0,
+          "visits": 0
         }
       },
       {
         "weekday": "Sat",
-        "lastDate": "2026-12-19",
-        "thisDate": "2026-12-26",
-        "pending": false,
+        "lastDate": "2026-12-26",
+        "thisDate": "2027-01-02",
+        "pending": true,
         "last": {
-          "pageViews": 130,
-          "visits": 130
-        },
-        "this": {
           "pageViews": 1960,
           "visits": 1720
+        },
+        "this": {
+          "pageViews": 0,
+          "visits": 0
         }
       },
       {
         "weekday": "Sun",
-        "lastDate": "2026-12-20",
-        "thisDate": "2026-12-27",
-        "pending": false,
+        "lastDate": "2026-12-27",
+        "thisDate": "2027-01-03",
+        "pending": true,
         "last": {
-          "pageViews": 680,
-          "visits": 670
+          "pageViews": 740,
+          "visits": 490
         },
         "this": {
-          "pageViews": 520,
-          "visits": 350
+          "pageViews": 0,
+          "visits": 0
         }
       }
     ],
     "thisWeek": {
-      "pageViews": 17420,
-      "visits": 11210
+      "pageViews": 70,
+      "visits": 40
     },
     "lastWeek": {
-      "pageViews": 2450,
-      "visits": 2230
+      "pageViews": 17640,
+      "visits": 11350
     },
     "hasData": true,
     "sitesWithData": 7,
@@ -135,110 +135,110 @@
     "weekdays": [
       {
         "weekday": "Mon",
-        "lastDate": "2026-12-14",
-        "thisDate": "2026-12-21",
+        "lastDate": "2026-12-21",
+        "thisDate": "2026-12-28",
         "pending": false,
         "last": {
-          "pageViews": 0,
-          "visits": 0
-        },
-        "this": {
           "pageViews": 1020,
           "visits": 250
+        },
+        "this": {
+          "pageViews": 60,
+          "visits": 30
         }
       },
       {
         "weekday": "Tue",
-        "lastDate": "2026-12-15",
-        "thisDate": "2026-12-22",
-        "pending": false,
+        "lastDate": "2026-12-22",
+        "thisDate": "2026-12-29",
+        "pending": true,
         "last": {
-          "pageViews": 0,
-          "visits": 0
-        },
-        "this": {
           "pageViews": 1620,
           "visits": 460
+        },
+        "this": {
+          "pageViews": 0,
+          "visits": 0
         }
       },
       {
         "weekday": "Wed",
-        "lastDate": "2026-12-16",
-        "thisDate": "2026-12-23",
-        "pending": false,
+        "lastDate": "2026-12-23",
+        "thisDate": "2026-12-30",
+        "pending": true,
         "last": {
-          "pageViews": 0,
-          "visits": 0
-        },
-        "this": {
           "pageViews": 900,
           "visits": 340
+        },
+        "this": {
+          "pageViews": 0,
+          "visits": 0
         }
       },
       {
         "weekday": "Thu",
-        "lastDate": "2026-12-17",
-        "thisDate": "2026-12-24",
-        "pending": false,
+        "lastDate": "2026-12-24",
+        "thisDate": "2026-12-31",
+        "pending": true,
         "last": {
-          "pageViews": 0,
-          "visits": 0
-        },
-        "this": {
           "pageViews": 1280,
           "visits": 650
+        },
+        "this": {
+          "pageViews": 0,
+          "visits": 0
         }
       },
       {
         "weekday": "Fri",
-        "lastDate": "2026-12-18",
-        "thisDate": "2026-12-25",
-        "pending": false,
+        "lastDate": "2026-12-25",
+        "thisDate": "2027-01-01",
+        "pending": true,
         "last": {
-          "pageViews": 0,
-          "visits": 0
-        },
-        "this": {
           "pageViews": 2240,
           "visits": 2050
+        },
+        "this": {
+          "pageViews": 0,
+          "visits": 0
         }
       },
       {
         "weekday": "Sat",
-        "lastDate": "2026-12-19",
-        "thisDate": "2026-12-26",
-        "pending": false,
+        "lastDate": "2026-12-26",
+        "thisDate": "2027-01-02",
+        "pending": true,
         "last": {
-          "pageViews": 0,
-          "visits": 0
-        },
-        "this": {
           "pageViews": 140,
           "visits": 50
+        },
+        "this": {
+          "pageViews": 0,
+          "visits": 0
         }
       },
       {
         "weekday": "Sun",
-        "lastDate": "2026-12-20",
-        "thisDate": "2026-12-27",
-        "pending": false,
+        "lastDate": "2026-12-27",
+        "thisDate": "2027-01-03",
+        "pending": true,
         "last": {
-          "pageViews": 0,
-          "visits": 0
+          "pageViews": 230,
+          "visits": 90
         },
         "this": {
-          "pageViews": 100,
-          "visits": 20
+          "pageViews": 0,
+          "visits": 0
         }
       }
     ],
     "thisWeek": {
-      "pageViews": 7300,
-      "visits": 3820
+      "pageViews": 60,
+      "visits": 30
     },
     "lastWeek": {
-      "pageViews": 0,
-      "visits": 0
+      "pageViews": 7430,
+      "visits": 3890
     },
     "hasData": true
   },
@@ -246,108 +246,108 @@
     {
       "name": "Content Tracking Dashboard",
       "host": "contenttrackerdashboard.pages.dev",
-      "pageViews": 2620,
-      "visits": 2540,
+      "pageViews": 2020,
+      "visits": 1990,
       "thisWeek": {
-        "pageViews": 2020,
-        "visits": 1990
+        "pageViews": 0,
+        "visits": 0
       },
       "lastWeek": {
-        "pageViews": 600,
-        "visits": 550
+        "pageViews": 2020,
+        "visits": 1990
       },
       "hasData": true
     },
     {
       "name": "CSNL Module Picker",
       "host": "ucdcsnlmodulepicker.pages.dev",
-      "pageViews": 3170,
-      "visits": 1450,
+      "pageViews": 2920,
+      "visits": 1200,
       "thisWeek": {
-        "pageViews": 2920,
-        "visits": 1200
+        "pageViews": 0,
+        "visits": 0
       },
       "lastWeek": {
-        "pageViews": 250,
-        "visits": 250
+        "pageViews": 2920,
+        "visits": 1200
       },
       "hasData": true
     },
     {
       "name": "Game Hours",
       "host": "gamehours.pages.dev",
-      "pageViews": 1480,
-      "visits": 1400,
+      "pageViews": 1570,
+      "visits": 1470,
       "thisWeek": {
-        "pageViews": 1480,
-        "visits": 1400
-      },
-      "lastWeek": {
         "pageViews": 0,
         "visits": 0
+      },
+      "lastWeek": {
+        "pageViews": 1570,
+        "visits": 1470
       },
       "hasData": true
     },
     {
       "name": "Irish Visa Tracker",
       "host": "irishvisaupdatetracker.pages.dev",
-      "pageViews": 7300,
-      "visits": 3820,
+      "pageViews": 7490,
+      "visits": 3920,
       "thisWeek": {
-        "pageViews": 7300,
-        "visits": 3820
+        "pageViews": 60,
+        "visits": 30
       },
       "lastWeek": {
-        "pageViews": 0,
-        "visits": 0
+        "pageViews": 7430,
+        "visits": 3890
       },
       "hasData": true
     },
     {
       "name": "Portfolio",
       "host": "parth-portfolio-wb.pages.dev",
-      "pageViews": 2550,
-      "visits": 1960,
+      "pageViews": 1880,
+      "visits": 1290,
       "thisWeek": {
-        "pageViews": 1870,
-        "visits": 1280
+        "pageViews": 10,
+        "visits": 10
       },
       "lastWeek": {
-        "pageViews": 680,
-        "visits": 680
+        "pageViews": 1870,
+        "visits": 1280
       },
       "hasData": true
     },
     {
       "name": "RBI Weekly Dashboard",
       "host": "rbiweeklydashboard.pages.dev",
-      "pageViews": 760,
-      "visits": 700,
+      "pageViews": 630,
+      "visits": 570,
       "thisWeek": {
-        "pageViews": 630,
-        "visits": 570
+        "pageViews": 0,
+        "visits": 0
       },
       "lastWeek": {
-        "pageViews": 130,
-        "visits": 130
+        "pageViews": 630,
+        "visits": 570
       },
       "hasData": true
     },
     {
       "name": "TerraLens",
       "host": "terralensearth.pages.dev",
-      "pageViews": 1990,
-      "visits": 1570,
+      "pageViews": 1200,
+      "visits": 950,
       "thisWeek": {
-        "pageViews": 1200,
-        "visits": 950
+        "pageViews": 0,
+        "visits": 0
       },
       "lastWeek": {
-        "pageViews": 790,
-        "visits": 620
+        "pageViews": 1200,
+        "visits": 950
       },
       "hasData": true
     }
   ],
-  "window": "2026-12-27T16:00 Europe/Dublin"
+  "window": "2026-12-28T07:00 Europe/Dublin"
 }

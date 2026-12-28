@@ -1,15 +1,10 @@
 {
-  "updatedOn": "2026-12-27",
-  "from": "2026-12-20",
-  "to": "2026-12-27",
+  "updatedOn": "2026-12-28",
+  "from": "2026-12-21",
+  "to": "2026-12-28",
   "allSites": {
     "name": "All sites",
     "days": [
-      {
-        "date": "2026-12-20",
-        "pageViews": 680,
-        "visits": 670
-      },
       {
         "date": "2026-12-21",
         "pageViews": 1700,
@@ -42,13 +37,18 @@
       },
       {
         "date": "2026-12-27",
-        "pageViews": 520,
-        "visits": 350
+        "pageViews": 740,
+        "visits": 490
+      },
+      {
+        "date": "2026-12-28",
+        "pageViews": 70,
+        "visits": 40
       }
     ],
     "totals": {
-      "pageViews": 18100,
-      "visits": 11880
+      "pageViews": 17710,
+      "visits": 11390
     },
     "sitesWithData": 7,
     "sitesWithoutData": []
@@ -57,11 +57,6 @@
     "name": "Irish Visa Tracker",
     "host": "irishvisaupdatetracker.pages.dev",
     "days": [
-      {
-        "date": "2026-12-20",
-        "pageViews": 0,
-        "visits": 0
-      },
       {
         "date": "2026-12-21",
         "pageViews": 1020,
@@ -94,13 +89,18 @@
       },
       {
         "date": "2026-12-27",
-        "pageViews": 100,
-        "visits": 20
+        "pageViews": 230,
+        "visits": 90
+      },
+      {
+        "date": "2026-12-28",
+        "pageViews": 60,
+        "visits": 30
       }
     ],
     "totals": {
-      "pageViews": 7300,
-      "visits": 3820
+      "pageViews": 7490,
+      "visits": 3920
     },
     "hasData": true
   },
@@ -108,52 +108,52 @@
     {
       "name": "Content Tracking Dashboard",
       "host": "contenttrackerdashboard.pages.dev",
-      "pageViews": 2310,
-      "visits": 2270,
+      "pageViews": 2020,
+      "visits": 1990,
       "hasData": true
     },
     {
       "name": "CSNL Module Picker",
       "host": "ucdcsnlmodulepicker.pages.dev",
-      "pageViews": 3080,
-      "visits": 1360,
+      "pageViews": 2920,
+      "visits": 1200,
       "hasData": true
     },
     {
       "name": "Game Hours",
       "host": "gamehours.pages.dev",
-      "pageViews": 1480,
-      "visits": 1400,
+      "pageViews": 1570,
+      "visits": 1470,
       "hasData": true
     },
     {
       "name": "Irish Visa Tracker",
       "host": "irishvisaupdatetracker.pages.dev",
-      "pageViews": 7300,
-      "visits": 3820,
+      "pageViews": 7490,
+      "visits": 3920,
       "hasData": true
     },
     {
       "name": "Portfolio",
       "host": "parth-portfolio-wb.pages.dev",
-      "pageViews": 2070,
-      "visits": 1480,
+      "pageViews": 1880,
+      "visits": 1290,
       "hasData": true
     },
     {
       "name": "RBI Weekly Dashboard",
       "host": "rbiweeklydashboard.pages.dev",
-      "pageViews": 640,
-      "visits": 580,
+      "pageViews": 630,
+      "visits": 570,
       "hasData": true
     },
     {
       "name": "TerraLens",
       "host": "terralensearth.pages.dev",
-      "pageViews": 1220,
-      "visits": 970,
+      "pageViews": 1200,
+      "visits": 950,
       "hasData": true
     }
   ],
-  "window": "2026-12-27T16:00 Europe/Dublin"
+  "window": "2026-12-28T07:00 Europe/Dublin"
 }
