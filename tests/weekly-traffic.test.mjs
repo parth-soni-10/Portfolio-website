@@ -325,7 +325,13 @@ test("the weekly charts read only the static weekly file and never call Cloudfla
   assert.ok(home.includes("The browser reads only that file"));
   assert.ok(home.includes("data-weekly-updated"), "the page has a last-updated slot");
   assert.match(chart, /const SOURCE = '\/data\/traffic-weekly\.json'/);
-  assert.match(chart, /fetch\(SOURCE, \{ credentials: 'same-origin', cache: 'no-store' \}\)/);
+  assert.match(chart, /fetchJson\(SOURCE\)/, "the chart reads the file through the retrying fetch");
+  assert.match(chart, /credentials: 'same-origin', cache: 'no-store'/, "the read stays same-origin and uncached");
+  assert.match(chart, /REQUEST_TIMEOUT_MS = 4000/, "each attempt has a timeout");
+  assert.match(chart, /RETRY_DELAYS_MS = \[300, 800\]/, "a failed attempt is retried with a short backoff");
+  assert.match(chart, /Try again/, "a failed read offers a Try again button");
+  assert.match(chart, /data-traffic-retry/, "the Try again control is marked for the browser checks");
+  assert.match(css, /\.traffic-retry\s*\{[^}]*min-height:\s*44px/s, "the Try again button keeps the 44px tap box");
   assert.match(chart, /vs last week/, "the chart shows the change against last week");
   assert.match(chart, /tr-delta/, "the table shows the change against last week");
   assert.match(chart, /not yet/, "a weekday that has not happened yet says so");
