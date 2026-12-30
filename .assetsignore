@@ -30,3 +30,6 @@ _headers
 # the Pages build publishes.
 .pages-bundle/
 .pages-dist/
+
+# Design rules doc: kept with the other repo docs, out of the published site.
+DESIGN.md
