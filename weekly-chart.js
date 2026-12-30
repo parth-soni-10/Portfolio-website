@@ -20,14 +20,18 @@
  * Cloudflare's page-load data has no click count, so none is shown.
  *
  * A failed read says so in the card and shows no numbers: a missing file is
- * never turned into a zero.
+ * never turned into a zero. Each read tries a few times with a short backoff
+ * and a timeout on every attempt, so a slow or failed first response gets
+ * another chance before the card gives up. When every attempt fails the card
+ * shows "Traffic unavailable" with a "Try again" button that reads this
+ * chart again.
  *
  * Loaded by script.js after the window load event, and only on a page that
  * has a [data-weekly-chart] figure, so it is not in the first paint's path.
  *
  * The pure helpers (spanText, rangeText, totalsOf, change, sentence,
- * notesFor, freshnessText, niceScale, validSeries, validData) are exported
- * under Node for tests; the browser runs init().
+ * notesFor, freshnessText, niceScale, validSeries, validData, fetchJson) are
+ * exported under Node for tests; the browser runs init().
  */
 (function (root, factory) {
   'use strict';
@@ -39,6 +43,10 @@
 
   const NS = 'http://www.w3.org/2000/svg';
   const SOURCE = '/data/traffic-weekly.json';
+  /* One attempt gives up after this long; a failed or timed-out attempt is
+     tried again after each delay in RETRY_DELAYS_MS, then the card fails. */
+  const REQUEST_TIMEOUT_MS = 4000;
+  const RETRY_DELAYS_MS = [300, 800];
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -424,7 +432,45 @@
     details.appendChild(table);
   }
 
-  function fail(key) {
+  const defaultFetch = (url, options) => {
+    if (typeof fetch !== 'function') return Promise.reject(new Error('fetch is not available'));
+    return fetch(url, options);
+  };
+  const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  /* Read and parse the JSON file. Each attempt has its own timeout, so a hung
+     request is aborted instead of leaving the card on its placeholder. A
+     failed or timed-out attempt is retried after a short backoff, at most
+     RETRY_DELAYS_MS.length times, and then the last error is thrown. The
+     fetch and sleep functions can be passed in for tests. */
+  async function fetchJson(url, options) {
+    const opts = options || {};
+    const fetchImpl = opts.fetchImpl || defaultFetch;
+    const sleep = opts.sleep || defaultSleep;
+    const timeoutMs = opts.timeoutMs || REQUEST_TIMEOUT_MS;
+    const retryDelays = opts.retryDelaysMs || RETRY_DELAYS_MS;
+    let lastError = null;
+    for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      try {
+        const request = { credentials: 'same-origin', cache: 'no-store' };
+        if (controller) request.signal = controller.signal;
+        const res = await fetchImpl(url, request);
+        if (!res || !res.ok) throw new Error(`${url} answered ${res ? res.status : 'nothing'}`);
+        const data = await res.json();
+        if (timer) clearTimeout(timer);
+        return data;
+      } catch (error) {
+        if (timer) clearTimeout(timer);
+        lastError = error;
+        if (attempt < retryDelays.length) await sleep(retryDelays[attempt]);
+      }
+    }
+    throw lastError;
+  }
+
+  function fail(key, retry) {
     const charts = Array.from(document.querySelectorAll('[data-weekly-chart]'));
     charts.filter((fig) => fig.getAttribute('data-weekly-chart') === key).forEach((fig) => {
       const plot = fig.querySelector('[data-weekly-plot]');
@@ -435,6 +481,13 @@
         plot.classList.remove('skeleton');
         plot.textContent = '';
         plot.appendChild(el('p', 'traffic-loading', 'Weekly traffic could not be loaded right now.'));
+        if (retry) {
+          const button = el('button', 'traffic-retry', 'Try again');
+          button.type = 'button';
+          button.setAttribute('data-traffic-retry', '');
+          button.addEventListener('click', retry);
+          plot.appendChild(button);
+        }
       }
       if (headline) {
         headline.classList.remove('skeleton');
@@ -475,58 +528,79 @@
   function init() {
     const charts = Array.from(document.querySelectorAll('[data-weekly-chart]'));
     if (!charts.length) return;
+    let busy = false;
 
-    fetch(SOURCE, { credentials: 'same-origin', cache: 'no-store' })
-      .then((res) => {
-        if (!res.ok) throw new Error(`${SOURCE} answered ${res.status}`);
-        return res.json();
-      })
-      .then((data) => {
-        const updated = document.querySelector('[data-weekly-updated]');
-        if (!validData(data)) {
-          if (updated) updated.textContent = ' Weekly traffic could not be loaded.';
-          charts.forEach((fig) => fail(fig.getAttribute('data-weekly-chart')));
-          return;
+    function load() {
+      if (busy) return;
+      busy = true;
+      const updated = document.querySelector('[data-weekly-updated]');
+      if (updated) updated.textContent = '';
+      charts.forEach((fig) => {
+        delete fig.dataset.weeklyError;
+        delete fig.dataset.weeklyReady;
+        const plot = fig.querySelector('[data-weekly-plot]');
+        const headline = fig.querySelector('[data-weekly-headline]');
+        const read = fig.querySelector('[data-weekly-read]');
+        const note = fig.querySelector('[data-weekly-note]');
+        if (plot) { plot.classList.add('skeleton'); plot.textContent = ''; }
+        if (headline) {
+          headline.classList.add('skeleton');
+          headline.textContent = '';
+          headline.appendChild(el('span', 'sr-only', 'Loading traffic'));
         }
-        if (updated) updated.textContent = freshnessText(data);
-        for (const fig of charts) {
-          const key = fig.getAttribute('data-weekly-chart');
-          const series = data[key];
-          if (!validSeries(series)) {
-            fail(key);
-            continue;
-          }
-          fillHead(fig, key, data, series);
-          const totals = totalsOf(series);
-          if (!series.hasData || (totals.thisWeek.pageViews === 0 && totals.thisWeek.visits === 0
-            && totals.lastWeek.pageViews === 0 && totals.lastWeek.visits === 0)) {
-            const plot = fig.querySelector('[data-weekly-plot]');
-            const read = fig.querySelector('[data-weekly-read]');
-            const headline = fig.querySelector('[data-weekly-headline]');
-            if (plot) {
-              plot.classList.remove('skeleton');
-              plot.textContent = '';
-              plot.appendChild(el('p', 'traffic-loading', 'Cloudflare returned no page views or visits for this chart in these two weeks.'));
-            }
-            if (headline) {
-              headline.classList.remove('skeleton');
-              headline.textContent = 'No page views recorded';
-            }
-            if (read) read.textContent = '';
-            const note = fig.querySelector('[data-weekly-note]');
-            if (note) note.textContent = [note.textContent, 'No numbers are shown because Cloudflare returned none.'].filter(Boolean).join(' ');
-            fig.dataset.weeklyReady = '1';
-            continue;
-          }
-          fillTable(fig, data, series);
-          watch(fig, key, data);
-        }
-      })
-      .catch(() => {
-        const updated = document.querySelector('[data-weekly-updated]');
-        if (updated) updated.textContent = ' Weekly traffic could not be loaded.';
-        charts.forEach((fig) => fail(fig.getAttribute('data-weekly-chart')));
+        if (read) read.textContent = '';
+        if (note) note.textContent = '';
       });
+      fetchJson(SOURCE)
+        .then((data) => {
+          busy = false;
+          if (!validData(data)) {
+            if (updated) updated.textContent = ' Weekly traffic could not be loaded.';
+            charts.forEach((fig) => fail(fig.getAttribute('data-weekly-chart'), load));
+            return;
+          }
+          if (updated) updated.textContent = freshnessText(data);
+          for (const fig of charts) {
+            const key = fig.getAttribute('data-weekly-chart');
+            const series = data[key];
+            if (!validSeries(series)) {
+              fail(key, load);
+              continue;
+            }
+            fillHead(fig, key, data, series);
+            const totals = totalsOf(series);
+            if (!series.hasData || (totals.thisWeek.pageViews === 0 && totals.thisWeek.visits === 0
+              && totals.lastWeek.pageViews === 0 && totals.lastWeek.visits === 0)) {
+              const plot = fig.querySelector('[data-weekly-plot]');
+              const read = fig.querySelector('[data-weekly-read]');
+              const headline = fig.querySelector('[data-weekly-headline]');
+              if (plot) {
+                plot.classList.remove('skeleton');
+                plot.textContent = '';
+                plot.appendChild(el('p', 'traffic-loading', 'Cloudflare returned no page views or visits for this chart in these two weeks.'));
+              }
+              if (headline) {
+                headline.classList.remove('skeleton');
+                headline.textContent = 'No page views recorded';
+              }
+              if (read) read.textContent = '';
+              const note = fig.querySelector('[data-weekly-note]');
+              if (note) note.textContent = [note.textContent, 'No numbers are shown because Cloudflare returned none.'].filter(Boolean).join(' ');
+              fig.dataset.weeklyReady = '1';
+              continue;
+            }
+            fillTable(fig, data, series);
+            watch(fig, key, data);
+          }
+        })
+        .catch(() => {
+          busy = false;
+          if (updated) updated.textContent = ' Weekly traffic could not be loaded.';
+          charts.forEach((fig) => fail(fig.getAttribute('data-weekly-chart'), load));
+        });
+    }
+
+    load();
   }
 
   return {
@@ -542,6 +616,9 @@
     niceScale,
     validSeries,
     validData,
+    REQUEST_TIMEOUT_MS,
+    RETRY_DELAYS_MS,
+    fetchJson,
     init,
   };
 });

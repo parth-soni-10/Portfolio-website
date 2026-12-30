@@ -290,6 +290,7 @@ test("the home page reads only the static traffic file and never calls Cloudflar
   const home = read("index.html");
   const script = read("script.js");
   const chart = read("traffic-chart.js");
+  const css = read("style.css");
 
   assert.match(home, /data-traffic-chart="allSites"/);
   assert.ok(!home.includes("data-traffic-chart=\"irishVisa\""), "the second day chart is removed");
@@ -315,7 +316,13 @@ test("the home page reads only the static traffic file and never calls Cloudflar
   assert.ok(!chart.includes("show zero"), "the chart no longer turns a missing day into zero");
   assert.match(script, /script\.src = '\/traffic-chart\.js'/);
   assert.match(script, /window\.addEventListener\('load', idle\)/);
-  assert.match(chart, /fetch\(SOURCE, \{ credentials: 'same-origin', cache: 'no-store' \}\)/);
+  assert.match(chart, /fetchJson\(SOURCE\)/, "the chart reads the file through the retrying fetch");
+  assert.match(chart, /credentials: 'same-origin', cache: 'no-store'/, "the read stays same-origin and uncached");
+  assert.match(chart, /REQUEST_TIMEOUT_MS = 4000/, "each attempt has a timeout");
+  assert.match(chart, /RETRY_DELAYS_MS = \[300, 800\]/, "a failed attempt is retried with a short backoff");
+  assert.match(chart, /Try again/, "a failed read offers a Try again button");
+  assert.match(chart, /data-traffic-retry/, "the Try again control is marked for the browser checks");
+  assert.match(css, /\.traffic-retry\s*\{[^}]*min-height:\s*44px/s, "the Try again button keeps the 44px tap box");
   assert.match(chart, /const SOURCE = '\/data\/traffic\.json'/);
   for (const [name, text] of [["index.html", home], ["script.js", script], ["traffic-chart.js", chart]]) {
     assert.ok(!text.includes("api.cloudflare.com"), `${name} makes no Cloudflare API call`);

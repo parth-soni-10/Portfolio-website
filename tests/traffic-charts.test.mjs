@@ -193,6 +193,73 @@ test("week chart: no fake zero - a missing day or a pending day says no data, no
   assert.match(weekChart.notesFor("allSites", week, week.allSites), /those days show no data, not zero/);
 });
 
+for (const [name, chart, label] of [["day", dayChart, "Traffic data"], ["week", weekChart, "Weekly traffic"]]) {
+  test(`${name} chart: a failed first fetch is retried and the second response is used unchanged`, async () => {
+    assert.ok(chart.RETRY_DELAYS_MS.length >= 2, "more than one retry");
+    assert.ok(chart.RETRY_DELAYS_MS.every((ms) => ms > 0 && ms <= 2000), "a short backoff");
+    assert.ok(chart.REQUEST_TIMEOUT_MS > 0 && chart.REQUEST_TIMEOUT_MS <= 10000, "a bounded timeout on each attempt");
+    const calls = [];
+    const waits = [];
+    let seen = null;
+    const data = await chart.fetchJson(chart.SOURCE, {
+      fetchImpl: async (url, options) => {
+        calls.push(url);
+        seen = options;
+        if (calls.length === 1) return { ok: false, status: 503, json: async () => ({}) };
+        return { ok: true, status: 200, json: async () => ({ updatedOn: "2026-12-28" }) };
+      },
+      sleep: async (ms) => { waits.push(ms); },
+    });
+    assert.deepEqual(data, { updatedOn: "2026-12-28" }, "the real second response, unchanged");
+    assert.deepEqual(calls, [chart.SOURCE, chart.SOURCE], "one retry after the failed first fetch");
+    assert.deepEqual(waits, [chart.RETRY_DELAYS_MS[0]], "the short backoff runs between attempts");
+    assert.equal(seen.credentials, "same-origin");
+    assert.equal(seen.cache, "no-store");
+    assert.ok(seen.signal instanceof AbortSignal, "each request carries an abort signal for the timeout");
+  });
+
+  test(`${name} chart: a hung first response times out and the retry recovers`, async () => {
+    let calls = 0;
+    const waits = [];
+    const data = await chart.fetchJson(chart.SOURCE, {
+      timeoutMs: 20,
+      retryDelaysMs: [1],
+      fetchImpl: (url, options) => {
+        calls += 1;
+        if (calls === 1) {
+          return new Promise((resolve, reject) => {
+            options.signal.addEventListener("abort", () => reject(new Error("aborted by timeout")));
+          });
+        }
+        return Promise.resolve({ ok: true, status: 200, json: async () => ({ ok: true }) });
+      },
+      sleep: async (ms) => { waits.push(ms); },
+    });
+    assert.deepEqual(data, { ok: true }, "the retry after the timeout returns the real data");
+    assert.equal(calls, 2, "the hung request is aborted and tried once more");
+    assert.deepEqual(waits, [1]);
+  });
+
+  test(`${name} chart: every attempt fails and the reader is told, with a Try again button`, async () => {
+    let calls = 0;
+    const waits = [];
+    await assert.rejects(
+      chart.fetchJson(chart.SOURCE, {
+        fetchImpl: async () => { calls += 1; throw new Error("network down"); },
+        sleep: async (ms) => { waits.push(ms); },
+      }),
+      /network down/,
+    );
+    assert.equal(calls, chart.RETRY_DELAYS_MS.length + 1, "the first try plus every retry");
+    assert.deepEqual(waits, chart.RETRY_DELAYS_MS, "the full backoff between attempts");
+    const source = read(name === "day" ? "traffic-chart.js" : "weekly-chart.js");
+    assert.match(source, new RegExp(`${label} could not be loaded right now\\.`), "the failure message says the read failed");
+    assert.match(source, /Try again/, "the failure state offers a Try again button");
+    assert.match(source, /if \(retry\) \{[\s\S]*button\.addEventListener\('click', retry\)/, "the button calls the loader again");
+    assert.match(source, /headline\.textContent = 'Traffic unavailable'/, "the card says it is unavailable, with no invented numbers");
+  });
+}
+
 test("week chart: empty and single-day reads keep the shape and mark no data", () => {
   assert.equal(weekChart.validSeries({ weekdays: [] }), false, "no weekdays is not a drawable series");
   const empty = buildWeeklyTraffic({ today: "2026-12-23", sites, rows: [] });
