@@ -5,10 +5,11 @@
  * transferred on mobile Lighthouse with 1,720 ms TBT, and 572 KB in the
  * throttled browser profile. The easy weight to lose is the weight no visitor
  * needs before scrolling: the traffic chart pair and the dashboard store read
- * now wait until their section is near the viewport, Inter is no longer
- * preloaded for the first screen, and the below-fold images no longer compete
- * with the hero's stylesheet and fonts. These ceilings keep that from creeping
- * back. Sizes are gzip (what the server actually sends) unless noted.
+ * now wait until their section is near the viewport, and the below-fold images
+ * no longer compete with the hero's stylesheet and fonts. All three font faces
+ * stay preloaded because the hero uses them (Inter draws the big hero numbers).
+ * These ceilings keep that from creeping back. Sizes are gzip (what the server
+ * actually sends) unless noted.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,14 +38,14 @@ test('the below-fold scripts and traffic JSON stay inside their byte budgets', (
   assert.ok(gzipSize('data/traffic-weekly.json') <= 1 * KiB, `traffic-weekly.json gzip is ${gzipSize('data/traffic-weekly.json')} bytes, budget 1 KiB`);
 });
 
-test('font files stay inside their budgets and only the first-screen faces are preloaded', () => {
+test('font files stay inside their budgets and all three first-screen faces are preloaded', () => {
   assert.ok(size('fonts/dmsans.woff2') <= 38 * KiB, 'DM Sans regular stays under 38 KiB');
   assert.ok(size('fonts/dmsans-italic.woff2') <= 15 * KiB, 'DM Sans italic stays under 15 KiB');
   assert.ok(size('fonts/inter.woff2') <= 48 * KiB, 'Inter stays under 48 KiB');
   const html = read('index.html').toString('utf8');
   assert.match(html, /<link rel="preload" href="fonts\/dmsans\.woff2"/, 'the hero face is preloaded');
   assert.match(html, /<link rel="preload" href="fonts\/dmsans-italic\.woff2"/, 'the hero italic face is preloaded');
-  assert.doesNotMatch(html, /<link rel="preload" href="fonts\/inter\.woff2"/, 'Inter (dashboard data face) is not preloaded for the first screen');
+  assert.match(html, /<link rel="preload" href="fonts\/inter\.woff2"/, 'Inter (hero numbers and data face) stays preloaded; removing it delayed hero LCP in the profile');
 });
 
 test('charts and the dashboard store are requested only near their section', () => {
