@@ -63,41 +63,49 @@
   --si-accent:    var(--accent-deep);
   --si-soft:      var(--accent-soft);
   --si-shadow:    rgba(22, 19, 14, .22);
-  --green:        #15803d;
-  --amber:        #b45309;
   --shadow-card:  0 1px 2px rgba(22,19,14,.05), 0 10px 30px -14px rgba(22,19,14,.14);
+  --shadow-header: 0 1px 2px rgba(22,19,14,.05), 0 10px 28px -14px rgba(22,19,14,.18);
+  --shadow-float: 0 20px 40px -24px rgba(22,19,14,.25);
+  --shadow-hover: 0 2px 4px rgba(22,19,14,.05), 0 20px 44px -18px rgba(22,19,14,.24);
   --sans:         'DM Sans', system-ui, -apple-system, sans-serif;
   --data:         'Inter', system-ui, -apple-system, sans-serif;
   --maxw:         1180px;
   --pad:          24px;
 
-  /* Type scale - named from the sizes this sheet already sets. */
+  /* Type scale - the named sizes this sheet uses. */
   --text-2xs:     12px;
   --text-xs:      12.5px;
   --text-sm:      13px;
   --text-base:    16px;
-  --text-md:      17.5px;
   --text-lg:      20px;
   --text-xl:      24px;
-  --text-2xl:     26px;
   --text-3xl:     30px;
   --text-4xl:     34px;
   --text-display: clamp(34px, 4.2vw, 48px);
 
-  /* Spacing scale - the steps the section rhythm is built from. */
+  /* Spacing scale - the named gaps and the section rhythm. */
   --space-2:      8px;
   --space-3:      12px;
   --space-4:      16px;
-  --space-6:      32px;
-  --space-7:      40px;
-  --space-8:      48px;
   --section-y:    112px;
 
-  /* Shared alpha values lifted from the literals this sheet already used;
-     the light palette itself is unchanged. */
+  /* Shared alpha values and the translucent header and edge layers. */
   --ink-a04:      rgba(22,19,14,.04);
+  --hover-tint:   rgba(22,19,14,.05);
+  --header-veil:  rgba(246,245,241,.90);
+  --header-veil-solid: rgba(246,245,241,.94);
+  --edge-fade:    linear-gradient(to top, rgba(246,245,241,.94) 0%, rgba(246,245,241,.70) 38%, rgba(246,245,241,0) 100%);
+  --accent-line-soft: rgba(232,93,4,.25);
   --accent-line:  rgba(232,93,4,.35);
+  --accent-line-strong: rgba(232,93,4,.40);
   --accent-shadow: rgba(232,93,4,.45);
+  --accent-wash:  rgba(232,93,4,.12);
+  --ink-mute-on-soft: #736c60;   /* small text on the peach callout: 4.5:1+ */
+
+  /* Radius tiers - the three repeated shapes in this sheet. */
+  --radius-control: 8px;
+  --radius-panel:  12px;
+  --radius-card:   14px;
 
   /* Motion tokens - one curve, three durations. */
   --ease-out:     cubic-bezier(.22,1,.36,1);
@@ -145,9 +153,14 @@ html[data-theme="dark"] {
   --accent-soft:  #2a1a0f;
   --si-muted:     rgba(246, 245, 241, .22);
   --si-shadow:    rgba(0, 0, 0, .5);
-  --green:        #4ade80;
-  --amber:        #fbbf24;
+  --hover-tint:   rgba(246,245,241,.07);
+  --header-veil:  rgba(18,16,12,.90);
+  --edge-fade:    linear-gradient(to top, rgba(18,16,12,.94) 0%, rgba(18,16,12,.70) 38%, rgba(18,16,12,0) 100%);
+  --accent-wash:  rgba(232, 93, 4, .18);
   --shadow-card:  0 1px 2px rgba(0,0,0,.35), 0 10px 30px -14px rgba(0,0,0,.6);
+  --shadow-header: 0 1px 2px rgba(0,0,0,.35), 0 10px 28px -14px rgba(0,0,0,.55);
+  --shadow-float: 0 20px 40px -24px rgba(0,0,0,.55);
+  --shadow-hover: 0 2px 4px rgba(0,0,0,.35), 0 20px 44px -18px rgba(0,0,0,.65);
   --ag-panel-bg:  var(--paper);
   --skeleton:       #2a251e;
   --skeleton-shine: rgba(246, 245, 241, .06);
@@ -204,7 +217,7 @@ section[id], div[id], footer[id] { scroll-margin-top: 80px; }
 .skip-link {
   position: fixed; top: -100px; left: 16px; z-index: 200;
   background: var(--ink); color: var(--paper);
-  padding: 12px 18px; border-radius: 8px;
+  padding: 12px 18px; border-radius: var(--radius-control);
   font-size: 14px; text-decoration: none;
   transition: top .2s ease;
 }
@@ -218,7 +231,7 @@ section[id], div[id], footer[id] { scroll-margin-top: 80px; }
 .skeleton,
 .pc-plot:empty {
   position: relative; overflow: hidden; background: var(--skeleton);
-  border-radius: 8px; color: transparent;
+  border-radius: var(--radius-control); color: transparent;
 }
 .skeleton::after,
 .pc-plot:empty::after {
@@ -255,7 +268,7 @@ html[data-motion="reduce"] .skeleton::after, html[data-motion="reduce"] .pc-plot
    A shadow is cheap; re-parsing it 120 times a second on the element that owns
    the blur stack is not. */
 #site-header.is-scrolled {
-  box-shadow: 0 1px 2px rgba(22,19,14,.05), 0 10px 28px -14px rgba(22,19,14,.18);
+  box-shadow: var(--shadow-header);
 }
 .header-blur {
   position: absolute; inset: 0 0 -40px; /* bleed past the hairline into the page */
@@ -265,7 +278,7 @@ html[data-motion="reduce"] .skeleton::after, html[data-motion="reduce"] .pc-plot
 .header-blur span {
   position: absolute; inset: 0;
   /* The old stack combined to ~.90 across the 64px bar; one layer carries it. */
-  background: rgba(246,245,241,.90);
+  background: var(--header-veil);
 }
 /* The only layer that paints. The mask holds full strength past the hairline
    and dissolves through the 40px bleed below it - that dissolve is the effect,
@@ -288,7 +301,7 @@ html[data-motion="reduce"] .skeleton::after, html[data-motion="reduce"] .pc-plot
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .header-blur span { backdrop-filter: none; -webkit-backdrop-filter: none; mask-image: none; -webkit-mask-image: none; background: none; }
   .header-blur span:nth-child(2), .header-blur span:nth-child(3) { display: none; }
-  .header-blur span:nth-child(1) { background: rgba(246,245,241,.94); }
+  .header-blur span:nth-child(1) { background: var(--header-veil-solid); }
 }
 .header-inner {
   max-width: var(--maxw); margin: 0 auto;
@@ -318,25 +331,25 @@ html[data-motion="reduce"] .skeleton::after, html[data-motion="reduce"] .pc-plot
      on purpose: the kit's goo filter thresholds alpha, so a translucent tint
      would be erased, while a pastel mixed with the header's own paper keeps
      the same soft look and still draws. */
-  --gn-fill: color-mix(in srgb, #e85d04 12%, var(--paper));
+  --gn-fill: color-mix(in srgb, var(--accent) 12%, var(--paper));
   --gn-radius: 8px;
 }
 #site-header nav a {
   display: inline-flex; align-items: center; min-height: 44px;
   font-size: 13.5px; font-weight: 500; color: var(--ink-soft);
-  text-decoration: none; padding: 8px 12px; border-radius: 8px;
+  text-decoration: none; padding: 8px 12px; border-radius: var(--radius-control);
   transition: color .2s ease, background-color .2s ease;
 }
-#site-header nav a:hover { color: var(--ink); background: rgba(22,19,14,.05); }
+#site-header nav a:hover { color: var(--ink); background: var(--hover-tint); }
 
 .theme-toggle {
   display: inline-grid; place-items: center;
   width: 44px; height: 44px; padding: 0; flex: none;
   background: transparent; color: var(--ink-soft);
-  border: 1px solid transparent; border-radius: 8px;
+  border: 1px solid transparent; border-radius: var(--radius-control);
   transition: color .2s ease, background-color .2s ease, border-color .2s ease;
 }
-.theme-toggle:hover { color: var(--ink); background: rgba(22,19,14,.05); border-color: var(--line); }
+.theme-toggle:hover { color: var(--ink); background: var(--hover-tint); border-color: var(--line); }
 .theme-toggle:active { transform: scale(.96); }
 /* Both icons share the same 18px cell, so the swap cannot move the button.
    The outgoing icon fades out with a short blur while the incoming one
@@ -365,7 +378,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   position: fixed; top: 64px; left: 0; right: 0; z-index: 99;
   background: var(--paper-raise);
   border-bottom: 1px solid var(--line);
-  box-shadow: 0 20px 40px -24px rgba(22,19,14,.25);
+  box-shadow: var(--shadow-float);
   padding: 8px var(--pad) 16px;
   display: flex; flex-direction: column; gap: 2px;
   transform: translateY(-8px); opacity: 0; pointer-events: none;
@@ -379,9 +392,9 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 }
 .mobile-link {
   font-size: 15px; font-weight: 500; color: var(--ink);
-  text-decoration: none; padding: 12px 8px; border-radius: 8px;
+  text-decoration: none; padding: 12px 8px; border-radius: var(--radius-control);
 }
-.mobile-link:hover { background: rgba(22,19,14,.05); }
+.mobile-link:hover { background: var(--hover-tint); }
 
 /* ===================== HERO ===================== */
 #hero {
@@ -455,7 +468,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   display: inline-flex; align-items: center; gap: 10px;
   background: var(--accent); color: var(--ink);
   font-weight: 700; font-size: 16px; text-decoration: none;
-  padding: 16px 30px; border-radius: 8px;
+  padding: 16px 30px; border-radius: var(--radius-control);
   border: 1px solid var(--accent);
   transition: transform .2s ease, box-shadow .2s ease;
 }
@@ -466,7 +479,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   display: inline-flex; align-items: center; gap: 10px;
   background: transparent; color: var(--ink);
   font-weight: 600; font-size: 14px; text-decoration: none;
-  padding: 10px 18px; border-radius: 8px;
+  padding: 10px 18px; border-radius: var(--radius-control);
   border: 1px solid var(--line-strong);
   transition: border-color .2s ease, transform .2s ease;
 }
@@ -487,7 +500,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .hero-right {
   background: var(--paper-raise);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   padding: 28px;
   display: flex; flex-direction: column; gap: 22px;
@@ -539,7 +552,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .connect-card {
   background: var(--paper-raise);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   overflow: hidden;
   max-width: 880px;
@@ -561,7 +574,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   min-height: 46px;
   background: none; border: 0;
   font-size: 13.5px; font-weight: 600; color: var(--ink-mute);
-  padding: 10px 16px; border-radius: 8px;
+  padding: 10px 16px; border-radius: var(--radius-control);
   white-space: nowrap;
   transition: color .2s ease;
 }
@@ -577,8 +590,8 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   position: absolute; z-index: 0; top: 10px; bottom: 10px;
   left: 0; width: 100%;
   background: var(--accent-soft);
-  border: 1px solid rgba(232,93,4,.25);
-  border-radius: 8px;
+  border: 1px solid var(--accent-line-soft);
+  border-radius: var(--radius-control);
   transform-origin: left center;
   transform: translateX(0) scaleX(0);
   transition: transform .3s cubic-bezier(.32,.72,0,1);
@@ -633,7 +646,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .connect-btn {
   display: inline-flex; align-items: center; gap: 8px;
   font-size: 14px; font-weight: 600; text-decoration: none;
-  padding: 11px 20px; border-radius: 8px;
+  padding: 11px 20px; border-radius: var(--radius-control);
   transition: transform .2s ease, background-color .2s ease, border-color .2s ease;
 }
 .connect-btn:active { transform: scale(.98); }
@@ -680,7 +693,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   font-family: var(--data); font-size: 18px; font-weight: 600;
   color: var(--ink); margin-top: 14px;
   padding: 12px 16px; background: var(--paper);
-  border: 1px dashed var(--line-strong); border-radius: 8px;
+  border: 1px dashed var(--line-strong); border-radius: var(--radius-control);
   display: inline-block;
 }
 
@@ -722,8 +735,8 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   margin-top: 36px;
   display: flex; align-items: center; justify-content: space-between; gap: 20px;
   background: var(--accent-soft);
-  border: 1px solid rgba(232,93,4,.25);
-  border-radius: 12px; padding: 22px 24px;
+  border: 1px solid var(--accent-line-soft);
+  border-radius: var(--radius-panel); padding: 22px 24px;
   flex-wrap: wrap;
   max-width: 640px;
 }
@@ -736,20 +749,20 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .medium-callout-desc { font-size: 14px; color: var(--ink-soft); max-width: 52ch; }
 .medium-recent { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 0; }
 .medium-recent li { position: relative; display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
-.medium-recent a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(232,93,4,.4); transition: color .2s ease, border-color .2s ease; }
+.medium-recent a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--accent-line-strong); transition: color .2s ease, border-color .2s ease; }
 /* The whole row takes the click, including the date beside the title. */
 .medium-recent a::after { content: ""; position: absolute; inset: 0; }
 .medium-recent a:hover { color: var(--accent-deep); border-color: var(--accent-deep); }
 /* One step darker than --ink-mute: on this card's peach tint the mute grey
    measured 4.43:1, below the 4.5:1 floor for small text. */
-.medium-recent span { font-family: var(--data); font-size: 12px; font-weight: 600; color: #736c60; letter-spacing: .02em; text-transform: none; white-space: nowrap; }
+.medium-recent span {   font-family: var(--data); font-size: 12px; font-weight: 600; color: var(--ink-mute-on-soft); letter-spacing: .02em; text-transform: none; white-space: nowrap; }
 .btn-medium {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px;
   font-size: 14px; font-weight: 700; color: var(--accent-deep);
   text-decoration: none; white-space: nowrap;
   padding: 10px 20px;
-  border: 1px solid var(--accent); border-radius: 8px;
+  border: 1px solid var(--accent); border-radius: var(--radius-control);
   background: transparent;
   transition: color .2s ease, border-color .2s ease, background-color .2s ease;
 }
@@ -894,7 +907,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .built-card {
   display: flex; flex-direction: column; gap: 4px;
   padding: 20px 22px 18px; background: var(--paper-raise);
-  border: 1px solid var(--line); border-radius: 12px;
+  border: 1px solid var(--line); border-radius: var(--radius-panel);
   text-decoration: none; max-width: 420px;
   transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
 }
@@ -915,7 +928,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   gap: 0;
   background: var(--paper-raise);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-card);
   overflow: hidden;
   box-shadow: var(--shadow-card);
 }
@@ -929,7 +942,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   display: flex; align-items: center; gap: 14px;
   min-height: 44px;
   background: none; border: 0; text-align: left;
-  padding: 13px 14px; border-radius: 8px;
+  padding: 13px 14px; border-radius: var(--radius-control);
   transition: background-color .2s ease;
 }
 .spot-item:hover { background: var(--ink-a04); }
@@ -1008,8 +1021,8 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   font-size: 13px; font-weight: 600; line-height: 1.5;
   color: var(--accent-deep);
   background: var(--accent-soft);
-  border: 1px solid rgba(232,93,4,.4);
-  border-radius: 8px;
+  border: 1px solid var(--accent-line-strong);
+  border-radius: var(--radius-control);
   padding: 10px 14px;
   margin: 0 0 24px;
 }
@@ -1037,7 +1050,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   color: var(--ink-soft);
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: 8px; padding: 8px 13px;
+  border-radius: var(--radius-control); padding: 8px 13px;
   cursor: pointer;
   margin-left: 4px;
 }
@@ -1052,7 +1065,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .dash-card {
   background: var(--paper-raise);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   padding: 22px 24px;
 }
@@ -1112,7 +1125,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .dash-line-host {
   --ac-height: 220px;
   --ac-accent: var(--accent);
-  --ac-area: rgba(232, 93, 4, .12);
+  --ac-area: var(--accent-wash);
   --ac-grid: #e9e4db;
   --ac-ink: #6f6f6f;
   --ac-tip-bg: #333333;
@@ -1220,7 +1233,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   display: block;
   background: var(--paper-raise);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-card);
   overflow: hidden;
   text-decoration: none;
   box-shadow: 0 1px 2px var(--ink-a04);
@@ -1264,7 +1277,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   display: inline-flex; align-items: center; gap: 10px;
   background: var(--accent); color: var(--ink);
   font-weight: 700; font-size: 15px; text-decoration: none;
-  padding: 14px 26px; border-radius: 8px;
+  padding: 14px 26px; border-radius: var(--radius-control);
   border: 1px solid var(--accent);
   transition: transform .2s ease, box-shadow .2s ease;
 }
@@ -1394,10 +1407,7 @@ body.is-splashing { overflow: hidden; }
   position: fixed; left: 0; right: 0; bottom: 0; height: 96px;
   z-index: 90; pointer-events: none;
   opacity: 0; transition: opacity .3s ease;
-  background: linear-gradient(to top,
-    rgba(246,245,241,.94) 0%,
-    rgba(246,245,241,.70) 38%,
-    rgba(246,245,241,0) 100%);
+  background: var(--edge-fade);
 }
 /* The old layered spans are still in the markup; there is nothing left to
    paint inside them. */
@@ -1466,7 +1476,7 @@ body.is-splashing { overflow: hidden; }
   /* Capped at the reading measure: a repo screenshot at the full 1180px column
      would be the page, and the description below it would read as a caption. */
   max-width: 760px;
-  border: 1px solid var(--line); border-radius: 12px;
+  border: 1px solid var(--line); border-radius: var(--radius-panel);
   overflow: hidden; background: var(--paper-raise);
   aspect-ratio: 16 / 9;
 }
@@ -1507,7 +1517,7 @@ body.is-splashing { overflow: hidden; }
 }
 .pp-case p { font-size: 16px; line-height: 1.65; color: var(--ink-soft); margin: 0; }
 .pp-case figure { margin: 0; }
-.pp-case figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+.pp-case figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius-panel); }
 .pp-case figcaption { font-size: 13px; line-height: 1.55; color: var(--ink-mute); margin-top: 10px; }
 .pp-shots {
   display: grid;
@@ -1524,7 +1534,7 @@ body.is-splashing { overflow: hidden; }
   display: block;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-panel);
   background: var(--paper-raise);
 }
 .pp-case .pp-shot-pic img {
@@ -1556,7 +1566,7 @@ body.is-splashing { overflow: hidden; }
   transition: color .2s ease, border-color .2s ease;
 }
 .pp-footer-links a::after { content: ""; position: absolute; inset: -11px 0; }
-.pp-footer-links a:hover { color: var(--accent-deep); border-color: rgba(232,93,4,.4); }
+.pp-footer-links a:hover { color: var(--accent-deep); border-color: var(--accent-line-strong); }
 
 /* ===================== RESPONSIVE ===================== */
 @media (max-width: 1024px) {
@@ -1724,8 +1734,7 @@ html[data-motion="reduce"] .ga-enter .ga-bar { animation: none !important; }
   }
   .dash-card:hover, .dash-chart-card:hover, .cert-card:hover, .connect-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 2px 4px rgba(22,19,14,.05),
-                0 20px 44px -18px rgba(22,19,14,.24);
+    box-shadow: var(--shadow-hover);
     border-color: color-mix(in srgb, var(--ink) 16%, var(--line));
   }
 }
@@ -1892,7 +1901,7 @@ svg.icon {
   letter-spacing: .02em; text-transform: none;
   color: var(--accent-deep); text-decoration: none;
   padding: 10px 0 13px; margin: -10px 0;
-  border-bottom: 1px solid rgba(232, 93, 4, .35);
+  border-bottom: 1px solid var(--accent-line);
   transition: color .2s ease, border-color .2s ease;
 }
 .proj-analysis-link a:hover { color: var(--ink); border-color: var(--ink); }
@@ -1907,7 +1916,7 @@ svg.icon {
   font-family: var(--data); font-size: 13px; font-weight: 600;
   letter-spacing: .02em;
   color: var(--paper-raise); background: var(--ink);
-  border-radius: 8px; padding: 10px 16px;
+  border-radius: var(--radius-control); padding: 10px 16px;
   text-decoration: none;
   transition: background-color .2s ease;
 }
@@ -1927,7 +1936,7 @@ svg.icon {
   margin: 0;
   padding: 18px 18px 16px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-panel);
   background: var(--paper-raise);
 }
 .pc-question {
@@ -2030,7 +2039,7 @@ svg.icon {
 .traffic-card {
   margin: 0; min-width: 0;
   padding: 20px 20px 18px;
-  border: 1px solid var(--line); border-radius: 12px;
+  border: 1px solid var(--line); border-radius: var(--radius-panel);
   background: var(--paper-raise);
   max-width: 640px;
 }
@@ -2060,7 +2069,7 @@ svg.icon {
   min-height: 44px; padding: 0 16px;
   font-family: var(--data); font-size: 13px; font-weight: 600;
   color: var(--ink); background: var(--paper);
-  border: 1px solid var(--line); border-radius: 8px;
+  border: 1px solid var(--line); border-radius: var(--radius-control);
 }
 .traffic-retry:hover { border-color: var(--ink); background: var(--paper-raise); }
 .traffic-retry:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -2182,15 +2191,8 @@ html[data-motion="reduce"] .tr-enter .tr-bar { animation: none !important; }
 /* A handful of rules in this sheet name literal light values rather than a
    token. They are re-toned here so the dark page is consistent end to end;
    everything driven by the tokens above changes by itself. */
-html[data-theme="dark"] #site-header.is-scrolled {
-  box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 28px -14px rgba(0,0,0,.55);
-}
-html[data-theme="dark"] .header-blur span { background: rgba(18,16,12,.90); }
 html[data-theme="dark"] #site-header nav { --gn-fill: color-mix(in srgb, var(--accent) 26%, var(--paper)); }
-html[data-theme="dark"] #site-header nav a:hover,
-html[data-theme="dark"] .mobile-link:hover,
-html[data-theme="dark"] .spot-item:hover { background: rgba(246,245,241,.07); }
-html[data-theme="dark"] .mobile-nav { box-shadow: 0 20px 40px -24px rgba(0,0,0,.55); }
+html[data-theme="dark"] .spot-item:hover { background: var(--hover-tint); }
 html[data-theme="dark"] #hero::before {
   background-image: radial-gradient(rgba(246,245,241,.12) 1px, transparent 1.4px);
 }
@@ -2218,7 +2220,6 @@ html[data-theme="dark"] .dash-len .stp {
 }
 html[data-theme="dark"] .dash-len .stp-unit { --stp-unit-ink: var(--ink-mute); }
 html[data-theme="dark"] .dash-line-host {
-  --ac-area: rgba(232, 93, 4, .18);
   --ac-grid: var(--line);
   --ac-ink: var(--ink-mute);
   --ac-tip-bg: var(--ink);
@@ -2229,20 +2230,6 @@ html[data-theme="dark"] .footer-motion .squish-switch {
   --ss-thumb-color: #f6f5f1;
 }
 html[data-theme="dark"] .cert-card { box-shadow: 0 1px 2px rgba(0,0,0,.3); }
-@media (prefers-reduced-motion: no-preference) {
-  html[data-theme="dark"] .dash-card:hover,
-  html[data-theme="dark"] .dash-chart-card:hover,
-  html[data-theme="dark"] .cert-card:hover,
-  html[data-theme="dark"] .connect-card:hover {
-    box-shadow: 0 2px 4px rgba(0,0,0,.35), 0 20px 44px -18px rgba(0,0,0,.65);
-  }
-}
-html[data-theme="dark"] .edge-blur {
-  background: linear-gradient(to top,
-    rgba(18,16,12,.94) 0%,
-    rgba(18,16,12,.70) 38%,
-    rgba(18,16,12,0) 100%);
-}
 
 /* Commit the new palette in one paint while the symbiote covers the page. */
 html.theme-instant *, html.theme-instant *::before, html.theme-instant *::after { transition: none !important; }
