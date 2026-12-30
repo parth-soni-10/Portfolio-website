@@ -971,12 +971,16 @@
   } else if (document.readyState === 'complete') whenNear();
   else window.addEventListener('load', whenNear, { once: true });
 
+  /* A small visible slice is enough to paint the dashboard. The traffic
+     charts above it load when they come near the viewport, so a scroll that
+     started before they drew can land a little above this section; the KPIs
+     must still fill as soon as any of it is on screen. */
   if (reduceMotion()) {
     init(false);
   } else if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries, obs) => {
       if (entries[0].isIntersecting) { init(true); obs.disconnect(); }
-    }, { threshold: 0.18 });
+    }, { threshold: 0.05 });
     io.observe(sec);
   } else {
     init(true);
