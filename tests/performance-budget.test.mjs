@@ -1,0 +1,78 @@
+/**
+ * Performance budgets for the home page.
+ *
+ * Measured on the live site before the speed pass (30 Dec 2026): 561 KiB
+ * transferred on mobile Lighthouse with 1,720 ms TBT, and 572 KB in the
+ * throttled browser profile. The easy weight to lose is the weight no visitor
+ * needs before scrolling: the traffic chart pair and the dashboard store read
+ * now wait until their section is near the viewport, Inter is no longer
+ * preloaded for the first screen, and the below-fold images no longer compete
+ * with the hero's stylesheet and fonts. These ceilings keep that from creeping
+ * back. Sizes are gzip (what the server actually sends) unless noted.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+
+const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url));
+const gzipSize = (name) => gzipSync(read(name), { level: 9 }).length;
+const size = (name) => read(name).length;
+const KiB = 1024;
+
+test('the first-screen shell stays inside its byte budget', () => {
+  const shell = gzipSize('index.html') + gzipSize('style.css') + gzipSize('script.js') +
+    size('fonts/dmsans.woff2') + size('fonts/dmsans-italic.woff2');
+  assert.ok(shell <= 115 * KiB, `first-screen shell is ${(shell / KiB).toFixed(1)} KiB, budget 115 KiB`);
+  assert.ok(gzipSize('style.css') <= 24 * KiB, `style.css gzip is ${(gzipSize('style.css') / KiB).toFixed(1)} KiB, budget 24 KiB`);
+  assert.ok(gzipSize('script.js') <= 10 * KiB, `script.js gzip is ${(gzipSize('script.js') / KiB).toFixed(1)} KiB, budget 10 KiB`);
+  assert.ok(gzipSize('gooey-nav.js') <= 5 * KiB, `gooey-nav.js gzip is ${(gzipSize('gooey-nav.js') / KiB).toFixed(1)} KiB, budget 5 KiB`);
+});
+
+test('the below-fold scripts and traffic JSON stay inside their byte budgets', () => {
+  assert.ok(gzipSize('home.js') <= 16 * KiB, `home.js gzip is ${(gzipSize('home.js') / KiB).toFixed(1)} KiB, budget 16 KiB`);
+  assert.ok(gzipSize('traffic-chart.js') <= 8 * KiB, `traffic-chart.js gzip is ${(gzipSize('traffic-chart.js') / KiB).toFixed(1)} KiB, budget 8 KiB`);
+  assert.ok(gzipSize('weekly-chart.js') <= 8 * KiB, `weekly-chart.js gzip is ${(gzipSize('weekly-chart.js') / KiB).toFixed(1)} KiB, budget 8 KiB`);
+  assert.ok(gzipSize('data/traffic.json') <= 1 * KiB, `traffic.json gzip is ${gzipSize('data/traffic.json')} bytes, budget 1 KiB`);
+  assert.ok(gzipSize('data/traffic-weekly.json') <= 1 * KiB, `traffic-weekly.json gzip is ${gzipSize('data/traffic-weekly.json')} bytes, budget 1 KiB`);
+});
+
+test('font files stay inside their budgets and only the first-screen faces are preloaded', () => {
+  assert.ok(size('fonts/dmsans.woff2') <= 38 * KiB, 'DM Sans regular stays under 38 KiB');
+  assert.ok(size('fonts/dmsans-italic.woff2') <= 15 * KiB, 'DM Sans italic stays under 15 KiB');
+  assert.ok(size('fonts/inter.woff2') <= 48 * KiB, 'Inter stays under 48 KiB');
+  const html = read('index.html').toString('utf8');
+  assert.match(html, /<link rel="preload" href="fonts\/dmsans\.woff2"/, 'the hero face is preloaded');
+  assert.match(html, /<link rel="preload" href="fonts\/dmsans-italic\.woff2"/, 'the hero italic face is preloaded');
+  assert.doesNotMatch(html, /<link rel="preload" href="fonts\/inter\.woff2"/, 'Inter (dashboard data face) is not preloaded for the first screen');
+});
+
+test('charts and the dashboard store are requested only near their section', () => {
+  const controller = read('script.js').toString('utf8');
+  const home = read('home.js').toString('utf8');
+  for (const marker of ["querySelector('[data-traffic-chart]')", "querySelector('[data-weekly-chart]')"]) {
+    const at = controller.indexOf(marker);
+    assert.ok(at !== -1, `${marker} loader exists`);
+    const block = controller.slice(at, at + 1400);
+    assert.match(block, /IntersectionObserver/, 'the chart script waits for its section to come near the viewport');
+    assert.match(block, /rootMargin: '800px 0px'/, 'the chart script starts one screen ahead of its section');
+    assert.match(block, /script\.src = '\/(?:traffic|weekly)-chart\.js'/, 'the drawing code is inserted after the intersection');
+  }
+  const storeAt = home.indexOf('const whenNear = () => whenIdle(ensureData);');
+  assert.ok(storeAt !== -1, 'the dashboard store read is gated by whenNear');
+  const storeBlock = home.slice(storeAt, storeAt + 500);
+  assert.match(storeBlock, /IntersectionObserver/, 'the store read waits for the dashboard section');
+  assert.match(storeBlock, /rootMargin: '800px 0px'/, 'the store read starts one screen ahead of the dashboard');
+  assert.doesNotMatch(home, /addEventListener\('load', \(\) => whenIdle\(ensureData\)/, 'the store read no longer starts on load');
+  assert.match(home, /window\.addEventListener\('beforeprint', paintForPrint\)/, 'print still paints the dashboard before any scroll');
+});
+
+test('every home image is low priority but still eager for print', () => {
+  const html = read('index.html').toString('utf8');
+  const imgs = html.match(/<img\b[^>]*>/g) || [];
+  assert.ok(imgs.length >= 18, 'home page images are present');
+  for (const img of imgs) {
+    assert.match(img, /fetchpriority="low"/, `below-fold image is low priority: ${img.slice(0, 80)}`);
+  }
+  assert.doesNotMatch(html, /loading="lazy"/, 'images stay eager so a print before scrolling never has an empty frame');
+});
