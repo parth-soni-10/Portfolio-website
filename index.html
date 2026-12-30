@@ -1646,6 +1646,15 @@
         </div>
       </div>
     </div>
+
+    <!-- The warm paper scene is a still, so reduced motion has nothing to stop.
+         Real width and height reserve its space before the lazy image loads. -->
+    <figure class="footer-scene">
+      <picture>
+        <source srcset="footer-scene.webp" type="image/webp" />
+        <img src="footer-scene.png" alt="Warm paper illustration of a home office: an orange-haired analyst in round glasses and cream headphones types at a laptop on a wooden desk beside a mug and a white helmet. A black-and-teal racing car sits on the floor. Wall art shows Starry Night, a SPIDER-MAN poster and a round window with a Boeing 747 over peach clouds, a red 44 Ferrari and a Nadal portrait. A tennis racket, ball and potted plant stand nearby." width="1568" height="672" loading="lazy" decoding="async" fetchpriority="low" />
+      </picture>
+    </figure>
   </footer>
 
   <!-- Only the page controller stays as a script tag. The header kit, every
