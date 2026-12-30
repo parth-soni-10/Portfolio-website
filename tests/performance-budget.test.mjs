@@ -65,6 +65,7 @@ test('charts and the dashboard store are requested only near their section', () 
   assert.match(storeBlock, /rootMargin: '800px 0px'/, 'the store read starts one screen ahead of the dashboard');
   assert.doesNotMatch(home, /addEventListener\('load', \(\) => whenIdle\(ensureData\)/, 'the store read no longer starts on load');
   assert.match(home, /window\.addEventListener\('beforeprint', paintForPrint\)/, 'print still paints the dashboard before any scroll');
+  assert.match(home, /\{ threshold: 0\.05 \}/, 'the dashboard paints from a small visible slice, so a shifted anchor scroll still fills it');
 });
 
 test('every home image is low priority but still eager for print', () => {
