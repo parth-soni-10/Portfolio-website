@@ -1262,7 +1262,8 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 #contact {
   border-top: 1px solid var(--line);
   max-width: var(--maxw); margin: 0 auto;
-  padding: var(--section-y) var(--pad) 0;
+  /* 88px bottom clears the fixed sections pill so it never covers the scene. */
+  padding: var(--section-y) var(--pad) 88px;
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   gap: 72px;
@@ -1335,7 +1336,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   margin-top: 56px;
   background: var(--paper-raise);
   border: 1px solid var(--line);
-  border-top-left-radius: 14px; border-top-right-radius: 14px;
+  border-radius: var(--radius-card);
   padding: 36px 40px;
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) auto auto;
@@ -1355,6 +1356,25 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .footer-grey-stat-label {
   font-family: var(--data); font-size: 12px; color: var(--ink-mute);
   margin-top: 2px;
+}
+/* The warm paper scene closes the page below the At a Glance band and the
+   copyright line. It is a still image, so reduced motion has nothing to stop. */
+.footer-scene {
+  grid-column: 1 / -1;
+  margin: 24px 0 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--paper-raise);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.footer-scene picture { display: block; }
+.footer-scene img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1568 / 672;
 }
 /* ===================== OPENING SPLASH ===================== */
 /* A one-shot paper curtain: the PS mark, wordmark and rule assemble, then the

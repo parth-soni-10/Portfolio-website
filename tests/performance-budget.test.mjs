@@ -69,14 +69,19 @@ test('charts and the dashboard store are requested only near their section', () 
   assert.match(home, /\{ threshold: 0\.05 \}/, 'the dashboard paints from a small visible slice, so a shifted anchor scroll still fills it');
 });
 
-test('every home image is low priority but still eager for print', () => {
+test('every home image is low priority; the footer scene is lazy while the rest stay eager for print', () => {
   const html = read('index.html').toString('utf8');
   const imgs = html.match(/<img\b[^>]*>/g) || [];
-  assert.ok(imgs.length >= 18, 'home page images are present');
+  assert.ok(imgs.length >= 19, 'home page images are present');
   for (const img of imgs) {
     assert.match(img, /fetchpriority="low"/, `below-fold image is low priority: ${img.slice(0, 80)}`);
+    if (/src="footer-scene\.png"/.test(img)) {
+      assert.match(img, /loading="lazy"/, 'the footer scene waits until the closing band is near');
+      assert.match(img, /decoding="async"/, 'the footer scene decodes off the main paint');
+    } else {
+      assert.doesNotMatch(img, /loading="lazy"/, 'project and certificate images stay eager so a print before scrolling never has an empty frame');
+    }
   }
-  assert.doesNotMatch(html, /loading="lazy"/, 'images stay eager so a print before scrolling never has an empty frame');
 });
 
 test('the images a 1x desktop loads stay inside their byte budget', () => {

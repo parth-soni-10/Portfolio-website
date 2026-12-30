@@ -92,7 +92,11 @@ test('the project rail keeps the chosen project on the history entry', () => {
 
 test('print before scrolling loads every image and paints the dashboard with real figures', () => {
   const html = read('index.html');
-  assert.doesNotMatch(html, /loading="lazy"/, 'home images load with the page, so a print before scrolling never has an empty frame');
+  const imgs = html.match(/<img\b[^>]*>/g) || [];
+  const lazy = imgs.filter((img) => /loading="lazy"/.test(img));
+  assert.equal(lazy.length, 1, 'only the footer scene is lazy');
+  assert.match(lazy[0], /src="footer-scene\.png"/, 'the lazy image is the footer scene below the closing band');
+  assert.ok(imgs.filter((img) => !/loading="lazy"/.test(img)).length >= 18, 'every other home image loads with the page, so a print before scrolling never has an empty frame');
   assert.doesNotMatch(read('tools/project-page.mjs'), /loading="lazy"/, 'the project page generator emits eager images too');
   const js = read('home.js');
   assert.match(js, /window\.addEventListener\('beforeprint', paintForPrint\)/, 'printing before the section scrolls into view paints it first');
