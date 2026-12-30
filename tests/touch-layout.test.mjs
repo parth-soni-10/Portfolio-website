@@ -176,6 +176,7 @@ test("the traffic table summaries keep a 44px tap box", () => {
   assert.ok(summary, ".traffic-details summary has a rule");
   assert.match(summary, /min-height:\s*44px/, "is at least 44px tall");
   assert.match(summary, /padding:\s*11px 0/, "grows the hit box by padding, not a bigger box around the whole row only");
-  assert.match(summary, /font-size:\s*12\.5px/, "keeps the 12.5px label size");
+  assert.match(summary, /font-size:\s*var\(--text-xs\)/, "uses the --text-xs token for the label size");
+  assert.match(css, /--text-xs:\s*12\.5px;/, "the --text-xs token is 12.5px");
   assert.match(summary, /color:\s*var\(--ink-soft\)/, "keeps the soft ink colour");
 });

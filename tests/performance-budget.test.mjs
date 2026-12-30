@@ -13,7 +13,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url));
@@ -77,4 +77,28 @@ test('every home image is low priority but still eager for print', () => {
     assert.match(img, /fetchpriority="low"/, `below-fold image is low priority: ${img.slice(0, 80)}`);
   }
   assert.doesNotMatch(html, /loading="lazy"/, 'images stay eager so a print before scrolling never has an empty frame');
+});
+
+test('the images a 1x desktop loads stay inside their byte budget', () => {
+  const html = read('index.html').toString('utf8');
+  const root = new URL('..', import.meta.url);
+  let total = 0;
+  let picked = 0;
+  for (const picture of html.match(/<picture>[\s\S]*?<\/picture>/g) || []) {
+    const srcset = picture.match(/srcset="([^"]+)"/);
+    if (!srcset || !srcset[1].includes('w,')) continue;
+    const candidates = srcset[1].split(',').map((part) => part.trim().split(/\s+/));
+    if (!candidates.every((part) => part.length === 2 && /^\d+w$/.test(part[1]))) continue;
+    // What a 1x desktop screen needs: 630px project media, 444px certificate media.
+    const need = picture.includes('project-') ? 630 : 444;
+    const fit = candidates
+      .map(([url, width]) => ({ url, width: Number(width.slice(0, -1)) }))
+      .filter((c) => c.width >= need)
+      .sort((a, b) => a.width - b.width)[0];
+    assert.ok(fit, 'each picture has a WebP candidate wide enough for its slot');
+    total += statSync(new URL(fit.url, root)).size;
+    picked += 1;
+  }
+  assert.equal(picked, 17, 'all 11 project and 6 certificate pictures are counted');
+  assert.ok(total <= 220 * KiB, `1x desktop images are ${(total / KiB).toFixed(1)} KiB, budget 220 KiB`);
 });

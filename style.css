@@ -626,7 +626,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 /* The total and the ranked weeks are data, not prose: the card's data face.
    The grid labels are raised to the 12px floor here so the vendored kit stays
    unchanged; the wider gutter keeps the weekday names whole. */
-.connect-gh-graph .ga-total { font-family: var(--data); font-size: 12.5px; }
+.connect-gh-graph .ga-total { font-family: var(--data); font-size: var(--text-xs); }
 .connect-gh-graph .ga-months { height: 16px; }
 .connect-gh-graph .ga-month,
 .connect-gh-graph .ga-days,
@@ -844,7 +844,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .exp-content { min-width: 0; }
 .exp-company {
   font-family: var(--data);
-  font-size: 12.5px; font-weight: 600;
+  font-size: var(--text-xs); font-weight: 600;
   letter-spacing: .02em; text-transform: none;
   color: var(--ink-mute); margin-bottom: 6px;
 }
@@ -994,7 +994,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 }
 .spot-link:hover { color: var(--ink); border-color: var(--ink); }
 .spot-hint {
-  margin-top: 18px; font-size: 12.5px; color: var(--ink-mute);
+  margin-top: 18px; font-size: var(--text-xs); color: var(--ink-mute);
   font-family: var(--data);
 }
 
@@ -1302,7 +1302,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .footer-link:hover { color: var(--ink); }
 .footer-link svg.icon { color: var(--accent-deep); width: 18px; height: 14px; }
 .footer-link-accent { color: var(--accent-deep); font-weight: 700; }
-.footer-resume-note { font-size: 12.5px; color: var(--ink-mute); }
+.footer-resume-note { font-size: var(--text-xs); color: var(--ink-mute); }
 /* The motion switch: a label and a 44x24 track, set like the rest of the
    footer's metadata. The track is the whole control (data-ss-bare), so the
    label is a sibling that names it through aria-labelledby. */
@@ -1320,7 +1320,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 }
 
 .footer-copy {
-  font-family: var(--data); font-size: 12.5px; color: var(--ink-mute);
+  font-family: var(--data); font-size: var(--text-xs); color: var(--ink-mute);
   margin-top: auto; padding-top: 16px;
 }
 .footer-copy a {
@@ -1454,7 +1454,7 @@ body.is-splashing { overflow: hidden; }
 .pp-back {
   display: inline-flex; align-items: center; gap: 8px;
   min-height: 44px; padding: 10px 0;
-  font-family: var(--data); font-size: 12.5px; font-weight: 600;
+  font-family: var(--data); font-size: var(--text-xs); font-weight: 600;
   letter-spacing: .02em; text-transform: none;
   color: var(--ink-soft); text-decoration: none;
   margin-bottom: 4px;
@@ -1547,7 +1547,7 @@ body.is-splashing { overflow: hidden; }
 }
 .pp-case .pp-shot figcaption {
   margin-top: 8px;
-  font-size: 12.5px;
+  font-size: var(--text-xs);
   line-height: 1.45;
 }
 .pp-footer { border-top: 1px solid var(--line); }
@@ -2024,7 +2024,7 @@ svg.icon {
 }
 .traffic-legend {
   list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0;
-  font-family: var(--data); font-size: 12.5px; color: var(--ink-soft);
+  font-family: var(--data); font-size: var(--text-xs); color: var(--ink-soft);
 }
 .traffic-legend li { display: flex; align-items: center; gap: 7px; }
 .traffic-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
@@ -2077,13 +2077,13 @@ svg.icon {
   font-family: var(--data); font-size: 13px; font-variant-numeric: tabular-nums;
   color: var(--ink); margin: 8px 0 0; min-height: 20px;
 }
-.traffic-note { font-size: 12.5px; line-height: 1.5; color: var(--ink-mute); margin: 6px 0 0; }
+.traffic-note { font-size: var(--text-xs); line-height: 1.5; color: var(--ink-mute); margin: 6px 0 0; }
 .traffic-details { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .traffic-details summary {
   cursor: pointer; min-height: 44px; padding: 11px 0;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   list-style: none;
-  font-family: var(--data); font-size: 12.5px; color: var(--ink-soft);
+  font-family: var(--data); font-size: var(--text-xs); color: var(--ink-soft);
 }
 .traffic-details summary::-webkit-details-marker { display: none; }
 /* The chevron turns when the table opens (the uispace Collapsible idea, as
@@ -2099,7 +2099,7 @@ svg.icon {
 .traffic-details summary:hover { color: var(--ink); }
 .traffic-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 .traffic-source {
-  font-size: 12.5px; line-height: 1.55; color: var(--ink-mute);
+  font-size: var(--text-xs); line-height: 1.55; color: var(--ink-mute);
   margin: 14px 0 0; max-width: 86ch;
 }
 .traffic-source code { font-family: var(--data); font-size: 12px; color: var(--ink-soft); }
@@ -2129,9 +2129,9 @@ svg.icon {
 .tr-hit { cursor: crosshair; touch-action: pan-y; }
 .tr-table {
   width: 100%; border-collapse: collapse; margin: 10px 0 0;
-  font-family: var(--data); font-size: 12.5px;
+  font-family: var(--data); font-size: var(--text-xs);
 }
-.tr-table caption { text-align: left; font-size: 12.5px; color: var(--ink-mute); padding-bottom: 6px; }
+.tr-table caption { text-align: left; font-size: var(--text-xs); color: var(--ink-mute); padding-bottom: 6px; }
 .tr-table th, .tr-table td {
   text-align: left; padding: 5px 8px 5px 0;
   border-top: 1px solid var(--line); font-weight: 400; color: var(--ink-soft);
