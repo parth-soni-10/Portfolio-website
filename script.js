@@ -312,10 +312,11 @@
 
 /* ── TRAFFIC CHARTS ───────────────────────────────── */
 /* The day-on-day traffic chart reads one small JSON file written by a scheduled job.
-   The drawing code loads after the load event, like the project charts, so
-   it is not in the first paint's path. */
+   The section sits far below the first screen, so neither the drawing code nor
+   its data is requested until the chart is about to scroll into view. */
 (function () {
-  if (!document.querySelector('[data-traffic-chart]')) return;
+  const host = document.querySelector('[data-traffic-chart]');
+  if (!host) return;
   let started = false;
   const start = () => {
     if (started) return;
@@ -325,7 +326,16 @@
     script.defer = true;
     document.body.appendChild(script);
   };
-  const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 240));
+  const idle = () => {
+    const run = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 240));
+    if (!('IntersectionObserver' in window)) { run(); return; }
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      io.disconnect();
+      run();
+    }, { rootMargin: '800px 0px' });
+    io.observe(host);
+  };
   if (document.readyState === 'complete') idle();
   else window.addEventListener('load', idle);
 })();
@@ -333,11 +343,11 @@
 
 /* ── WEEKLY TRAFFIC CHARTS ────────────────────────── */
 /* The week-on-week traffic chart reads the static data/traffic-weekly.json file the
-   same twice-a-day job writes beside data/traffic.json. The drawing code
-   loads after the load event, like the daily charts, so it is not in the
-   first paint's path. */
+   same twice-a-day job writes beside data/traffic.json. Like the daily chart,
+   the drawing code is requested only when the chart is about to scroll into view. */
 (function () {
-  if (!document.querySelector('[data-weekly-chart]')) return;
+  const host = document.querySelector('[data-weekly-chart]');
+  if (!host) return;
   let started = false;
   const start = () => {
     if (started) return;
@@ -347,7 +357,16 @@
     script.defer = true;
     document.body.appendChild(script);
   };
-  const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 240));
+  const idle = () => {
+    const run = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 240));
+    if (!('IntersectionObserver' in window)) { run(); return; }
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      io.disconnect();
+      run();
+    }, { rootMargin: '800px 0px' });
+    io.observe(host);
+  };
   if (document.readyState === 'complete') idle();
   else window.addEventListener('load', idle);
 })();

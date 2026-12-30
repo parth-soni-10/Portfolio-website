@@ -955,14 +955,21 @@
   }
   window.addEventListener('beforeprint', paintForPrint);
 
-  /* The store read starts once the page has painted. It is a 90 KB answer for
-     a section five screens down, and it competes for the same connection the
-     hero's stylesheet and fonts need; the section still fills on its first
-     scroll into view, which is where `init()` runs. */
+  /* The store read waits until the dashboard is about to enter the viewport.
+     It is a 90 KB answer for a section five screens down, and it competes for
+     the same connection the hero's stylesheet and fonts need. A print before
+     scrolling paints the labelled snapshot (paintForPrint); the live rows
+     replace it as soon as this read lands. */
   const whenIdle = (fn) =>
     ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 240));
-  if (document.readyState === 'complete') whenIdle(ensureData);
-  else window.addEventListener('load', () => whenIdle(ensureData), { once: true });
+  const whenNear = () => whenIdle(ensureData);
+  if ('IntersectionObserver' in window) {
+    const storeIo = new IntersectionObserver((entries, obs) => {
+      if (entries.some((entry) => entry.isIntersecting)) { obs.disconnect(); whenNear(); }
+    }, { rootMargin: '800px 0px' });
+    storeIo.observe(sec);
+  } else if (document.readyState === 'complete') whenNear();
+  else window.addEventListener('load', whenNear, { once: true });
 
   if (reduceMotion()) {
     init(false);
