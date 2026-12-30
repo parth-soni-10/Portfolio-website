@@ -30,7 +30,7 @@ test('the experience timeline is one rail with a node per role', () => {
 test('the traffic disclosure rows keep their tap box and gain a turning chevron', () => {
   const css = read('style.css');
   const summary = css.match(/\.traffic-details summary\s*\{([^}]*)\}/s)[1];
-  for (const rule of [/min-height:\s*44px/, /padding:\s*11px 0/, /font-family:\s*var\(--data\)/, /font-size:\s*12\.5px/, /color:\s*var\(--ink-soft\)/]) {
+  for (const rule of [/min-height:\s*44px/, /padding:\s*11px 0/, /font-family:\s*var\(--data\)/, /font-size:\s*var\(--text-xs\)/, /color:\s*var\(--ink-soft\)/]) {
     assert.match(summary, rule);
   }
   assert.match(summary, /display:\s*flex/, 'the label and chevron sit on one row');

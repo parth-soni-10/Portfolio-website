@@ -165,9 +165,10 @@ export const page = ({ project, previous, next, csp, referrer, chart }) => {
   const media = project.media
     ? `      <div class="pp-media">
         <picture>
-${project.media.webpSmall ? `          <source media="(max-width: 760px)" srcset="/${project.media.webpSmall}" type="image/webp" />
-` : ''}${project.media.webp ? `          <source srcset="/${project.media.webp}" type="image/webp" />
-` : ''}          <img src="/${project.media.src}" alt="${escapeAttr(project.media.alt)}" width="${project.media.width}" height="${project.media.height}" decoding="async" />
+${project.media.srcset
+    ? `          <source srcset="${project.media.srcset}"${project.media.sizes ? ` sizes="${project.media.sizes}"` : ''} type="image/webp" />
+`
+    : ''}          <img src="/${project.media.src}" alt="${escapeAttr(project.media.alt)}" width="${project.media.width}" height="${project.media.height}" decoding="async" />
         </picture>
       </div>
 `

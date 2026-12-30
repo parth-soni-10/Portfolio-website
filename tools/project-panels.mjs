@@ -50,6 +50,16 @@ const parsePanel = (chunk) => {
   const img = media.match(/<img\b[^>]*>/)?.[0] ?? '';
   const webp = media.match(/<source\b(?![^>]*media=)[^>]*srcset="([^"]+)"[^>]*type="image\/webp"/)?.[1] ?? null;
   const webpSmall = media.match(/<source\b[^>]*media="[^"]*"[^>]*srcset="([^"]+)"[^>]*type="image\/webp"/)?.[1] ?? null;
+  const webpSizes = media.match(/<source\b[^>]*srcset="[^"]+"[^>]*sizes="([^"]+)"[^>]*type="image\/webp"/)?.[1] ?? null;
+  /* The home page offers both widths in one srcset with width descriptors:
+     make every candidate root-absolute for the project page, which lives a
+     folder deeper. */
+  const srcset = webp && /\d+w/.test(webp)
+    ? webp.split(',').map((part) => {
+        const [url, ...desc] = part.trim().split(/\s+/);
+        return `/${url}${desc.length ? ` ${desc.join(' ')}` : ''}`;
+      }).join(', ')
+    : null;
   const tags = [...(chunk.match(new RegExp(`<div class="${escapePattern(PANEL.tags)}">([\\s\\S]*?)<\\/div>`))?.[1] ?? '')
     .matchAll(new RegExp(`<span class="${escapePattern(PANEL.tag)}">([\\s\\S]*?)<\\/span>`, 'g'))].map((m) => collapse(m[1]));
 
@@ -71,8 +81,10 @@ const parsePanel = (chunk) => {
     media: img
       ? {
           src: attr(img, /<img\b[^>]*>/, 'src'),
-          webp,
-          webpSmall,
+          webp: srcset ? null : webp,
+          webpSmall: srcset ? null : webpSmall,
+          srcset,
+          sizes: srcset ? webpSizes : null,
           alt: attr(img, /<img\b[^>]*>/, 'alt') ?? '',
           width: attr(img, /<img\b[^>]*>/, 'width') ?? '800',
           height: attr(img, /<img\b[^>]*>/, 'height') ?? '450',
