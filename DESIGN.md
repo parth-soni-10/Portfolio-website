@@ -42,6 +42,7 @@ light value.
 | `--accent-deep` | `#b44500` | `#ff9a57` | Accent text on light surfaces (WCAG AA on paper). |
 | `--accent-active` | `#a63f00` | `#ffb27a` | The active nav link only: it sits on the nav's soft blob, where `--accent-deep` measures 4.42:1. `script.js` writes it via `style.color`. |
 | `--accent-soft` | `#fdeee0` | `#2a1a0f` | Peach wash: pull quote, active rail item, callouts, snapshot note. |
+| `--accent-bar-soft` | `#c2671e` | same | Second, quieter orange bar in the `/analysis/` charts. |
 | `--ink-a04` | `rgba(22,19,14,.04)` | same | Quiet fill (card resting shadow, project rail hover). |
 | `--hover-tint` | `rgba(22,19,14,.05)` | `rgba(246,245,241,.07)` | Hover fill on nav links, theme toggle and mobile links. |
 | `--header-veil` | `rgba(246,245,241,.90)` | `rgba(18,16,12,.90)` | The header's blur layer. |
@@ -152,7 +153,9 @@ Breakpoints (`style.css` media queries):
 
 Touch rule: interactive controls keep a `44px` minimum target (`min-height` or
 padding): nav links, theme and menu buttons, summary rows, table sort buttons,
-footer links, traffic retry button and chart summaries.
+footer links, traffic retry button and chart summaries. Inline prose links on
+`/privacy` and the `/analysis/` project-list link grow a `::after` hit box to
+`44px` without changing line height; print drops it.
 
 ## Radii
 
@@ -221,7 +224,9 @@ Motion rules:
   (`.42`, hover `.72` for light bars). Every chart has text read-outs and a
   real data table.
 - Icons are inline `<svg class="icon">` with `aria-hidden="true"` and
-  `focusable="false"`. No icon font, no CDN.
+  `focusable="false"`. No icon font, no CDN. The header menu and theme controls
+  share a 24-unit viewBox, `18px` box and `2px` round stroke; the menu toggle
+  uses an inline `.menu-icon` SVG, not a text glyph.
 - No inline `style=""` in markup (CSP `style-src 'self'`). One exception in
   behaviour only: `script.js` sets `style.color` on the active nav link to
   `var(--accent-active)`.

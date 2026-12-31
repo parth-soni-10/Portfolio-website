@@ -52,6 +52,8 @@
      --accent-deep measures 4.42:1. */
   --accent-active: #a63f00;
   --accent-soft:  #fdeee0;
+  /* The quieter second orange bar in the /analysis/ charts (was a literal). */
+  --accent-bar-soft: #c2671e;
 
   /* Scroll Island - the section index pill. The kit's green becomes this
      site's orange, and the ring rides the deeper accent so it reads on paper
@@ -374,6 +376,13 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   background: none; border: 0; color: var(--ink);
   font-size: 22px; line-height: 1;
 }
+/* The menu glyph is an SVG in the same 24-unit grid, 2px round stroke and
+   18px box as the theme icons, so both header buttons share one icon style. */
+.menu-toggle .menu-icon {
+  width: 18px; height: 18px;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
 
 .mobile-nav {
   position: fixed; top: 64px; left: 0; right: 0; z-index: 99;
@@ -419,6 +428,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .hero-h1 {
   font-size: clamp(44px, 6.4vw, 76px);
   font-weight: 800; letter-spacing: -.035em; line-height: 1.02;
+  overflow-wrap: anywhere;
   margin-bottom: calc(.14em + 4px); /* the line masks pull .14em back up, so this lands 4px under the last line */
 }
 .hero-h1 em {
@@ -517,6 +527,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   font-size: 30px; font-weight: 700; letter-spacing: -.02em;
   color: var(--ink);
   line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 .big-desc { font-size: 13px; color: var(--ink-mute); margin-top: 4px; }
 
@@ -601,7 +612,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .connect-body { padding: 26px 28px 30px; }
 .connect-pane { display: none; }
 .connect-pane.active { display: block; }
-.connect-pane-title { font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 4px; }
+.connect-pane-title { font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 4px; overflow-wrap: anywhere; }
 .connect-pane-desc { font-size: 15px; color: var(--ink-soft); max-width: 58ch; }
 .connect-gh-stats { color: var(--ink-mute); font-family: var(--data); font-size: 13.5px; }
 
@@ -798,6 +809,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .section-h-light {
   font-size: var(--text-display);
   font-weight: 800; letter-spacing: -.03em; line-height: 1.05;
+  overflow-wrap: anywhere;
 }
 .section-h-light em { font-style: italic; color: var(--accent-deep); }
 .exp-count {
@@ -849,7 +861,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   letter-spacing: .02em; text-transform: none;
   color: var(--ink-mute); margin-bottom: 6px;
 }
-.exp-role { font-size: var(--text-xl); font-weight: 700; letter-spacing: -.02em; margin-bottom: 14px; }
+.exp-role { font-size: var(--text-xl); font-weight: 700; letter-spacing: -.02em; margin-bottom: 14px; overflow-wrap: anywhere; }
 .exp-bullets { list-style: none; display: grid; gap: 10px; margin-bottom: 18px; max-width: 68ch; }
 .exp-bullets li {
   position: relative; padding-left: 20px;
@@ -913,7 +925,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
 }
 .built-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-card); transform: translateY(-2px); }
-.built-name { font-size: 16px; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
+.built-name { font-size: 16px; font-weight: 700; color: var(--ink); letter-spacing: -.01em; overflow-wrap: anywhere; }
 .built-desc { font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
 .built-url {
   margin-top: 10px;
@@ -977,7 +989,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .sc-num {
   font-size: 13px; font-weight: 700; color: var(--accent-deep);
 }
-.sc-title { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+.sc-title { font-size: 26px; font-weight: 700; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .sc-desc { font-size: 15px; color: var(--ink-soft); margin: 0 0 20px; max-width: 62ch; }
 .sc-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
 .ptag {
@@ -2075,6 +2087,7 @@ svg.icon {
 .traffic-title { font-size: 16px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
 .traffic-range { font-family: var(--data); font-size: 12px; color: var(--ink-mute); }
 .traffic-headline {
+  overflow-wrap: anywhere;
   font-family: var(--data); font-size: 13px; color: var(--ink-soft);
   margin: 0 0 8px; font-variant-numeric: tabular-nums;
   min-height: 28px;

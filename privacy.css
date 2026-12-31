@@ -218,6 +218,12 @@ code {
 .legal-footer a { color: var(--ink-soft); text-decoration: none; }
 .legal-footer a:hover { color: var(--accent-deep); text-decoration: underline; }
 
+/* Inline prose links and footer links grow a 44px hit box without moving the
+   layout: a pseudo-element hit area, the same pattern the home page uses. */
+.legal-main a, .legal-footer a { position: relative; }
+.legal-main a::after { content: ""; position: absolute; inset: -11px -2px; }
+.legal-footer a::after { content: ""; position: absolute; inset: -15px -6px; }
+
 /* Print: the notice is the document; the header links and the skip link are
    navigation, and a dark OS preference must not print light text on white. */
 @media print {
@@ -237,6 +243,7 @@ code {
   .legal-header, .skip-link { display: none !important; }
   .legal-main { padding-top: 0; }
   a { color: #000; }
+  .legal-main a::after, .legal-footer a::after { content: none; }
 }
 
 @media (max-width: 640px) {

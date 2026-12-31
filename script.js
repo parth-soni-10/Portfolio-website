@@ -52,16 +52,19 @@
   const mobileNav  = document.getElementById('mobileNav');
 
   if (menuToggle && mobileNav) {
+    /* Same 24-unit grid, 2px round stroke and 18px box as the theme icons. */
+    const MENU_ICON = '<svg class="menu-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+    const CLOSE_ICON = '<svg class="menu-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     menuToggle.addEventListener('click', () => {
       const isOpen = mobileNav.classList.toggle('open');
       menuToggle.setAttribute('aria-expanded', String(isOpen));
-      menuToggle.innerHTML = isOpen ? '&#10005;' : '&#9776;';
+      menuToggle.innerHTML = isOpen ? CLOSE_ICON : MENU_ICON;
     });
 
     mobileNav.querySelectorAll('.mobile-link').forEach(link => {
       link.addEventListener('click', () => {
         mobileNav.classList.remove('open');
-        menuToggle.innerHTML = '&#9776;';
+        menuToggle.innerHTML = MENU_ICON;
         menuToggle.setAttribute('aria-expanded', 'false');
       });
     });
@@ -69,7 +72,7 @@
     document.addEventListener('click', (e) => {
       if (!mobileNav.contains(e.target) && !menuToggle.contains(e.target)) {
         mobileNav.classList.remove('open');
-        menuToggle.innerHTML = '&#9776;';
+        menuToggle.innerHTML = MENU_ICON;
         menuToggle.setAttribute('aria-expanded', 'false');
       }
     });
@@ -77,7 +80,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && mobileNav.classList.contains('open')) {
         mobileNav.classList.remove('open');
-        menuToggle.innerHTML = '&#9776;';
+        menuToggle.innerHTML = MENU_ICON;
         menuToggle.setAttribute('aria-expanded', 'false');
         menuToggle.focus();
       }
