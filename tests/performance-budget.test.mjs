@@ -75,7 +75,7 @@ test('every home image is low priority; the footer scene is lazy while the rest 
   assert.ok(imgs.length >= 19, 'home page images are present');
   for (const img of imgs) {
     assert.match(img, /fetchpriority="low"/, `below-fold image is low priority: ${img.slice(0, 80)}`);
-    if (/src="footer-scene\.png"/.test(img)) {
+    if (/src="scenes\/footer-scene\.png"/.test(img)) {
       assert.match(img, /loading="lazy"/, 'the footer scene waits until the closing band is near');
       assert.match(img, /decoding="async"/, 'the footer scene decodes off the main paint');
     } else {

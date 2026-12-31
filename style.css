@@ -177,6 +177,7 @@ body {
   line-height: 1.65;
   color: var(--ink);
   background: var(--paper);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -1361,11 +1362,15 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
    copyright line. It is a still image, so reduced motion has nothing to stop. */
 .footer-scene {
   grid-column: 1 / -1;
-  margin: 24px 0 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
+  /* Full-bleed: the picture runs edge to edge with no side margin or card inset.
+     100vw is clamped by the overflow-x: clip on body, so a classic scrollbar
+     can never add a sideways scroll. */
+  width: 100vw;
+  margin: 24px calc(50% - 50vw) 0;
+  border: 0;
+  border-radius: 0;
   background: var(--paper-raise);
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
   overflow: hidden;
 }
 .footer-scene picture { display: block; }

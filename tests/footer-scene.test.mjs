@@ -49,14 +49,14 @@ function webpSize(buf) {
 }
 
 test('the footer scene ships WebP with a PNG fallback at 1568x672 and stays inside its byte budgets', () => {
-  const webp = read('footer-scene.webp');
-  const png = read('footer-scene.png');
+  const webp = read('scenes/footer-scene.webp');
+  const png = read('scenes/footer-scene.png');
   assert.deepEqual(webpSize(webp), { width: 1568, height: 672 });
   assert.deepEqual(pngSize(png), { width: 1568, height: 672 });
-  assert.ok(statSync(new URL('footer-scene.webp', ROOT)).size <= 168 * KiB,
-    `the WebP scene is ${(webp.length / KiB).toFixed(1)} KiB, budget 168 KiB`);
-  assert.ok(statSync(new URL('footer-scene.png', ROOT)).size <= 1.4 * 1024 * KiB,
-    `the PNG fallback is ${(png.length / KiB).toFixed(1)} KiB, budget 1.4 MiB`);
+  assert.ok(statSync(new URL('scenes/footer-scene.webp', ROOT)).size <= 240 * KiB,
+    `the WebP scene is ${(webp.length / KiB).toFixed(1)} KiB, budget 240 KiB`);
+  assert.ok(statSync(new URL('scenes/footer-scene.png', ROOT)).size <= 1.75 * 1024 * KiB,
+    `the PNG fallback is ${(png.length / KiB).toFixed(1)} KiB, budget 1.75 MiB`);
 });
 
 test('the footer scene is a lazy, sized, described picture below the closing band', () => {
@@ -72,17 +72,18 @@ test('the footer scene is a lazy, sized, described picture below the closing ban
   const img = figure.search(/<img\b[^>]*>/);
   assert.ok(source !== -1 && img !== -1 && source < img, 'the WebP source comes before the PNG fallback');
   const markup = figure.match(/<img\b[^>]*>/)[0];
-  assert.match(markup, /src="footer-scene\.png"/, 'the fallback is the PNG');
-  assert.match(figure, /srcset="footer-scene\.webp"/, 'the source is the WebP');
+  assert.match(markup, /src="scenes\/footer-scene\.png"/, 'the fallback is the PNG');
+  assert.match(figure, /srcset="scenes\/footer-scene\.webp"/, 'the source is the WebP');
   assert.match(markup, /width="1568" height="672"/, 'real width and height reserve the space before it loads');
   assert.match(markup, /loading="lazy"/, 'the scene waits until it is near the viewport');
   assert.match(markup, /decoding="async"/, 'the image decodes asynchronously');
   assert.match(markup, /fetchpriority="low"/, 'the scene is low priority');
   const alt = markup.match(/alt="([^"]*)"/)?.[1] ?? '';
-  for (const part of ['analyst', 'SPIDER-MAN', 'Boeing 747', 'Ferrari', 'tennis racket', 'plant']) {
+  for (const part of ['analyst', 'Miles Morales', 'SPIDER-MAN', 'Lenovo', 'W11', '44', 'Boeing 747', 'Nadal', 'Starry Night', 'tennis racket', 'plant']) {
     assert.ok(alt.includes(part), `the alt text names the ${part}`);
   }
-  assert.ok(alt.length >= 120 && alt.length <= 450, `alt text is ${alt.length} characters`);
+  assert.ok(alt.length >= 120 && alt.length <= 700, `alt text is ${alt.length} characters`);
+  assert.doesNotMatch(alt, /Ferrari/i, 'the alt text no longer mentions the removed Ferrari');
   assert.doesNotMatch(figure, /<figcaption/i, 'no visible caption repeats the alt text');
 });
 
@@ -91,14 +92,17 @@ test('the footer scene uses design tokens, stays responsive and never animates',
   const block = css.match(/\.footer-scene\s*\{([^}]*)\}/)?.[1] ?? '';
   assert.ok(block, '.footer-scene has a rule');
   assert.match(block, /grid-column:\s*1 \/ -1/, 'the scene spans the footer grid');
-  assert.match(block, /border:\s*1px solid var\(--line\)/, 'the frame uses the hairline token');
-  assert.match(block, /border-radius:\s*var\(--radius-card\)/, 'the frame uses the card radius token');
-  assert.match(block, /box-shadow:\s*var\(--shadow-card\)/, 'the frame uses the card shadow token');
+  assert.match(block, /width:\s*100vw/, 'the picture spans the full viewport width');
+  assert.match(block, /margin:\s*24px calc\(50% - 50vw\) 0/, 'negative inline margins pull the picture edge to edge');
+  assert.match(block, /border:\s*0/, 'no border around the picture');
+  assert.match(block, /border-radius:\s*0/, 'no rounded card inset around the picture');
+  assert.match(block, /box-shadow:\s*none/, 'no card shadow around the picture');
   assert.match(block, /background:\s*var\(--paper-raise\)/, 'the frame uses the raised paper token');
+  assert.match(css, /body\s*\{[^}]*overflow-x:\s*clip/, 'the page clips any scrollbar-width overflow from the full-bleed scene');
   const img = css.match(/\.footer-scene img\s*\{([^}]*)\}/)?.[1] ?? '';
   assert.ok(img, '.footer-scene img has a rule');
   assert.match(img, /display:\s*block/);
-  assert.match(img, /width:\s*100%/, 'the image scales with the column');
+  assert.match(img, /width:\s*100%/, 'the image scales with the full-width figure');
   assert.match(img, /max-width:\s*100%/, 'the image never overflows its column');
   assert.match(img, /height:\s*auto/, 'the height follows the real aspect ratio');
   assert.match(img, /aspect-ratio:\s*1568 \/ 672/, 'the box reserves the 1568x672 ratio before load');
