@@ -79,11 +79,12 @@ test('the footer scene is a lazy, sized, described picture below the closing ban
   assert.match(markup, /decoding="async"/, 'the image decodes asynchronously');
   assert.match(markup, /fetchpriority="low"/, 'the scene is low priority');
   const alt = markup.match(/alt="([^"]*)"/)?.[1] ?? '';
-  for (const part of ['analyst', 'Miles Morales', 'SPIDER-MAN', 'Lenovo', 'W11', '44', 'Boeing 747', 'Nadal', 'Starry Night', 'tennis racket', 'plant']) {
+  for (const part of ['analyst', 'Sony WH-CH720N', 'Miles Morales', 'SPIDER-MAN', 'W11', '44', 'Ferrari SF-26', 'Boeing 747', 'Nadal', 'Starry Night', 'tennis racket', 'plant']) {
     assert.ok(alt.includes(part), `the alt text names the ${part}`);
   }
   assert.ok(alt.length >= 120 && alt.length <= 700, `alt text is ${alt.length} characters`);
-  assert.doesNotMatch(alt, /Ferrari/i, 'the alt text no longer mentions the removed Ferrari');
+  assert.doesNotMatch(alt, /Lenovo/i, 'the laptop has no Lenovo branding');
+  assert.doesNotMatch(alt, /helmet/i, 'the helmet is gone from the scene');
   assert.doesNotMatch(figure, /<figcaption/i, 'no visible caption repeats the alt text');
 });
 
