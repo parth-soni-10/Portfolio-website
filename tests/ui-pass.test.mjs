@@ -85,6 +85,8 @@ test("the menu toggle uses the shared 24-unit SVG icon, not a text glyph", () =>
   assert.doesNotMatch(script, /&#9776;|&#10005;/, "script.js swaps the same SVG icons, not glyphs");
   assert.match(script, /CLOSE_ICON = '<svg class="menu-icon"[^']*viewBox="0 0 24 24"[^']*><path d="M6 6l12 12M18 6L6 18"\/><\/svg>'/,
     "the open state uses the same icon box and stroke");
+  assert.match(script, /!e\.composedPath\(\)\.includes\(menuToggle\)/,
+    "swapping the SVG child must not turn the toggle click into an outside click");
 
   const icon = declarations(css, ".menu-toggle .menu-icon");
   assert.match(icon, /width:\s*18px/);
