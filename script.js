@@ -70,7 +70,10 @@
     });
 
     document.addEventListener('click', (e) => {
-      if (!mobileNav.contains(e.target) && !menuToggle.contains(e.target)) {
+      /* composedPath keeps the button in the path even after its SVG child is
+         replaced, so clicking the toggle does not count as an outside click. */
+      if (!mobileNav.contains(e.target) && !menuToggle.contains(e.target) &&
+          !e.composedPath().includes(menuToggle)) {
         mobileNav.classList.remove('open');
         menuToggle.innerHTML = MENU_ICON;
         menuToggle.setAttribute('aria-expanded', 'false');
