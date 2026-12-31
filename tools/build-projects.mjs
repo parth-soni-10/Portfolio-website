@@ -68,7 +68,7 @@ export const buildAll = async () => {
       page({ project, previous, next, csp, referrer, chart: charts.get(project.slug) }),
     );
   });
-  return { pages, projects, csp };
+  return { pages, projects, csp, referrer, charts };
 };
 
 const sitemapProblems = async (projects) => {

@@ -20,7 +20,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
-import { buildAll, loadChart } from './build-projects.mjs';
+import { buildAll } from './build-projects.mjs';
 import { SITE, EMAIL, SITE_NAME, OG_IMAGE_ALT, readableDate } from './site-meta.mjs';
 
 const ROOT = new URL('..', import.meta.url);
@@ -33,17 +33,8 @@ const DESCRIPTION =
   'One printable A4 sheet: Parth Soni, data analyst in Dublin, his best numbers and eleven projects each with one figure and a link.';
 
 export const buildProof = async () => {
-  const index = await readFile(new URL('index.html', ROOT), 'utf8');
-  const csp = index.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i)?.[1];
-  const referrer = index.match(/<meta\s+name="referrer"\s+content="([^"]+)"/i)?.[1];
-  if (!csp || !referrer) throw new Error('index.html has no meta CSP / referrer to copy');
-
-  const { projects } = await buildAll();
-  const rows = [];
-  for (const project of projects) {
-    const chart = await loadChart(project.slug);
-    rows.push({ project, chart });
-  }
+  const { projects, charts, csp, referrer } = await buildAll();
+  const rows = projects.map((project) => ({ project, chart: charts.get(project.slug) }));
 
   const readOn = rows.map((row) => row.chart.readOn).sort().pop();
   const featured = rows.filter((row) => row.chart.featured).slice(0, 3);

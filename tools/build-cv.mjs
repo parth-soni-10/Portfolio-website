@@ -28,13 +28,12 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 import { buildAll } from './build-projects.mjs';
-import { SITE, MONTHS, EMAIL, mailto } from './site-meta.mjs';
+import { SITE, EMAIL, mailto, AUTHOR, readableDate } from './site-meta.mjs';
 
 const ROOT = new URL('..', import.meta.url);
 
 /* ------------------------------------------------------------------ content */
 
-const NAME = 'Parth Shirish Soni';
 const ROLE = 'Data Analyst';
 const CONTACT = [
   [
@@ -310,11 +309,11 @@ function liveLink(project) {
 }
 
 export const buildCv = async () => {
-  const { projects } = await buildAll();
+  const { projects, charts } = await buildAll();
   const doc = document();
 
   /* ---- page 1: who, what he has done, where he studied */
-  doc.text(NAME, { size: 21, bold: true });
+  doc.text(AUTHOR, { size: 21, bold: true });
   doc.y -= 15;
   doc.text(ROLE, { size: 11.5, bold: true, color: ACCENT });
   doc.y -= 14;
@@ -380,7 +379,7 @@ export const buildCv = async () => {
      fail every day without a single fact having changed. */
   let newestRead = '';
   for (const project of projects) {
-    const chart = JSON.parse(await readFile(new URL(`data/projects/${project.slug}.json`, ROOT), 'utf8'));
+    const chart = charts.get(project.slug);
     if (chart.readOn > newestRead) newestRead = chart.readOn;
     const link = liveLink(project);
     // One project is one block: its title, its figure, its stack and its link
@@ -404,8 +403,7 @@ export const buildCv = async () => {
   doc.rule();
   doc.text(`Portfolio and live links: ${SITE.replace('https://', '')}`, { size: 8.2, color: MUTED });
   doc.y -= 10;
-  const built = newestRead.split('-').map(Number);
-  doc.text(`Figures read on ${built[2]} ${MONTHS[built[1] - 1]} ${built[0]}.`, { size: 7.8, color: MUTED });
+  doc.text(`Figures read on ${readableDate(newestRead)}.`, { size: 7.8, color: MUTED });
 
   return doc.toBuffer();
 };

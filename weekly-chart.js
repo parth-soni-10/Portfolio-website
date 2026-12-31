@@ -198,12 +198,10 @@
 
   const tickText = (value) => (Number.isInteger(value) ? num(value) : value.toFixed(1));
 
+  /* The totals are already in the file (validSeries checks both), so read
+     them instead of summing the weekdays a second way. */
   function totalsOf(series) {
-    const total = (part) => series.weekdays.reduce(
-      (sum, day) => ({ pageViews: sum.pageViews + day[part].pageViews, visits: sum.visits + day[part].visits }),
-      { pageViews: 0, visits: 0 },
-    );
-    return { thisWeek: total('this'), lastWeek: total('last') };
+    return { thisWeek: series.thisWeek, lastWeek: series.lastWeek };
   }
 
   function draw(fig, key, data, enter) {
