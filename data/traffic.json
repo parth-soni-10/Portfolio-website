@@ -1,28 +1,10 @@
 {
-  "updatedOn": "2026-12-28",
-  "from": "2026-12-21",
-  "to": "2026-12-28",
+  "updatedOn": "2026-12-31",
+  "from": "2026-12-24",
+  "to": "2026-12-31",
   "allSites": {
     "name": "All sites",
     "days": [
-      {
-        "date": "2026-12-21",
-        "pageViews": 1700,
-        "visits": 820,
-        "hasData": true
-      },
-      {
-        "date": "2026-12-22",
-        "pageViews": 2280,
-        "visits": 820,
-        "hasData": true
-      },
-      {
-        "date": "2026-12-23",
-        "pageViews": 3600,
-        "visits": 1380,
-        "hasData": true
-      },
       {
         "date": "2026-12-24",
         "pageViews": 2710,
@@ -49,14 +31,32 @@
       },
       {
         "date": "2026-12-28",
-        "pageViews": 220,
-        "visits": 100,
+        "pageViews": 560,
+        "visits": 350,
+        "hasData": true
+      },
+      {
+        "date": "2026-12-29",
+        "pageViews": 2220,
+        "visits": 1470,
+        "hasData": true
+      },
+      {
+        "date": "2026-12-30",
+        "pageViews": 1710,
+        "visits": 1280,
+        "hasData": true
+      },
+      {
+        "date": "2026-12-31",
+        "pageViews": 250,
+        "visits": 130,
         "hasData": true
       }
     ],
     "totals": {
-      "pageViews": 17860,
-      "visits": 11450
+      "pageViews": 14800,
+      "visits": 11560
     },
     "sitesWithData": 7,
     "sitesWithoutData": []
@@ -65,24 +65,6 @@
     "name": "Irish Visa Tracker",
     "host": "irishvisaupdatetracker.pages.dev",
     "days": [
-      {
-        "date": "2026-12-21",
-        "pageViews": 1020,
-        "visits": 250,
-        "hasData": true
-      },
-      {
-        "date": "2026-12-22",
-        "pageViews": 1620,
-        "visits": 460,
-        "hasData": true
-      },
-      {
-        "date": "2026-12-23",
-        "pageViews": 900,
-        "visits": 340,
-        "hasData": true
-      },
       {
         "date": "2026-12-24",
         "pageViews": 1280,
@@ -109,14 +91,32 @@
       },
       {
         "date": "2026-12-28",
-        "pageViews": 170,
-        "visits": 70,
+        "pageViews": 220,
+        "visits": 110,
+        "hasData": true
+      },
+      {
+        "date": "2026-12-29",
+        "pageViews": 1460,
+        "visits": 790,
+        "hasData": true
+      },
+      {
+        "date": "2026-12-30",
+        "pageViews": 1310,
+        "visits": 970,
+        "hasData": true
+      },
+      {
+        "date": "2026-12-31",
+        "pageViews": 150,
+        "visits": 60,
         "hasData": true
       }
     ],
     "totals": {
-      "pageViews": 7600,
-      "visits": 3960
+      "pageViews": 7030,
+      "visits": 4770
     },
     "hasData": true
   },
@@ -124,52 +124,52 @@
     {
       "name": "Content Tracking Dashboard",
       "host": "contenttrackerdashboard.pages.dev",
-      "pageViews": 2020,
-      "visits": 1990,
+      "pageViews": 2190,
+      "visits": 2180,
       "hasData": true
     },
     {
       "name": "CSNL Module Picker",
       "host": "ucdcsnlmodulepicker.pages.dev",
-      "pageViews": 2920,
-      "visits": 1200,
+      "pageViews": 500,
+      "visits": 420,
       "hasData": true
     },
     {
       "name": "Game Hours",
       "host": "gamehours.pages.dev",
-      "pageViews": 1570,
-      "visits": 1470,
+      "pageViews": 1900,
+      "visits": 1770,
       "hasData": true
     },
     {
       "name": "Irish Visa Tracker",
       "host": "irishvisaupdatetracker.pages.dev",
-      "pageViews": 7600,
-      "visits": 3960,
+      "pageViews": 7030,
+      "visits": 4770,
       "hasData": true
     },
     {
       "name": "Portfolio",
       "host": "parth-portfolio-wb.pages.dev",
-      "pageViews": 1920,
-      "visits": 1310,
+      "pageViews": 1800,
+      "visits": 1320,
       "hasData": true
     },
     {
       "name": "RBI Weekly Dashboard",
       "host": "rbiweeklydashboard.pages.dev",
-      "pageViews": 630,
-      "visits": 570,
+      "pageViews": 590,
+      "visits": 490,
       "hasData": true
     },
     {
       "name": "TerraLens",
       "host": "terralensearth.pages.dev",
-      "pageViews": 1200,
-      "visits": 950,
+      "pageViews": 790,
+      "visits": 610,
       "hasData": true
     }
   ],
-  "window": "2026-12-28T16:00 Europe/Dublin"
+  "window": "2026-12-31T07:00 Europe/Dublin"
 }
