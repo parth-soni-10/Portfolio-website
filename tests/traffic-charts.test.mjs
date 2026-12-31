@@ -11,6 +11,95 @@ import { buildTraffic, buildWeeklyTraffic } from "../tools/refresh-traffic.mjs";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (name) => readFileSync(join(root, name), "utf8");
 
+// The expected sentences below are built from the committed data file the page
+// reads, never from numbers typed here: a real refresh rewrites the dates and
+// figures, so the tests must follow the file. Formatting matches the chart's
+// own output rules.
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const dateOf = (s) => new Date(`${s}T00:00:00Z`);
+const shortDay = (s) => `${dateOf(s).getUTCDate()} ${MONTHS[dateOf(s).getUTCMonth()]}`;
+const longDay = (s) => `${dateOf(s).getUTCDate()} ${MONTHS_FULL[dateOf(s).getUTCMonth()]} ${dateOf(s).getUTCFullYear()}`;
+const shortWithWeekday = (s) => `${WEEKDAYS[dateOf(s).getUTCDay()]} ${shortDay(s)}`;
+const num = (n) => Number(n).toLocaleString("en-US");
+const signed = (value) => (value > 0 ? `+${num(value)}` : `\u2212${num(Math.abs(value))}`);
+
+const expectedDayRange = (days) => {
+  const first = dateOf(days[0].date);
+  const last = dateOf(days[days.length - 1].date);
+  if (first.getUTCMonth() === last.getUTCMonth() && first.getUTCFullYear() === last.getUTCFullYear()) {
+    const day = first.getUTCDate() === last.getUTCDate() ? `${last.getUTCDate()}` : `${first.getUTCDate()}\u2013${last.getUTCDate()}`;
+    return `${day} ${MONTHS_FULL[last.getUTCMonth()]} ${last.getUTCFullYear()} UTC`;
+  }
+  if (first.getUTCFullYear() === last.getUTCFullYear()) {
+    return `${shortDay(days[0].date)} \u2013 ${shortDay(days[days.length - 1].date)} ${last.getUTCFullYear()} UTC`;
+  }
+  return `${shortDay(days[0].date)} ${first.getUTCFullYear()} \u2013 ${shortDay(days[days.length - 1].date)} ${last.getUTCFullYear()} UTC`;
+};
+
+const dayChange = (current, previous, label, prevName) => {
+  const diff = current - previous;
+  return diff === 0 ? `no change in ${label} vs ${prevName}` : `${signed(diff)} ${label} vs ${prevName}`;
+};
+
+const expectedDaySentence = (pair, data) => {
+  const day = pair.day;
+  const previous = pair.previous;
+  const name = `${shortWithWeekday(day.date)}${data && data.to === day.date ? " (part-day)" : ""}`;
+  const prevName = previous ? shortWithWeekday(previous.date) : null;
+  if (!day.hasData) {
+    if (!previous) return `${name}: no data from Cloudflare.`;
+    if (!previous.hasData) return `${name}: no data from Cloudflare. The day before (${prevName}) has no data either.`;
+    return `${name}: no data from Cloudflare. The day before (${prevName}): ${num(previous.pageViews)} page views and ${num(previous.visits)} visits.`;
+  }
+  const own = `${num(day.pageViews)} page views and ${num(day.visits)} visits`;
+  if (!previous) return `${name}: ${own}. No earlier day in this data to compare with.`;
+  if (!previous.hasData) return `${name}: ${own}. The day before (${prevName}): no data from Cloudflare.`;
+  const pv = dayChange(day.pageViews, previous.pageViews, "page views", prevName);
+  const visits = dayChange(day.visits, previous.visits, "visits", prevName);
+  return `${name}: ${own} (${pv}; ${visits}). Day before (${prevName}): ${num(previous.pageViews)} page views and ${num(previous.visits)} visits.`;
+};
+
+const spanText = (week) => {
+  const a = dateOf(week.start);
+  const b = dateOf(week.end);
+  if (a.getUTCMonth() === b.getUTCMonth() && a.getUTCFullYear() === b.getUTCFullYear()) {
+    return `${a.getUTCDate()}\u2013${b.getUTCDate()} ${MONTHS_FULL[b.getUTCMonth()]} ${b.getUTCFullYear()}`;
+  }
+  if (a.getUTCFullYear() === b.getUTCFullYear()) {
+    return `${a.getUTCDate()} ${MONTHS_FULL[a.getUTCMonth()]} \u2013 ${b.getUTCDate()} ${MONTHS_FULL[b.getUTCMonth()]} ${b.getUTCFullYear()}`;
+  }
+  return `${a.getUTCDate()} ${MONTHS_FULL[a.getUTCMonth()]} ${a.getUTCFullYear()} \u2013 ${b.getUTCDate()} ${MONTHS_FULL[b.getUTCMonth()]} ${b.getUTCFullYear()}`;
+};
+
+const expectedWeekRange = (data) => `Last week ${spanText(data.lastWeek)} \u00b7 This week ${spanText(data.thisWeek)}${data.thisWeek.partial ? " (part-day)" : ""}`;
+
+const weekChange = (current, previous, label) => {
+  const diff = current - previous;
+  return diff === 0 ? `no change in ${label} vs last week` : `${signed(diff)} ${label} vs last week`;
+};
+
+const expectedWeekSentence = (day, data) => {
+  const lastText = day.lastHasData
+    ? `${num(day.last.pageViews)} page views and ${num(day.last.visits)} visits`
+    : "no data from Cloudflare";
+  const lastLabel = `Last ${day.weekday} ${shortDay(day.lastDate)}: ${lastText}.`;
+  if (day.pending) {
+    return `${day.weekday} ${shortDay(day.thisDate)}: not yet \u2014 the data runs to ${longDay(data.updatedOn)} UTC. ${lastLabel}`;
+  }
+  if (!day.thisHasData) {
+    return `${day.weekday} ${shortDay(day.thisDate)}: no data from Cloudflare. ${lastLabel}`;
+  }
+  const own = `${num(day.this.pageViews)} page views and ${num(day.this.visits)} visits`;
+  if (!day.lastHasData) {
+    return `${day.weekday} ${shortDay(day.thisDate)}: ${own}. No last-week data for this weekday to compare with. ${lastLabel}`;
+  }
+  const pv = weekChange(day.this.pageViews, day.last.pageViews, "page views");
+  const visits = weekChange(day.this.visits, day.last.visits, "visits");
+  return `${day.weekday} ${shortDay(day.thisDate)}: ${own} (${pv}; ${visits}). ${lastLabel}`;
+};
+
 const IRISH = "02b43b03c45f4ceab8c50b2cd3779ff5";
 const PORTFOLIO = "75120ac1b22647b7a901981a3eba00e8";
 const sites = [
@@ -32,7 +121,9 @@ test("day chart: each day pairs with the real day before it in the committed dat
   assert.equal(total.pageViews, data.allSites.totals.pageViews, "the chart sums the same real page views as the file");
   assert.equal(total.visits, data.allSites.totals.visits);
   assert.equal(total.daysWithData, data.allSites.days.filter((day) => day.hasData).length);
-  assert.equal(dayChart.rangeText(data.allSites.days), "21\u201328 December 2026 UTC");
+  assert.equal(data.allSites.days[0].date, data.from, "the file starts on its own from date");
+  assert.equal(data.allSites.days[data.allSites.days.length - 1].date, data.to, "the file ends on its own to date");
+  assert.equal(dayChart.rangeText(data.allSites.days), expectedDayRange(data.allSites.days), "the range text names the real first and last dates in the file");
 });
 
 test("day chart: change maths against the day before", () => {
@@ -51,16 +142,46 @@ test("day chart: change maths against the day before", () => {
 test("day chart: sentences use the real dates and say when there is no earlier day", () => {
   const data = JSON.parse(read("data/traffic.json"));
   const pairs = dayChart.dayPairs(data.allSites);
-  assert.equal(
-    dayChart.sentence(pairs[0], data),
-    "Mon 21 Dec: 1,700 page views and 820 visits. No earlier day in this data to compare with.",
-  );
-  const last = dayChart.sentence(pairs[pairs.length - 1], data);
-  assert.match(last, /^Mon 28 Dec \(part-day\): 220 page views and 100 visits/);
-  assert.match(last, /vs Sun 27 Dec/);
-  assert.match(last, /Day before \(Sun 27 Dec\): 740 page views and 490 visits\.$/);
-  const mid = dayChart.sentence(pairs[1], data);
-  assert.match(mid, /^Tue 22 Dec: 2,280 page views and 820 visits \(\+580 page views vs Mon 21 Dec; no change in visits vs Mon 21 Dec\)\./);
+
+  // Every day's sentence is the one the real figures and dates in the file give.
+  pairs.forEach((pair) => {
+    assert.equal(dayChart.sentence(pair, data), expectedDaySentence(pair, data), `${pair.date}: the sentence uses the file's real date and figures`);
+  });
+
+  // The first day has no earlier day and says so, using its real date.
+  const first = pairs[0];
+  const firstText = dayChart.sentence(first, data);
+  if (first.day.hasData) {
+    assert.equal(firstText, `${shortWithWeekday(first.date)}: ${num(first.day.pageViews)} page views and ${num(first.day.visits)} visits. No earlier day in this data to compare with.`);
+  } else {
+    assert.ok(firstText.includes("no data from Cloudflare"), "a first day with no row says no data");
+    assert.ok(!/0 page views|0 visits/.test(firstText));
+  }
+
+  // Every later day names the real day before it and that day's real figures.
+  pairs.slice(1).forEach((pair) => {
+    const text = dayChart.sentence(pair, data);
+    const prevName = shortWithWeekday(pair.previous.date);
+    if (pair.day.hasData && pair.previous.hasData) {
+      const pv = dayChange(pair.day.pageViews, pair.previous.pageViews, "page views", prevName);
+      const visits = dayChange(pair.day.visits, pair.previous.visits, "visits", prevName);
+      assert.ok(text.includes(`vs ${prevName}`), `${pair.date}: the change names the real previous day ${prevName}`);
+      assert.ok(text.includes(`(${pv}; ${visits})`), `${pair.date}: the change is the real difference from ${prevName}`);
+      assert.ok(text.endsWith(`Day before (${prevName}): ${num(pair.previous.pageViews)} page views and ${num(pair.previous.visits)} visits.`), `${pair.date}: the day before carries its real figures`);
+    } else if (pair.day.hasData) {
+      assert.ok(text.endsWith(`The day before (${prevName}): no data from Cloudflare.`), `${pair.date}: no change against a previous day with no data`);
+    } else {
+      assert.ok(text.includes("no data from Cloudflare"), `${pair.date}: a missing day says no data`);
+      assert.ok(!/0 page views|0 visits/.test(text), `${pair.date}: a missing day never prints zero`);
+    }
+  });
+
+  // The last day is the day the file runs to, so it is marked part-day.
+  const lastPair = pairs[pairs.length - 1];
+  assert.equal(lastPair.date, data.to, "the last day is the file's own to date");
+  if (lastPair.day.hasData) {
+    assert.ok(dayChart.sentence(lastPair, data).startsWith(`${shortWithWeekday(lastPair.date)} (part-day): `), "the latest day is marked part-day");
+  }
 });
 
 test("day chart: an empty series is refused and a single-day series has no earlier day", () => {
@@ -140,21 +261,49 @@ test("day chart: a day after a missing day draws no change against the missing d
 
 test("week chart: totals, change maths and the real weekday sentences", () => {
   const data = JSON.parse(read("data/traffic-weekly.json"));
-  assert.equal(weekChart.validSeries(data.allSites), true);
-  const totals = weekChart.totalsOf(data.allSites);
-  assert.deepEqual(totals.thisWeek, data.allSites.thisWeek);
-  assert.deepEqual(totals.lastWeek, data.allSites.lastWeek);
-  assert.equal(weekChart.change(220, 1700, "page views"), "\u22121,480 page views vs last week");
-  assert.equal(weekChart.change(100, 100, "visits"), "no change in visits");
-  assert.equal(weekChart.change(100, null, "visits"), null);
+  const series = data.allSites;
+  assert.equal(weekChart.validSeries(series), true);
 
-  const mon = data.allSites.weekdays[0];
-  assert.equal(weekChart.sentence(mon, data),
-    "Mon 28 Dec: 220 page views and 100 visits (\u22121,480 page views vs last week; \u2212720 visits vs last week). Last Mon 21 Dec: 1,700 page views and 820 visits.");
-  const tue = data.allSites.weekdays[1];
-  assert.equal(weekChart.sentence(tue, data),
-    "Tue 29 Dec: not yet \u2014 the data runs to 28 December 2026 UTC. Last Tue 22 Dec: 2,280 page views and 820 visits.");
-  assert.equal(weekChart.rangeText(data), "Last week 21\u201327 December 2026 \u00b7 This week 28 December 2026 \u2013 3 January 2027 (part-day)");
+  // Week totals are the sum of the weekdays in the committed file, and the
+  // file's own totals agree with that sum.
+  const sumPart = (part, field) => series.weekdays.reduce((sum, day) => sum + day[part][field], 0);
+  for (const field of ["pageViews", "visits"]) {
+    assert.equal(series.thisWeek[field], sumPart("this", field), `this week ${field} is the weekday sum from the file`);
+    assert.equal(series.lastWeek[field], sumPart("last", field), `last week ${field} is the weekday sum from the file`);
+  }
+  const totals = weekChart.totalsOf(series);
+  assert.deepEqual(totals.thisWeek, series.thisWeek);
+  assert.deepEqual(totals.lastWeek, series.lastWeek);
+
+  // The change arithmetic itself: growth, no change, drop and no comparison.
+  assert.equal(weekChart.change(220, 1700, "page views"), "\u22121,480 page views vs last week");
+  assert.equal(weekChart.change(2280, 1700, "page views"), "+580 page views vs last week");
+  assert.equal(weekChart.change(100, 100, "visits"), "no change in visits");
+  assert.equal(weekChart.change(100, null, "visits"), null, "no last-week figure means no change to state");
+
+  // Every weekday sentence is the one the file's own dates and figures give.
+  series.weekdays.forEach((day) => {
+    const text = weekChart.sentence(day, data);
+    assert.equal(text, expectedWeekSentence(day, data), `${day.weekday}: the sentence uses the file's real dates and figures`);
+    const lastLabel = day.lastHasData
+      ? `Last ${day.weekday} ${shortDay(day.lastDate)}: ${num(day.last.pageViews)} page views and ${num(day.last.visits)} visits.`
+      : `Last ${day.weekday} ${shortDay(day.lastDate)}: no data from Cloudflare.`;
+    assert.ok(text.endsWith(lastLabel), `${day.weekday}: names last week's real date and figures`);
+    if (day.pending) {
+      assert.ok(text.startsWith(`${day.weekday} ${shortDay(day.thisDate)}: not yet \u2014 the data runs to ${longDay(data.updatedOn)} UTC. `), `${day.weekday}: a pending day says not yet and names the real data date`);
+    } else if (!day.thisHasData) {
+      assert.ok(text.startsWith(`${day.weekday} ${shortDay(day.thisDate)}: no data from Cloudflare. `), `${day.weekday}: a missing day says no data`);
+      assert.ok(!/0 page views|0 visits/.test(text), `${day.weekday}: a missing day never prints zero`);
+    } else if (!day.lastHasData) {
+      assert.ok(text.startsWith(`${day.weekday} ${shortDay(day.thisDate)}: ${num(day.this.pageViews)} page views and ${num(day.this.visits)} visits. No last-week data for this weekday to compare with. `), `${day.weekday}: no last-week figure means no change to state`);
+    } else {
+      const pv = weekChange(day.this.pageViews, day.last.pageViews, "page views");
+      const visits = weekChange(day.this.visits, day.last.visits, "visits");
+      assert.ok(text.startsWith(`${day.weekday} ${shortDay(day.thisDate)}: ${num(day.this.pageViews)} page views and ${num(day.this.visits)} visits (${pv}; ${visits}). `), `${day.weekday}: the change is the real difference from last week's same weekday`);
+    }
+  });
+
+  assert.equal(weekChart.rangeText(data), expectedWeekRange(data), "the range text names the real weeks in the file");
 });
 
 test("week chart: no fake zero - a missing day or a pending day says no data, not zero", () => {
