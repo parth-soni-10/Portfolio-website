@@ -33,3 +33,5 @@ _headers
 
 # Design rules doc: kept with the other repo docs, out of the published site.
 DESIGN.md
+# Audit notes: repo documentation, not part of the published site.
+docs/
