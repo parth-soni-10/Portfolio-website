@@ -49,14 +49,14 @@
       },
       {
         "date": "2026-12-31",
-        "pageViews": 250,
-        "visits": 130,
+        "pageViews": 1410,
+        "visits": 900,
         "hasData": true
       }
     ],
     "totals": {
-      "pageViews": 14800,
-      "visits": 11560
+      "pageViews": 15960,
+      "visits": 12330
     },
     "sitesWithData": 7,
     "sitesWithoutData": []
@@ -109,14 +109,14 @@
       },
       {
         "date": "2026-12-31",
-        "pageViews": 150,
-        "visits": 60,
+        "pageViews": 660,
+        "visits": 330,
         "hasData": true
       }
     ],
     "totals": {
-      "pageViews": 7030,
-      "visits": 4770
+      "pageViews": 7540,
+      "visits": 5040
     },
     "hasData": true
   },
@@ -131,8 +131,8 @@
     {
       "name": "CSNL Module Picker",
       "host": "ucdcsnlmodulepicker.pages.dev",
-      "pageViews": 500,
-      "visits": 420,
+      "pageViews": 540,
+      "visits": 460,
       "hasData": true
     },
     {
@@ -145,22 +145,22 @@
     {
       "name": "Irish Visa Tracker",
       "host": "irishvisaupdatetracker.pages.dev",
-      "pageViews": 7030,
-      "visits": 4770,
+      "pageViews": 7540,
+      "visits": 5040,
       "hasData": true
     },
     {
       "name": "Portfolio",
       "host": "parth-portfolio-wb.pages.dev",
-      "pageViews": 1800,
-      "visits": 1320,
+      "pageViews": 2200,
+      "visits": 1570,
       "hasData": true
     },
     {
       "name": "RBI Weekly Dashboard",
       "host": "rbiweeklydashboard.pages.dev",
-      "pageViews": 590,
-      "visits": 490,
+      "pageViews": 800,
+      "visits": 700,
       "hasData": true
     },
     {
@@ -171,5 +171,5 @@
       "hasData": true
     }
   ],
-  "window": "2026-12-31T07:00 Europe/Dublin"
+  "window": "2026-12-31T16:00 Europe/Dublin"
 }

@@ -78,8 +78,8 @@
           "visits": 1900
         },
         "this": {
-          "pageViews": 250,
-          "visits": 130
+          "pageViews": 1410,
+          "visits": 900
         }
       },
       {
@@ -132,8 +132,8 @@
       }
     ],
     "thisWeek": {
-      "pageViews": 4740,
-      "visits": 3230
+      "pageViews": 5900,
+      "visits": 4000
     },
     "lastWeek": {
       "pageViews": 17640,
@@ -207,8 +207,8 @@
           "visits": 650
         },
         "this": {
-          "pageViews": 150,
-          "visits": 60
+          "pageViews": 660,
+          "visits": 330
         }
       },
       {
@@ -261,8 +261,8 @@
       }
     ],
     "thisWeek": {
-      "pageViews": 3140,
-      "visits": 1930
+      "pageViews": 3650,
+      "visits": 2200
     },
     "lastWeek": {
       "pageViews": 7430,
@@ -289,11 +289,11 @@
     {
       "name": "CSNL Module Picker",
       "host": "ucdcsnlmodulepicker.pages.dev",
-      "pageViews": 2990,
-      "visits": 1260,
+      "pageViews": 3030,
+      "visits": 1300,
       "thisWeek": {
-        "pageViews": 70,
-        "visits": 60
+        "pageViews": 110,
+        "visits": 100
       },
       "lastWeek": {
         "pageViews": 2920,
@@ -319,11 +319,11 @@
     {
       "name": "Irish Visa Tracker",
       "host": "irishvisaupdatetracker.pages.dev",
-      "pageViews": 10570,
-      "visits": 5820,
+      "pageViews": 11080,
+      "visits": 6090,
       "thisWeek": {
-        "pageViews": 3140,
-        "visits": 1930
+        "pageViews": 3650,
+        "visits": 2200
       },
       "lastWeek": {
         "pageViews": 7430,
@@ -334,11 +334,11 @@
     {
       "name": "Portfolio",
       "host": "parth-portfolio-wb.pages.dev",
-      "pageViews": 2530,
-      "visits": 1750,
+      "pageViews": 2930,
+      "visits": 2000,
       "thisWeek": {
-        "pageViews": 660,
-        "visits": 470
+        "pageViews": 1060,
+        "visits": 720
       },
       "lastWeek": {
         "pageViews": 1870,
@@ -349,11 +349,11 @@
     {
       "name": "RBI Weekly Dashboard",
       "host": "rbiweeklydashboard.pages.dev",
-      "pageViews": 750,
-      "visits": 650,
+      "pageViews": 960,
+      "visits": 860,
       "thisWeek": {
-        "pageViews": 120,
-        "visits": 80
+        "pageViews": 330,
+        "visits": 290
       },
       "lastWeek": {
         "pageViews": 630,
@@ -377,5 +377,5 @@
       "hasData": true
     }
   ],
-  "window": "2026-12-31T07:00 Europe/Dublin"
+  "window": "2026-12-31T16:00 Europe/Dublin"
 }
