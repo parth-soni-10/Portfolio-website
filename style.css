@@ -15,7 +15,7 @@
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url(fonts/inter.woff2?v=bb89de56b51c) format('woff2');
+  src: url(fonts/inter.woff2?v=1da9762e16f3) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
@@ -23,7 +23,7 @@
   font-style: normal;
   font-weight: 100 1000;
   font-display: swap;
-  src: url(fonts/dmsans.woff2?v=bb89de56b51c) format('woff2');
+  src: url(fonts/dmsans.woff2?v=1da9762e16f3) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
@@ -31,7 +31,7 @@
   font-style: italic;
   font-weight: 100 1000;
   font-display: swap;
-  src: url(fonts/dmsans-italic.woff2?v=bb89de56b51c) format('woff2');
+  src: url(fonts/dmsans-italic.woff2?v=1da9762e16f3) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -93,9 +93,19 @@
   --weight-heavy:    800;
 
   /* Spacing scale - the named gaps and the section rhythm. */
+  --space-1:      4px;
   --space-2:      8px;
   --space-3:      12px;
   --space-4:      16px;
+  --space-5:      20px;
+  --space-6:      24px;
+  --space-8:      32px;
+  --space-10:     40px;
+  --space-12:     48px;
+  --space-14:     56px;
+  --space-16:     64px;
+  --space-20:     80px;
+  --space-24:     96px;
   --section-y:    112px;
 
   /* Shared alpha values and the translucent header and edge layers. */
@@ -227,7 +237,7 @@ section[id], div[id], footer[id] { scroll-margin-top: 80px; }
 .skip-link {
   position: fixed; top: -100px; left: 16px; z-index: 200;
   background: var(--ink); color: var(--paper);
-  padding: 12px 18px; border-radius: var(--radius-control);
+  padding: var(--space-3) 18px; border-radius: var(--radius-control);
   font-size: var(--text-sm); text-decoration: none;
   transition: top .2s ease;
 }
@@ -316,7 +326,7 @@ html[data-motion="reduce"] .skeleton::after{ animation: none; }
   padding: 0 var(--pad);
   height: 64px;
   display: flex; align-items: center; justify-content: space-between;
-  gap: 24px;
+  gap: var(--space-6);
 }
 .logo-box {
   display: inline-block; padding: 10px 0; line-height: 24px;
@@ -333,7 +343,7 @@ html[data-motion="reduce"] .skeleton::after{ animation: none; }
   margin-left: 6px;
 }
 #site-header nav {
-  display: flex; align-items: center; gap: 4px;
+  display: flex; align-items: center; gap: var(--space-1);
   /* gooey-nav.js slides this behind the section that is on screen; the accent
      is the same one the scrollspy already painted the link's text with. Opaque
      on purpose: the kit's goo filter thresholds alpha, so a translucent tint
@@ -345,7 +355,7 @@ html[data-motion="reduce"] .skeleton::after{ animation: none; }
 #site-header nav a {
   display: inline-flex; align-items: center; min-height: 44px;
   font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--ink-soft);
-  text-decoration: none; padding: 8px 12px; border-radius: var(--radius-control);
+  text-decoration: none; padding: var(--space-2) var(--space-3); border-radius: var(--radius-control);
   transition: color .2s ease, background-color .2s ease;
 }
 #site-header nav a:hover { color: var(--ink); background: var(--hover-tint); }
@@ -394,7 +404,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   background: var(--paper-raise);
   border-bottom: 1px solid var(--line);
   box-shadow: var(--shadow-float);
-  padding: 8px var(--pad) 16px;
+  padding: var(--space-2) var(--pad) var(--space-4);
   display: flex; flex-direction: column; gap: 2px;
   transform: translateY(-8px); opacity: 0; pointer-events: none;
   visibility: hidden;
@@ -407,7 +417,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 }
 .mobile-link {
   font-size: var(--text-base); font-weight: var(--weight-medium); color: var(--ink);
-  text-decoration: none; padding: 12px 8px; border-radius: var(--radius-control);
+  text-decoration: none; padding: var(--space-3) var(--space-2); border-radius: var(--radius-control);
 }
 .mobile-link:hover { background: var(--hover-tint); }
 
@@ -434,7 +444,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   font-size: clamp(44px, 6.4vw, 76px);
   font-weight: var(--weight-heavy); letter-spacing: -.035em; line-height: 1.02;
   overflow-wrap: anywhere;
-  margin-bottom: calc(.14em + 4px); /* the line masks pull .14em back up, so this lands 4px under the last line */
+  margin-bottom: calc(.14em + var(--space-1)); /* the line masks pull .14em back up, so this lands 4px under the last line */
 }
 .hero-h1 em {
   font-style: italic; color: var(--accent-deep);
@@ -484,7 +494,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   display: inline-flex; align-items: center; gap: 10px;
   background: var(--accent); color: var(--ink);
   font-weight: var(--weight-bold); font-size: var(--text-base); text-decoration: none;
-  padding: 16px 30px; border-radius: var(--radius-control);
+  padding: var(--space-4) 30px; border-radius: var(--radius-control);
   border: 1px solid var(--accent);
   transition: transform .2s ease, box-shadow .2s ease;
 }
@@ -506,7 +516,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
    chooses, not a second button competing with email and resume. */
 .hero-text-link {
   font-weight: var(--weight-semibold); font-size: var(--text-base); color: var(--ink-soft);
-  text-decoration: none; padding: 8px 0 11px; margin: -8px 0 -8px;
+  text-decoration: none; padding: var(--space-2) 0 11px; margin: calc(var(--space-2) * -1) 0 calc(var(--space-2) * -1);
   border-bottom: 1px solid var(--line-strong);
   transition: color .2s ease, border-color .2s ease;
 }
@@ -534,13 +544,13 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
-.big-desc { font-size: var(--text-sm); color: var(--ink-mute); margin-top: 4px; }
+.big-desc { font-size: var(--text-sm); color: var(--ink-mute); margin-top: var(--space-1); }
 
 .profile-skill-list {
   list-style: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 18px;
+  gap: var(--space-1) 18px;
   font-family: var(--data);
   font-size: var(--text-2xs); font-weight: var(--weight-medium);
   color: var(--ink-soft);
@@ -549,7 +559,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .pull-quote {
   font-size: var(--text-base); font-weight: var(--weight-medium); line-height: 1.5;
   color: var(--ink-soft);
-  padding: 18px 20px;
+  padding: 18px var(--space-5);
   background: var(--accent-soft);
   border-radius: 10px;
 }
@@ -564,7 +574,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 
 /* ===================== CONNECT CARD ===================== */
 .connect-section { border-top: 1px solid var(--line); }
-.connect-inner { max-width: var(--maxw); margin: 0 auto; padding: 96px var(--pad); }
+.connect-inner { max-width: var(--maxw); margin: 0 auto; padding: var(--space-24) var(--pad); }
 
 .connect-card {
   background: var(--paper-raise);
@@ -576,7 +586,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 }
 .connect-tabs {
   position: relative;
-  display: flex; gap: 4px;
+  display: flex; gap: var(--space-1);
   padding: 10px 14px;
   border-bottom: 1px solid var(--line);
   overflow-x: auto;
@@ -585,13 +595,13 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .connect-tabs::-webkit-scrollbar { display: none; }
 .connect-tab {
   position: relative; z-index: 1;
-  display: inline-flex; align-items: center; gap: 8px;
+  display: inline-flex; align-items: center; gap: var(--space-2);
   /* Jelly Radio shrinks an idle chip to 0.97, so 46px keeps the visible
      target at or above 44px. */
   min-height: 46px;
   background: none; border: 0;
   font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--ink-mute);
-  padding: 10px 16px; border-radius: var(--radius-control);
+  padding: 10px var(--space-4); border-radius: var(--radius-control);
   white-space: nowrap;
   transition: color .2s ease;
 }
@@ -617,7 +627,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 .connect-body { padding: 26px 28px 30px; }
 .connect-pane { display: none; }
 .connect-pane.active { display: block; }
-.connect-pane-title { font-size: var(--text-xl); font-weight: var(--weight-bold); letter-spacing: -.02em; margin-bottom: 4px; overflow-wrap: anywhere; }
+.connect-pane-title { font-size: var(--text-xl); font-weight: var(--weight-bold); letter-spacing: -.02em; margin-bottom: var(--space-1); overflow-wrap: anywhere; }
 .connect-pane-desc { font-size: var(--text-base); color: var(--ink-soft); max-width: 58ch; }
 .connect-gh-stats { color: var(--ink-mute); font-family: var(--data); font-size: var(--text-sm); }
 
@@ -658,13 +668,13 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 @media (min-width: 561px) {
   .connect-gh-graph .ga-rank li { grid-template-columns: 96px 1fr 42px; }
 }
-.gh-loading { font-size: var(--text-sm); color: var(--ink-mute); padding: 12px 0; }
+.gh-loading { font-size: var(--text-sm); color: var(--ink-mute); padding: var(--space-3) 0; }
 
-.connect-pane-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.connect-pane-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: 22px; }
 .connect-btn {
-  display: inline-flex; align-items: center; gap: 8px;
+  display: inline-flex; align-items: center; gap: var(--space-2);
   font-size: var(--text-sm); font-weight: var(--weight-semibold); text-decoration: none;
-  padding: 11px 20px; border-radius: var(--radius-control);
+  padding: 11px var(--space-5); border-radius: var(--radius-control);
   transition: transform .2s ease, background-color .2s ease, border-color .2s ease;
 }
 .connect-btn:active { transform: scale(.98); }
@@ -702,15 +712,15 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 html[data-motion="reduce"] .copy-check path { animation: none; stroke-dashoffset: 0; }
 html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .connect-skills {
-  display: flex; flex-wrap: wrap; gap: 4px 14px;
-  margin-top: 16px;
+  display: flex; flex-wrap: wrap; gap: var(--space-1) 14px;
+  margin-top: var(--space-4);
   font-family: var(--data); font-size: var(--text-2xs); font-weight: var(--weight-medium);
   color: var(--ink-soft);
 }
 .connect-email-addr {
   font-family: var(--data); font-size: var(--text-lg); font-weight: var(--weight-semibold);
   color: var(--ink); margin-top: 14px;
-  padding: 12px 16px; background: var(--paper);
+  padding: var(--space-3) var(--space-4); background: var(--paper);
   border: 1px dashed var(--line-strong); border-radius: var(--radius-control);
   display: inline-block;
 }
@@ -721,7 +731,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   padding: 0 var(--pad) var(--section-y);
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 80px;
+  gap: var(--space-20);
 }
 .big-heading {
   font-size: clamp(38px, 4.6vw, 54px);
@@ -731,7 +741,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 }
 .about-profile {
   display: flex; align-items: center; gap: 18px;
-  margin: 0 0 32px; padding-bottom: 28px;
+  margin: 0 0 var(--space-8); padding-bottom: 28px;
   border-bottom: 1px solid var(--line);
 }
 .about-profile img {
@@ -739,22 +749,22 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   object-fit: cover; border-radius: 50%;
   border: 1px solid var(--line-strong);
 }
-.about-profile figcaption { display: grid; gap: 4px; }
+.about-profile figcaption { display: grid; gap: var(--space-1); }
 .about-profile strong { font-size: var(--text-lg); color: var(--ink); }
 .about-profile span { font-family: var(--data); font-size: var(--text-2xs); color: var(--ink-mute); letter-spacing: .04em; }
-.about-body { font-size: var(--text-base); color: var(--ink-soft); display: grid; gap: 20px; }
+.about-body { font-size: var(--text-base); color: var(--ink-soft); display: grid; gap: var(--space-5); }
 /* The CV link closes the about text: one button, the same ghost button the
    hero uses, so the two ways to the PDF look like the same offer. */
-.about-cv-line { margin: 4px 0 0; }
+.about-cv-line { margin: var(--space-1) 0 0; }
 .about-body strong { color: var(--ink); font-weight: var(--weight-bold); }
 .about-body em { color: var(--accent-deep); font-style: italic; }
 
 .medium-callout {
   margin-top: 36px;
-  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-5);
   background: var(--accent-soft);
   border: 1px solid var(--accent-line-soft);
-  border-radius: var(--radius-panel); padding: 22px 24px;
+  border-radius: var(--radius-panel); padding: 22px var(--space-6);
   flex-wrap: wrap;
   max-width: 640px;
 }
@@ -762,10 +772,10 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   font-family: var(--data);
   font-size: var(--text-2xs); font-weight: var(--weight-bold);
   letter-spacing: .02em; text-transform: none;
-  color: var(--accent-deep); margin-bottom: 4px;
+  color: var(--accent-deep); margin-bottom: var(--space-1);
 }
 .medium-callout-desc { font-size: var(--text-sm); color: var(--ink-soft); max-width: 52ch; }
-.medium-recent { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 0; }
+.medium-recent { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: 0; }
 .medium-recent li { position: relative; display: flex; align-items: center; gap: 10px; font-size: var(--text-sm); }
 .medium-recent a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: var(--weight-semibold); text-decoration: none; border-bottom: 1px solid var(--accent-line-strong); transition: color .2s ease, border-color .2s ease; }
 /* The whole row takes the click, including the date beside the title. */
@@ -775,11 +785,11 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
    measured 4.43:1, below the 4.5:1 floor for small text. */
 .medium-recent span {   font-family: var(--data); font-size: var(--text-2xs); font-weight: var(--weight-semibold); color: var(--ink-mute-on-soft); letter-spacing: .02em; text-transform: none; white-space: nowrap; }
 .btn-medium {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
   min-height: 44px;
   font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--accent-deep);
   text-decoration: none; white-space: nowrap;
-  padding: 10px 20px;
+  padding: 10px var(--space-5);
   border: 1px solid var(--accent); border-radius: var(--radius-control);
   background: transparent;
   transition: color .2s ease, border-color .2s ease, background-color .2s ease;
@@ -794,14 +804,14 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   padding: 22px 0;
   border-bottom: 1px solid var(--line);
 }
-.edu-entry:first-child { padding-top: 4px; }
+.edu-entry:first-child { padding-top: var(--space-1); }
 .edu-entry-last { border-bottom: 0; }
 .edu-year {
   font-family: var(--data);
   font-size: var(--text-2xs); font-weight: var(--weight-semibold); color: var(--accent-deep);
-  letter-spacing: .04em; margin-bottom: 4px;
+  letter-spacing: .04em; margin-bottom: var(--space-1);
 }
-.edu-title { font-size: var(--text-base); font-weight: var(--weight-bold); margin-bottom: 4px; }
+.edu-title { font-size: var(--text-base); font-weight: var(--weight-bold); margin-bottom: var(--space-1); }
 .edu-school { font-size: var(--text-sm); color: var(--ink-soft); }
 .edu-detail { font-size: var(--text-sm); color: var(--ink-mute); margin-top: 3px; }
 
@@ -809,8 +819,8 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .experience-section { border-top: 1px solid var(--line); background: var(--paper-raise); }
 .experience-inner { max-width: var(--maxw); margin: 0 auto; padding: var(--section-y) var(--pad); }
 .exp-header-row {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
-  margin-bottom: 48px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1);
+  margin-bottom: var(--space-12);
 }
 .section-h-light {
   font-size: var(--text-display);
@@ -841,7 +851,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   position: relative;
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr);
-  gap: 40px;
+  gap: var(--space-10);
 }
 .exp-block::before {
   content: ""; position: absolute; left: -30px; top: 9px; z-index: 1;
@@ -857,7 +867,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .exp-date {
   font-family: var(--data);
   font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--accent-deep);
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
 }
 .exp-location { font-size: var(--text-sm); color: var(--ink-mute); }
 .exp-content { min-width: 0; }
@@ -870,7 +880,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .exp-role { font-size: var(--text-xl); font-weight: var(--weight-bold); letter-spacing: -.02em; margin-bottom: 14px; overflow-wrap: anywhere; }
 .exp-bullets { list-style: none; display: grid; gap: 10px; margin-bottom: 18px; max-width: 68ch; }
 .exp-bullets li {
-  position: relative; padding-left: 20px;
+  position: relative; padding-left: var(--space-5);
   font-size: var(--text-base); color: var(--ink-soft);
 }
 .exp-bullets li::before {
@@ -878,20 +888,20 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   width: 6px; height: 6px; border-radius: 2px;
   background: var(--accent);
 }
-.exp-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.exp-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .etag {
   font-family: var(--data); font-size: var(--text-2xs); font-weight: var(--weight-medium);
   color: var(--ink-soft);
   border: 1px solid var(--line); border-radius: 6px;
-  padding: 4px 11px; background: var(--paper);
+  padding: var(--space-1) 11px; background: var(--paper);
 }
 
 /* ===================== PROJECTS ===================== */
 .projects-section { border-top: 1px solid var(--line); }
 .projects-inner { max-width: var(--maxw); margin: 0 auto; padding: var(--section-y) var(--pad); }
 .proj-header-row {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
-  margin-bottom: 48px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1);
+  margin-bottom: var(--space-12);
 }
 .proj-h2 {
   font-size: var(--text-display);
@@ -908,7 +918,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .built-inner { max-width: var(--maxw); margin: 0 auto; padding: var(--section-y) var(--pad); }
 .built-head {
   display: flex; flex-direction: column; align-items: flex-start;
-  gap: 4px; margin-bottom: 40px;
+  gap: var(--space-1); margin-bottom: var(--space-10);
 }
 .built-h2 {
   font-size: clamp(28px, 3.4vw, 38px);
@@ -924,8 +934,8 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 }
 .built-grid > li { break-inside: avoid; margin-bottom: var(--space-4); }
 .built-card {
-  display: flex; flex-direction: column; gap: 4px;
-  padding: 20px 22px 18px; background: var(--paper-raise);
+  display: flex; flex-direction: column; gap: var(--space-1);
+  padding: var(--space-5) 22px 18px; background: var(--paper-raise);
   border: 1px solid var(--line); border-radius: var(--radius-panel);
   text-decoration: none; max-width: 420px;
   transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
@@ -980,29 +990,29 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .si-title { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--ink-soft); line-height: 1.35; }
 .spot-item.active .si-title { color: var(--ink); }
 
-.spot-panels { padding: 40px 44px; min-width: 0; }
+.spot-panels { padding: var(--space-10) 44px; min-width: 0; }
 .spot-card { display: none; }
 .spot-card.active { display: block; animation: panel-in .35s ease both; }
 @keyframes panel-in {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.sc-media { margin: 0 0 20px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--paper); aspect-ratio: 16 / 9; }
+.sc-media { margin: 0 0 var(--space-5); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--paper); aspect-ratio: 16 / 9; }
 .sc-media picture { display: block; width: 100%; height: 100%; }
 .sc-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-.sc-top { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 4px; }
+.sc-top { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: var(--space-1); }
 .sc-num {
   font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--accent-deep);
 }
 .sc-title { font-size: var(--text-xl); font-weight: var(--weight-bold); letter-spacing: -.02em; overflow-wrap: anywhere; }
-.sc-desc { font-size: var(--text-base); color: var(--ink-soft); margin: 0 0 20px; max-width: 62ch; }
-.sc-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.sc-desc { font-size: var(--text-base); color: var(--ink-soft); margin: 0 0 var(--space-5); max-width: 62ch; }
+.sc-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: 22px; }
 .ptag {
   font-family: var(--data); font-size: var(--text-2xs); font-weight: var(--weight-medium);
   color: var(--ink-soft);
   border: 1px solid var(--line); border-radius: 6px;
-  padding: 4px 11px; background: var(--paper);
+  padding: var(--space-1) 11px; background: var(--paper);
 }
 .spot-links { display: flex; flex-wrap: wrap; gap: 22px; }
 .spot-link {
@@ -1022,11 +1032,11 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .dash-inner { max-width: var(--maxw); margin: 0 auto; padding: var(--section-y) var(--pad); }
 .dash-header {
   display: flex; flex-direction: column; align-items: flex-start;
-  gap: 4px; margin-bottom: 40px;
+  gap: var(--space-1); margin-bottom: var(--space-10);
 }
 .dash-header .big-heading { margin-bottom: 0; }
 .dash-header-side { padding-top: 0; max-width: 760px; }
-.dash-intro { font-size: var(--text-base); color: var(--ink-soft); margin-bottom: 16px; max-width: 72ch; }
+.dash-intro { font-size: var(--text-base); color: var(--ink-soft); margin-bottom: var(--space-4); max-width: 72ch; }
 .dash-intro span { font-weight: var(--weight-bold); color: var(--ink); font-family: var(--data); }
 
 /* The snapshot caveat. Rendered only when the store read failed and the section
@@ -1043,7 +1053,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   border: 1px solid var(--accent-line-strong);
   border-radius: var(--radius-control);
   padding: 10px 14px;
-  margin: 0 0 24px;
+  margin: 0 0 var(--space-6);
 }
 
 /* The Medium callout's note says the same thing about its own snapshot (see
@@ -1052,14 +1062,14 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
    inside the callout card rather than across the section. */
 .medium-snapshot-note {
   font-size: var(--text-2xs);
-  padding: 8px 12px;
-  margin: 12px 0 0;
+  padding: var(--space-2) var(--space-3);
+  margin: var(--space-3) 0 0;
 }
 
 /* 44px from first paint: the filter row is built from the store read, and an
    empty row that grows by a control's height pushed every metric and chart
    below it down the moment the read landed. */
-.dash-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; min-height: 44px; }
+.dash-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-6); min-height: 44px; }
 
 /* Comparison aside: time undo on the view, not on the data. */
 .dash-reset {
@@ -1069,9 +1079,9 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   color: var(--ink-soft);
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: var(--radius-control); padding: 8px 13px;
+  border-radius: var(--radius-control); padding: var(--space-2) 13px;
   cursor: pointer;
-  margin-left: 4px;
+  margin-left: var(--space-1);
 }
 .dash-reset:hover { border-color: var(--line-strong); color: var(--ink); }
 .dash-reset[data-tu-state="counting"] { color: var(--ink); }
@@ -1079,20 +1089,20 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .dash-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px; margin-bottom: 16px;
+  gap: var(--space-4); margin-bottom: var(--space-4);
 }
 .dash-card {
   background: var(--paper-raise);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
-  padding: 22px 24px;
+  padding: 22px var(--space-6);
 }
 .dash-metric-label {
   font-family: var(--data);
   font-size: var(--text-2xs); font-weight: var(--weight-semibold);
   letter-spacing: .02em; text-transform: none;
-  color: var(--ink-mute); margin-bottom: 8px;
+  color: var(--ink-mute); margin-bottom: var(--space-2);
 }
 .dash-metric-value {
   font-size: var(--text-4xl); font-weight: var(--weight-bold); letter-spacing: -.03em;
@@ -1100,21 +1110,21 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 }
 /* One reserved line: the sub-line is written with the values, so an empty
    element that later grew its card made the whole grid jump on load. */
-.dash-metric-sub { font-size: var(--text-sm); color: var(--ink-mute); margin-top: 4px; min-height: 1.5em; }
+.dash-metric-sub { font-size: var(--text-sm); color: var(--ink-mute); margin-top: var(--space-1); min-height: 1.5em; }
 
 .dash-charts {
   display: grid;
   /* Stacked full-width: the monthly trend (34 points) needs every pixel of
      the card - side by side it was crammed into ~600px of a 1440px screen. */
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--space-4);
 }
-.dash-chart-card { padding: 24px 26px; }
+.dash-chart-card { padding: var(--space-6) 26px; }
 .dash-chart-head {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: var(--space-1);
   margin-bottom: 14px;
 }
 .dash-chart-title {
@@ -1128,7 +1138,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 /* The trend's length control sits with the sub-line, so the title keeps the
    left edge. The dashboard is its own light surface, so the stepper takes
    the card's ink and line rather than the page's. */
-.dash-chart-side { display: flex; align-items: center; justify-content: flex-start; gap: 12px; flex-wrap: wrap; }
+.dash-chart-side { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-3); flex-wrap: wrap; }
 .dash-len .stp { --stp-line: #e3e0d8; --stp-bg: #fff; --stp-btn-bg: #f4f2ec;
   --stp-btn-hover: #eae6dc; --stp-radius: 8px; color: #333;
   --stp-btn: 44px; --stp-font: var(--text-base); }
@@ -1162,7 +1172,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   height: 220px;
   display: flex;
   align-items: flex-end;
-  gap: 8px;
+  gap: var(--space-2);
   padding-top: 26px;
   overflow-x: auto;
   overflow-y: hidden;
@@ -1209,7 +1219,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 }
 .dash-bar-col:hover .dash-bar-val { color: var(--accent-deep); }
 .dash-bar-genre {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   font-family: var(--data); font-size: var(--text-2xs); line-height: 16px;
   font-weight: var(--weight-medium); color: #6f6f6f;
   text-align: center;
@@ -1222,14 +1232,14 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .skills-two-col {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 64px;
+  gap: var(--space-16);
 }
 .skills-col-label {
   font-family: var(--data);
   font-size: var(--text-2xs); font-weight: var(--weight-semibold);
   letter-spacing: .02em; text-transform: none;
   color: var(--accent-deep);
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 }
 .skills-list {
   list-style: none;
@@ -1245,10 +1255,10 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .certs-section { border-top: 1px solid var(--line); background: var(--paper-raise); }
 .certs-inner { max-width: var(--maxw); margin: 0 auto; padding: var(--section-y) var(--pad); }
 .cert-grid {
-  margin-top: 48px;
+  margin-top: var(--space-12);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--space-4);
 }
 .cert-card {
   display: block;
@@ -1269,7 +1279,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .cert-img-wrap picture { display: block; width: 100%; height: 100%; }
 .cert-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
 .cert-card:hover .cert-img-wrap img { transform: scale(1.04); }
-.cert-info { padding: 14px 18px 16px; }
+.cert-info { padding: 14px 18px var(--space-4); }
 .cert-issuer {
   font-family: var(--data);
   font-size: var(--text-2xs); font-weight: var(--weight-semibold);
@@ -1292,7 +1302,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .footer-h3 {
   font-size: clamp(36px, 4.4vw, 52px);
   font-weight: var(--weight-heavy); letter-spacing: -.03em; line-height: 1.05;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
 }
 .footer-sub { font-size: var(--text-base); color: var(--ink-soft); margin-bottom: 36px; }
 .btn-footer-contact {
@@ -1329,7 +1339,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
    footer's metadata. The track is the whole control (data-ss-bare), so the
    label is a sibling that names it through aria-labelledby. */
 .footer-motion {
-  display: flex; align-items: center; gap: 12px;
+  display: flex; align-items: center; gap: var(--space-3);
   font-family: var(--data); font-size: var(--text-2xs); font-weight: var(--weight-semibold);
   letter-spacing: .02em; text-transform: none; color: var(--ink-mute);
 }
@@ -1343,7 +1353,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 
 .footer-copy {
   font-family: var(--data); font-size: var(--text-xs); color: var(--ink-mute);
-  margin-top: auto; padding-top: 16px;
+  margin-top: auto; padding-top: var(--space-4);
 }
 .footer-copy a {
   display: inline-block; padding: 15px 1px; margin: -15px 0;
@@ -1354,20 +1364,20 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 
 .footer-grey {
   grid-column: 1 / -1;
-  margin-top: 56px;
+  margin-top: var(--space-14);
   background: var(--paper-raise);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  padding: 36px 40px;
+  padding: 36px var(--space-10);
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) auto auto;
-  gap: 48px; align-items: start;
+  gap: var(--space-12); align-items: start;
 }
 .footer-grey-label {
   font-family: var(--data);
   font-size: var(--text-2xs); font-weight: var(--weight-semibold);
   letter-spacing: .02em; text-transform: none;
-  color: var(--accent-deep); margin-bottom: 12px;
+  color: var(--accent-deep); margin-bottom: var(--space-3);
 }
 .footer-grey-stat-row { display: flex; gap: 34px; padding-top: 6px; }
 .footer-grey-num {
@@ -1386,7 +1396,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
      100vw is clamped by the overflow-x: clip on body, so a classic scrollbar
      can never add a sideways scroll. */
   width: 100vw;
-  margin: 24px calc(50% - 50vw) 0;
+  margin: var(--space-6) calc(50% - 50vw) 0;
   border: 0;
   border-radius: 0;
   background: var(--paper-raise);
@@ -1420,7 +1430,7 @@ body.is-splashing { overflow: hidden; }
   background: var(--paper);
   animation: splash-out .28s cubic-bezier(.76,0,.24,1) .14s forwards;
 }
-.splash-stage { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.splash-stage { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
 .splash-mark {
   width: 62px; height: 62px;
   display: grid; place-items: center;
@@ -1533,19 +1543,19 @@ body.is-splashing { overflow: hidden; }
 
 /* ===================== RESPONSIVE ===================== */
 @media (max-width: 1024px) {
-  #hero { grid-template-columns: 1fr; gap: 40px; }
+  #hero { grid-template-columns: 1fr; gap: var(--space-10); }
   .two-col-layout { grid-template-columns: 1fr; gap: 44px; }
   .dash-metrics { grid-template-columns: repeat(2, 1fr); }
-  .dash-header { grid-template-columns: 1fr; gap: 16px; }
-  .exp-block { grid-template-columns: 1fr; gap: 12px; }
+  .dash-header { grid-template-columns: 1fr; gap: var(--space-4); }
+  .exp-block { grid-template-columns: 1fr; gap: var(--space-3); }
   .spot-wrap { grid-template-columns: 1fr; }
   .spot-index { border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; flex-wrap: wrap; }
   .spot-item { padding: 10px 14px; }
   .cert-grid { grid-template-columns: repeat(2, 1fr); }
-  .skills-two-col { grid-template-columns: 1fr; gap: 32px; }
+  .skills-two-col { grid-template-columns: 1fr; gap: var(--space-8); }
   /* minmax(0,…): bare 1fr lets wide content (resume CTAs, stat rows) force
      the footer past the viewport and give the page a sideways scroll */
-  #contact { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  #contact { grid-template-columns: minmax(0, 1fr); gap: var(--space-10); }
   .footer-grey { grid-template-columns: minmax(0, 1fr); gap: 28px; }
 }
 
@@ -1558,18 +1568,18 @@ body.is-splashing { overflow: hidden; }
   
   
   
-  #hero { padding: 56px var(--pad) 56px; }
+  #hero { padding: var(--space-14) var(--pad) var(--space-14); }
   .hero-h1 { font-size: clamp(38px, 11vw, 52px); }
   .dash-metrics { grid-template-columns: 1fr; }
   .cert-grid { grid-template-columns: 1fr; }
-  .connect-body { padding: 22px 18px 24px; }
-  .spot-panels { padding: 24px 20px; }
-  .connect-tabs { gap: 2px; padding: 10px 8px; }
-  .connect-tab { padding: 10px 6px; gap: 4px; }
+  .connect-body { padding: 22px 18px var(--space-6); }
+  .spot-panels { padding: var(--space-6) var(--space-5); }
+  .connect-tabs { gap: 2px; padding: 10px var(--space-2); }
+  .connect-tab { padding: 10px 6px; gap: var(--space-1); }
   .spot-index { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .spot-index::-webkit-scrollbar { display: none; }
   .spot-item { flex: 0 0 auto; }
-  .proj-header-row { flex-wrap: wrap; gap: 4px 12px; }
+  .proj-header-row { flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
 }
 
 /* ===================== REDUCED MOTION ===================== */
@@ -1710,7 +1720,7 @@ html[data-motion="reduce"] .ga-enter .ga-bar { animation: none !important; }
 /* - Skills index (static one-line list between hero and connect) - */
 .skill-ticker {
   border-top: 1px solid var(--line);
-  padding: 13px var(--pad) 12px;
+  padding: 13px var(--pad) var(--space-3);
 }
 .skill-ticker-seq {
   display: flex; align-items: center; gap: 28px;
@@ -1824,7 +1834,7 @@ svg.icon {
   font-family: var(--data);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
-  padding: 0 12px;
+  padding: 0 var(--space-3);
 }
 
 .glide-select__menu {
@@ -1853,7 +1863,7 @@ svg.icon {
 /* The link to /analysis/ that sits above the project rail. It takes the same
    accent underline as the other text links, so the projects section gains a
    line rather than a new control. */
-.proj-analysis-link { margin: -8px 0 22px; }
+.proj-analysis-link { margin: calc(var(--space-2) * -1) 0 22px; }
 .proj-analysis-link a {
   display: inline-flex; align-items: center; gap: var(--space-2);
   font-family: var(--data); font-size: var(--text-xs); font-weight: var(--weight-bold);
@@ -1865,17 +1875,17 @@ svg.icon {
 }
 .proj-analysis-link a:hover { color: var(--ink); border-color: var(--ink); }
 
-.proj-proof-link { margin: -8px 0 22px; }
+.proj-proof-link { margin: calc(var(--space-2) * -1) 0 22px; }
 /* The proof sheet button: a real button, because it opens a document to print
    rather than a section to read. Ink rather than orange so it does not compete
    with the analysis link above it. */
 .proof-cta {
-  display: inline-flex; align-items: center; gap: 8px;
+  display: inline-flex; align-items: center; gap: var(--space-2);
   min-height: 44px;
   font-family: var(--data); font-size: var(--text-sm); font-weight: var(--weight-semibold);
   letter-spacing: .02em;
   color: var(--paper-raise); background: var(--ink);
-  border-radius: var(--radius-control); padding: 10px 16px;
+  border-radius: var(--radius-control); padding: 10px var(--space-4);
   text-decoration: none;
   transition: background-color .2s ease;
 }
@@ -1939,7 +1949,7 @@ svg.icon {
 .traffic { margin-top: 42px; padding-top: 30px; border-top: 1px solid var(--line); }
 .traffic-head {
   display: flex; flex-direction: column; align-items: flex-start;
-  gap: 12px; margin-bottom: 24px;
+  gap: var(--space-3); margin-bottom: var(--space-6);
 }
 .traffic-h3 {
   font-size: clamp(20px, 2.2vw, 24px); font-weight: var(--weight-bold);
@@ -1947,10 +1957,10 @@ svg.icon {
 }
 .traffic-intro {
   font-size: var(--text-sm); line-height: 1.55; color: var(--ink-soft);
-  max-width: 68ch; margin-top: 4px;
+  max-width: 68ch; margin-top: var(--space-1);
 }
 .traffic-legend {
-  list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0;
+  list-style: none; display: flex; flex-wrap: wrap; gap: 6px var(--space-4); margin: 0; padding: 0;
   font-family: var(--data); font-size: var(--text-xs); color: var(--ink-soft);
 }
 .traffic-legend li { display: flex; align-items: center; gap: 7px; }
@@ -1958,28 +1968,28 @@ svg.icon {
 .traffic-key-pv { background: var(--accent); }
 .traffic-key-visits { background: var(--ink-soft); }
 .traffic-key-last { background: var(--ink-soft); opacity: .45; }
-.traffic-weekly { margin-top: 48px; padding-top: 36px; border-top: 1px solid var(--line); }
+.traffic-weekly { margin-top: var(--space-12); padding-top: 36px; border-top: 1px solid var(--line); }
 .traffic-grid {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
 }
 .traffic-card {
   margin: 0; min-width: 0;
-  padding: 20px 20px 18px;
+  padding: var(--space-5) var(--space-5) 18px;
   border: 1px solid var(--line); border-radius: var(--radius-panel);
   background: var(--paper-raise);
   max-width: 640px;
 }
 .traffic-cap {
   display: flex; align-items: baseline; justify-content: space-between;
-  flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px;
+  flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-bottom: var(--space-2);
 }
 .traffic-title { font-size: var(--text-base); font-weight: var(--weight-bold); letter-spacing: -.01em; color: var(--ink); }
 .traffic-range { font-family: var(--data); font-size: var(--text-2xs); color: var(--ink-mute); }
 .traffic-headline {
   overflow-wrap: anywhere;
   font-family: var(--data); font-size: var(--text-sm); color: var(--ink-soft);
-  margin: 0 0 8px; font-variant-numeric: tabular-nums;
+  margin: 0 0 var(--space-2); font-variant-numeric: tabular-nums;
   min-height: 28px;
 }
 .traffic-headline b {
@@ -1994,7 +2004,7 @@ svg.icon {
 }
 /* The way back after every read attempt failed: one real button, 44px tap box. */
 .traffic-retry {
-  min-height: 44px; padding: 0 16px;
+  min-height: 44px; padding: 0 var(--space-4);
   font-family: var(--data); font-size: var(--text-sm); font-weight: var(--weight-semibold);
   color: var(--ink); background: var(--paper);
   border: 1px solid var(--line); border-radius: var(--radius-control);
@@ -2003,13 +2013,13 @@ svg.icon {
 .traffic-retry:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .traffic-read {
   font-family: var(--data); font-size: var(--text-sm); font-variant-numeric: tabular-nums;
-  color: var(--ink); margin: 8px 0 0; min-height: 20px;
+  color: var(--ink); margin: var(--space-2) 0 0; min-height: 20px;
 }
 .traffic-note { font-size: var(--text-xs); line-height: 1.5; color: var(--ink-mute); margin: 6px 0 0; }
-.traffic-details { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.traffic-details { margin-top: var(--space-3); padding-top: 10px; border-top: 1px solid var(--line); }
 .traffic-details summary {
   cursor: pointer; min-height: 44px; padding: 11px 0;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
   list-style: none;
   font-family: var(--data); font-size: var(--text-xs); color: var(--ink-soft);
 }
@@ -2061,7 +2071,7 @@ svg.icon {
 }
 .tr-table caption { text-align: left; font-size: var(--text-xs); color: var(--ink-mute); padding-bottom: 6px; }
 .tr-table th, .tr-table td {
-  text-align: left; padding: 5px 8px 5px 0;
+  text-align: left; padding: 5px var(--space-2) 5px 0;
   border-top: 1px solid var(--line); font-weight: var(--weight-regular); color: var(--ink-soft);
 }
 .tr-table thead th { border-top: 0; font-weight: var(--weight-semibold); color: var(--ink-mute); }
@@ -2095,9 +2105,9 @@ svg.icon {
 
 @media (max-width: 900px) { .traffic-grid { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {
-  .traffic { margin-top: 34px; padding-top: 24px; }
+  .traffic { margin-top: 34px; padding-top: var(--space-6); }
   .traffic-weekly { margin-top: 28px; padding-top: 22px; }
-  .traffic-card { padding: 14px 12px 12px; }
+  .traffic-card { padding: 14px var(--space-3) var(--space-3); }
   .traffic-title { font-size: var(--text-base); }
   .traffic-headline b { font-size: var(--text-base); }
 }
@@ -2168,10 +2178,10 @@ html.theme-instant *, html.theme-instant *::before, html.theme-instant *::after 
 }
 
 @media (max-width: 380px) {
-  .header-inner { gap: 4px; }
+  .header-inner { gap: var(--space-1); }
 }
 @media (max-width: 340px) {
-  .header-inner { padding: 0 16px; gap: 2px; }
+  .header-inner { padding: 0 var(--space-4); gap: 2px; }
 }
 
 /* ===================== PRINT ===================== */

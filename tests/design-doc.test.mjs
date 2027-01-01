@@ -107,3 +107,14 @@ test("style.css type uses the named size and weight tokens", () => {
   const doc = read("DESIGN.md");
   for (const name of namedWeights) assert.ok(doc.includes(`\`--weight-${name}\``), `DESIGN.md names --weight-${name}`);
 });
+
+test("style.css spacing uses named tokens for every on-scale pixel value", () => {
+  const css = read("style.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  const props = /(?<![-\w])(?:padding(?:-(?:top|right|bottom|left))?|margin(?:-(?:top|right|bottom|left))?|gap|row-gap|column-gap)\s*:\s*([^;]+);/g;
+  const onScale = new Set([4, 8, 12, 16, 20, 24, 32, 40, 48, 56, 64, 80, 96, 112]);
+  for (const match of css.matchAll(props)) {
+    for (const num of match[1].matchAll(/(?<![\w.-])-?(\d+(?:\.\d+)?)px(?![\w.])/g)) {
+      assert.ok(!onScale.has(Number(num[1])), `spacing value ${num[0]} uses its named token`);
+    }
+  }
+});

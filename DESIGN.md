@@ -137,9 +137,19 @@ display clamp. The old intermediate sizes (`13.5px`, `14px`, `14.5px`, `15px`,
 | `--maxw` | `1180px` | Content width for header, hero and every section. |
 | `--pad` | `24px` | Side padding. Drops to `16px` under 340px in the header. |
 | `--section-y` | `112px` | Vertical section padding. |
+| `--space-1` | `4px` | Tight icon and text inset. |
 | `--space-2` | `8px` | Small gap. |
 | `--space-3` | `12px` | Traffic grid gap. |
 | `--space-4` | `16px` | Masonry gap and section-reveal travel. |
+| `--space-5` | `20px` | Medium inset and gap. |
+| `--space-6` | `24px` | Card and panel spacing. |
+| `--space-8` | `32px` | Large gap. |
+| `--space-10` | `40px` | Wide inner spacing. |
+| `--space-12` | `48px` | Header-to-content spacing. |
+| `--space-14` | `56px` | Tablet and hero spacing. |
+| `--space-16` | `64px` | Large layout spacing. |
+| `--space-20` | `80px` | Extra-wide spacing. |
+| `--space-24` | `96px` | Connect band padding. |
 
 Layout rules: sections are full-width bands with a `1px solid var(--line)` top
 hairline and a centred `--maxw` inner. Editorial sections use alternating
@@ -317,8 +327,10 @@ their own defaults for any host that sets nothing.
   size and weight tokens (see Typography). The brief splash wordmark and the
   menu glyph keep their own literals until their dedicated fixes.
 - Radii below the three tiers (`2px`, `4px`, `6px`, `10px`) are literal.
-- Spacing is only partly tokenised: `--space-2/3/4` and `--section-y` are
-  named, while most padding and margin values are literal pixels.
+- Spacing stays literal where folding it would move the approved layout. The
+  named tokens cover the on-scale values that render identically; the remaining
+  off-scale computed values on home are `-154px`, `-15px`, `-11px`, `-10.64px`, `-10px`, `-8px`, `-6.275px`, `-4.56px`, `-1px`, `1px`, `2px`, `3px`, `4.56px`, `4.8px`, `5px`, `6px`, `7px`, `9px`, `10px`, `10.64px`, `11px`, `13px`, `14px`, `14.64px`, `15px`, `18px`, `22px`, `26px`, `28px`, `30px`, `34px`, `36px`, `42px`, `44px`, `72px`, `88px`, `104px`, `106px`, `130px`. (Measured with all padding,
+  margin and gap longhands on visible elements.)
 - The dashboard keeps its own fixed light surface values inside the dark
   theme, on purpose.
 - `privacy.css`, `404.css` and `proof.css` repeat palette values instead of
