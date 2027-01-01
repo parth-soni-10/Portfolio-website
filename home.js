@@ -401,7 +401,7 @@
       io.disconnect();
       ghWaiting = false;
       paintContributionGraph();
-    }, { rootMargin: '600px 0px' });
+    }, { rootMargin: '0px' });
     io.observe(ghGraph);
   }
 
@@ -416,7 +416,7 @@
            upstream level is dropped rather than mixed with a second scale. */
         ghDays = (data.contributions || []).map(d => ({ date: d.date, value: d.count || 0 }));
         const box = ghGraph.getBoundingClientRect();
-        const near = box.top < window.innerHeight + 600 && box.bottom > -600;
+        const near = box.top < window.innerHeight && box.bottom > 0;
         if (near) paintContributionGraph();
         else paintWhenNear();
       })
@@ -439,6 +439,10 @@
     ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 240));
   if (document.readyState === 'complete') whenIdle(renderContributionGraph);
   else window.addEventListener('load', () => whenIdle(renderContributionGraph), { once: true });
+
+  /* A print made before the card scrolls into view still gets the graph: the
+     days are already in hand, so paint them synchronously before the snapshot. */
+  window.addEventListener('beforeprint', paintContributionGraph);
 
   /* Init */
   positionIndicator(true);

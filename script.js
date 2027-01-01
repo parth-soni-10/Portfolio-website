@@ -43,7 +43,7 @@
     splash.addEventListener('animationend', (e) => {
       if (e.animationName === 'splash-out') finish();
     });
-    setTimeout(finish, 1700);
+    setTimeout(finish, 700);
   })();
 
 
