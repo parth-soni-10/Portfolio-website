@@ -73,19 +73,18 @@ test('charts and the dashboard store are requested only near their section', () 
   assert.match(home, /\{ threshold: 0\.05 \}/, 'the dashboard paints from a small visible slice, so a shifted anchor scroll still fills it');
 });
 
-test('every home image is low priority; the footer scene is lazy while the rest stay eager for print', () => {
+test('every home image is low priority and lazy; the print path turns them eager', () => {
   const html = read('index.html').toString('utf8');
   const imgs = html.match(/<img\b[^>]*>/g) || [];
   assert.ok(imgs.length >= 19, 'home page images are present');
   for (const img of imgs) {
     assert.match(img, /fetchpriority="low"/, `below-fold image is low priority: ${img.slice(0, 80)}`);
-    if (/src="scenes\/footer-scene\.png"/.test(img)) {
-      assert.match(img, /loading="lazy"/, 'the footer scene waits until the closing band is near');
-      assert.match(img, /decoding="async"/, 'the footer scene decodes off the main paint');
-    } else {
-      assert.doesNotMatch(img, /loading="lazy"/, 'project and certificate images stay eager so a print before scrolling never has an empty frame');
-    }
+    assert.match(img, /loading="lazy"/, `below-fold image waits until near: ${img.slice(0, 80)}`);
+    assert.match(img, /decoding="async"/, `below-fold image decodes off the main paint: ${img.slice(0, 80)}`);
   }
+  const controller = read('script.js').toString('utf8');
+  assert.match(controller, /window\.addEventListener\('beforeprint', loadLazyForPrint\)/, 'print turns lazy images eager before the snapshot');
+  assert.match(controller, /img\.loading = 'eager'/, 'the print path switches the loading mode');
 });
 
 test('the images a 1x desktop loads stay inside their byte budget', () => {
