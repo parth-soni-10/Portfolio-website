@@ -15,7 +15,7 @@
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url(fonts/inter.woff2?v=465d63083a78) format('woff2');
+  src: url(fonts/inter.woff2?v=02226eccc046) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
@@ -23,7 +23,7 @@
   font-style: normal;
   font-weight: 100 1000;
   font-display: swap;
-  src: url(fonts/dmsans.woff2?v=465d63083a78) format('woff2');
+  src: url(fonts/dmsans.woff2?v=02226eccc046) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
@@ -31,7 +31,7 @@
   font-style: italic;
   font-weight: 100 1000;
   font-display: swap;
-  src: url(fonts/dmsans-italic.woff2?v=465d63083a78) format('woff2');
+  src: url(fonts/dmsans-italic.woff2?v=02226eccc046) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -197,6 +197,8 @@ body {
   color: var(--ink);
   background: var(--paper);
   overflow-x: clip;
+  /* Long unbroken names wrap in every slot instead of widening the page at 320px. */
+  overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -333,7 +335,7 @@ html[data-motion="reduce"] .skeleton::after{ animation: none; }
   font-family: var(--data);
   font-size: var(--text-base); font-weight: var(--weight-bold); letter-spacing: .04em;
   color: var(--ink);
-  white-space: nowrap;
+  white-space: normal;
   text-decoration: none;
 }
 .logo-box sup {
@@ -783,12 +785,12 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .medium-recent a:hover { color: var(--accent-deep); border-color: var(--accent-deep); }
 /* One step darker than --ink-mute: on this card's peach tint the mute grey
    measured 4.43:1, below the 4.5:1 floor for small text. */
-.medium-recent span {   font-family: var(--data); font-size: var(--text-2xs); font-weight: var(--weight-semibold); color: var(--ink-mute-on-soft); letter-spacing: .02em; text-transform: none; white-space: nowrap; }
+.medium-recent span {   font-family: var(--data); font-size: var(--text-2xs); font-weight: var(--weight-semibold); color: var(--ink-mute-on-soft); letter-spacing: .02em; text-transform: none; white-space: normal; }
 .btn-medium {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
   min-height: 44px;
   font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--accent-deep);
-  text-decoration: none; white-space: nowrap;
+  text-decoration: none; white-space: normal; max-width: 100%;
   padding: 10px var(--space-5);
   border: 1px solid var(--accent); border-radius: var(--radius-control);
   background: transparent;
@@ -831,7 +833,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .exp-count {
   font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--ink-mute);
   letter-spacing: .02em; text-transform: none;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 /* The experience timeline is a rail with a node per role (the uispace Timeline
@@ -1380,6 +1382,8 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   color: var(--accent-deep); margin-bottom: var(--space-3);
 }
 .footer-grey-stat-row { display: flex; gap: 34px; padding-top: 6px; }
+/* Fixed stats keep their column widths now that body text can break anywhere. */
+.footer-grey-stat-row > div { flex: 0 0 auto; }
 .footer-grey-num {
   font-size: var(--text-3xl); font-weight: var(--weight-bold); letter-spacing: -.02em;
   color: var(--ink);

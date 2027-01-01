@@ -45,6 +45,14 @@ test("every text slot that overflowed at 320px wraps a long unbroken name", () =
     assert.ok(text, `${selector} has a rule`);
     assert.match(text, /overflow-wrap:\s*anywhere/, `${selector} wraps a long unbroken name`);
   }
+  assert.match(declarations(css, "body"), /overflow-wrap:\s*anywhere/,
+    "the base text stack wraps long unbroken names in every slot");
+  for (const selector of [".logo-box", ".medium-recent span", ".btn-medium", ".exp-count"]) {
+    assert.match(declarations(css, selector), /white-space:\s*normal/,
+      `${selector} no longer holds a long name on one line`);
+  }
+  assert.match(declarations(css, ".btn-medium"), /max-width:\s*100%/,
+    "the Medium button stays inside its card when its label wraps");
 });
 
 test("privacy and analysis links grow a 44px hit box without moving the layout", () => {
