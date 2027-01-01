@@ -94,17 +94,17 @@ test('print before scrolling loads every image and paints the dashboard with rea
   const html = read('index.html');
   const imgs = html.match(/<img\b[^>]*>/g) || [];
   const lazy = imgs.filter((img) => /loading="lazy"/.test(img));
-  assert.equal(lazy.length, 1, 'only the footer scene is lazy');
-  assert.match(lazy[0], /src="scenes\/footer-scene\.png"/, 'the lazy image is the footer scene below the closing band');
-  assert.ok(imgs.filter((img) => !/loading="lazy"/.test(img)).length >= 18, 'every other home image loads with the page, so a print before scrolling never has an empty frame');
-  assert.doesNotMatch(read('tools/project-page.mjs'), /loading="lazy"/, 'the project page generator emits eager images too');
+  assert.equal(lazy.length, imgs.length, 'every home image waits for approach instead of competing with the first screen');
+  assert.ok(lazy.some((img) => /src="scenes\/footer-scene\.png"/.test(img)), 'the footer scene is among the lazy images');
+  assert.match(read('tools/project-page.mjs'), /loading="lazy"/, 'the project page generator emits lazy images too');
   const js = read('home.js');
   assert.match(js, /window\.addEventListener\('beforeprint', paintForPrint\)/, 'printing before the section scrolls into view paints it first');
   assert.match(js, /function paintForPrint\(\) \{[\s\S]*?if \(inited\) return;[\s\S]*?applyBuilt\(FALLBACK, true\);[\s\S]*?paintDashboard\(false\);[\s\S]*?\}/, 'the print path uses live rows when present and the labelled snapshot otherwise, with no animation');
   assert.match(js, /if \(renderedFromSnapshot\) \{ renderedFromSnapshot = false; paintDashboard\(false\); \}/, 'when the live rows land after a snapshot print, the section repaints');
   const controller = read('script.js');
   assert.match(controller, /Start now, while the page loads/, 'the kits load before the load event so home.js has attached its print handler');
-  assert.doesNotMatch(controller, /loading="lazy"/);
+  assert.match(controller, /window\.addEventListener\('beforeprint', loadLazyForPrint\)/, 'the shared controller turns lazy images eager for print');
+  assert.match(controller, /img\.loading = 'eager'/, 'the print path switches every lazy image to eager');
 });
 
 test('the pass adds no framework, no package, no inline style and no new first-paint script', () => {

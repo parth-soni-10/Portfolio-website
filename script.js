@@ -225,6 +225,16 @@
   document.addEventListener('focusout', syncScrollState);
   syncScrollState();
 
+  /* Images below the fold load on approach. A print made before scrolling
+     turns them eager so the snapshot never carries an empty frame. */
+  const loadLazyForPrint = () => {
+    document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
+      img.loading = 'eager';
+      if (img.decode) img.decode().catch(() => {});
+    });
+  };
+  window.addEventListener('beforeprint', loadLazyForPrint);
+
 })();
 
 
