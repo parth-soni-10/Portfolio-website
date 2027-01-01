@@ -1,26 +1,20 @@
 {
-  "updatedOn": "2026-12-31",
-  "from": "2026-12-24",
-  "to": "2026-12-31",
+  "updatedOn": "2027-01-01",
+  "from": "2026-12-25",
+  "to": "2027-01-01",
   "allSites": {
     "name": "All sites",
     "days": [
       {
-        "date": "2026-12-24",
-        "pageViews": 2710,
-        "visits": 1900,
-        "hasData": true
-      },
-      {
         "date": "2026-12-25",
-        "pageViews": 4650,
-        "visits": 4220,
+        "pageViews": 4440,
+        "visits": 4020,
         "hasData": true
       },
       {
         "date": "2026-12-26",
-        "pageViews": 1960,
-        "visits": 1720,
+        "pageViews": 1910,
+        "visits": 1670,
         "hasData": true
       },
       {
@@ -31,46 +25,46 @@
       },
       {
         "date": "2026-12-28",
-        "pageViews": 560,
-        "visits": 350,
+        "pageViews": 460,
+        "visits": 290,
         "hasData": true
       },
       {
         "date": "2026-12-29",
-        "pageViews": 2220,
-        "visits": 1470,
+        "pageViews": 2210,
+        "visits": 1460,
         "hasData": true
       },
       {
         "date": "2026-12-30",
-        "pageViews": 1710,
-        "visits": 1280,
+        "pageViews": 1700,
+        "visits": 1270,
         "hasData": true
       },
       {
         "date": "2026-12-31",
-        "pageViews": 1410,
-        "visits": 900,
+        "pageViews": 1250,
+        "visits": 740,
+        "hasData": true
+      },
+      {
+        "date": "2027-01-01",
+        "pageViews": 370,
+        "visits": 200,
         "hasData": true
       }
     ],
     "totals": {
-      "pageViews": 15960,
-      "visits": 12330
+      "pageViews": 13080,
+      "visits": 10140
     },
-    "sitesWithData": 7,
+    "sitesWithData": 6,
     "sitesWithoutData": []
   },
   "irishVisa": {
     "name": "Irish Visa Tracker",
     "host": "irishvisaupdatetracker.pages.dev",
     "days": [
-      {
-        "date": "2026-12-24",
-        "pageViews": 1280,
-        "visits": 650,
-        "hasData": true
-      },
       {
         "date": "2026-12-25",
         "pageViews": 2240,
@@ -112,11 +106,17 @@
         "pageViews": 660,
         "visits": 330,
         "hasData": true
+      },
+      {
+        "date": "2027-01-01",
+        "pageViews": 60,
+        "visits": 20,
+        "hasData": true
       }
     ],
     "totals": {
-      "pageViews": 7540,
-      "visits": 5040
+      "pageViews": 6320,
+      "visits": 4410
     },
     "hasData": true
   },
@@ -124,52 +124,45 @@
     {
       "name": "Content Tracking Dashboard",
       "host": "contenttrackerdashboard.pages.dev",
-      "pageViews": 2190,
-      "visits": 2180,
+      "pageViews": 2050,
+      "visits": 2040,
       "hasData": true
     },
     {
       "name": "CSNL Module Picker",
       "host": "ucdcsnlmodulepicker.pages.dev",
-      "pageViews": 540,
-      "visits": 460,
+      "pageViews": 440,
+      "visits": 380,
       "hasData": true
     },
     {
       "name": "Game Hours",
       "host": "gamehours.pages.dev",
-      "pageViews": 1900,
-      "visits": 1770,
+      "pageViews": 1760,
+      "visits": 1630,
       "hasData": true
     },
     {
       "name": "Irish Visa Tracker",
       "host": "irishvisaupdatetracker.pages.dev",
-      "pageViews": 7540,
-      "visits": 5040,
+      "pageViews": 6320,
+      "visits": 4410,
       "hasData": true
     },
     {
       "name": "Portfolio",
       "host": "parth-portfolio-wb.pages.dev",
-      "pageViews": 2200,
-      "visits": 1570,
-      "hasData": true
-    },
-    {
-      "name": "RBI Weekly Dashboard",
-      "host": "rbiweeklydashboard.pages.dev",
-      "pageViews": 800,
-      "visits": 700,
+      "pageViews": 2030,
+      "visits": 1340,
       "hasData": true
     },
     {
       "name": "TerraLens",
       "host": "terralensearth.pages.dev",
-      "pageViews": 790,
-      "visits": 610,
+      "pageViews": 480,
+      "visits": 340,
       "hasData": true
     }
   ],
-  "window": "2026-12-31T16:00 Europe/Dublin"
+  "window": "2027-01-01T07:00 Europe/Dublin"
 }

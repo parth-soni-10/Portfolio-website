@@ -1,13 +1,13 @@
 {
-  "updatedOn": "2026-12-31",
+  "updatedOn": "2027-01-01",
   "timeZone": "UTC",
   "from": "2026-12-21",
-  "to": "2026-12-31",
+  "to": "2027-01-01",
   "thisWeek": {
     "start": "2026-12-28",
     "end": "2027-01-03",
     "partial": true,
-    "daysElapsed": 4
+    "daysElapsed": 5
   },
   "lastWeek": {
     "start": "2026-12-21",
@@ -26,12 +26,12 @@
         "lastHasData": true,
         "thisHasData": true,
         "last": {
-          "pageViews": 1700,
-          "visits": 820
+          "pageViews": 1600,
+          "visits": 720
         },
         "this": {
-          "pageViews": 560,
-          "visits": 350
+          "pageViews": 460,
+          "visits": 290
         }
       },
       {
@@ -46,8 +46,8 @@
           "visits": 820
         },
         "this": {
-          "pageViews": 2220,
-          "visits": 1470
+          "pageViews": 2210,
+          "visits": 1460
         }
       },
       {
@@ -58,12 +58,12 @@
         "lastHasData": true,
         "thisHasData": true,
         "last": {
-          "pageViews": 3600,
-          "visits": 1380
+          "pageViews": 3540,
+          "visits": 1320
         },
         "this": {
-          "pageViews": 1710,
-          "visits": 1280
+          "pageViews": 1700,
+          "visits": 1270
         }
       },
       {
@@ -74,28 +74,28 @@
         "lastHasData": true,
         "thisHasData": true,
         "last": {
-          "pageViews": 2710,
-          "visits": 1900
+          "pageViews": 2500,
+          "visits": 1740
         },
         "this": {
-          "pageViews": 1410,
-          "visits": 900
+          "pageViews": 1250,
+          "visits": 740
         }
       },
       {
         "weekday": "Fri",
         "lastDate": "2026-12-25",
         "thisDate": "2027-01-01",
-        "pending": true,
+        "pending": false,
         "lastHasData": true,
-        "thisHasData": false,
+        "thisHasData": true,
         "last": {
-          "pageViews": 4650,
-          "visits": 4220
+          "pageViews": 4440,
+          "visits": 4020
         },
         "this": {
-          "pageViews": 0,
-          "visits": 0
+          "pageViews": 370,
+          "visits": 200
         }
       },
       {
@@ -106,8 +106,8 @@
         "lastHasData": true,
         "thisHasData": false,
         "last": {
-          "pageViews": 1960,
-          "visits": 1720
+          "pageViews": 1910,
+          "visits": 1670
         },
         "this": {
           "pageViews": 0,
@@ -132,15 +132,15 @@
       }
     ],
     "thisWeek": {
-      "pageViews": 5900,
-      "visits": 4000
+      "pageViews": 5990,
+      "visits": 3960
     },
     "lastWeek": {
-      "pageViews": 17640,
-      "visits": 11350
+      "pageViews": 17010,
+      "visits": 10780
     },
     "hasData": true,
-    "sitesWithData": 7,
+    "sitesWithData": 6,
     "sitesWithoutData": []
   },
   "irishVisa": {
@@ -215,16 +215,16 @@
         "weekday": "Fri",
         "lastDate": "2026-12-25",
         "thisDate": "2027-01-01",
-        "pending": true,
+        "pending": false,
         "lastHasData": true,
-        "thisHasData": false,
+        "thisHasData": true,
         "last": {
           "pageViews": 2240,
           "visits": 2050
         },
         "this": {
-          "pageViews": 0,
-          "visits": 0
+          "pageViews": 60,
+          "visits": 20
         }
       },
       {
@@ -261,8 +261,8 @@
       }
     ],
     "thisWeek": {
-      "pageViews": 3650,
-      "visits": 2200
+      "pageViews": 3710,
+      "visits": 2220
     },
     "lastWeek": {
       "pageViews": 7430,
@@ -289,11 +289,11 @@
     {
       "name": "CSNL Module Picker",
       "host": "ucdcsnlmodulepicker.pages.dev",
-      "pageViews": 3030,
-      "visits": 1300,
+      "pageViews": 3190,
+      "visits": 1450,
       "thisWeek": {
-        "pageViews": 110,
-        "visits": 100
+        "pageViews": 270,
+        "visits": 250
       },
       "lastWeek": {
         "pageViews": 2920,
@@ -319,11 +319,11 @@
     {
       "name": "Irish Visa Tracker",
       "host": "irishvisaupdatetracker.pages.dev",
-      "pageViews": 11080,
-      "visits": 6090,
+      "pageViews": 11140,
+      "visits": 6110,
       "thisWeek": {
-        "pageViews": 3650,
-        "visits": 2200
+        "pageViews": 3710,
+        "visits": 2220
       },
       "lastWeek": {
         "pageViews": 7430,
@@ -334,30 +334,15 @@
     {
       "name": "Portfolio",
       "host": "parth-portfolio-wb.pages.dev",
-      "pageViews": 2930,
-      "visits": 2000,
+      "pageViews": 3130,
+      "visits": 2080,
       "thisWeek": {
-        "pageViews": 1060,
-        "visits": 720
+        "pageViews": 1260,
+        "visits": 800
       },
       "lastWeek": {
         "pageViews": 1870,
         "visits": 1280
-      },
-      "hasData": true
-    },
-    {
-      "name": "RBI Weekly Dashboard",
-      "host": "rbiweeklydashboard.pages.dev",
-      "pageViews": 960,
-      "visits": 860,
-      "thisWeek": {
-        "pageViews": 330,
-        "visits": 290
-      },
-      "lastWeek": {
-        "pageViews": 630,
-        "visits": 570
       },
       "hasData": true
     },
@@ -377,5 +362,5 @@
       "hasData": true
     }
   ],
-  "window": "2026-12-31T16:00 Europe/Dublin"
+  "window": "2027-01-01T07:00 Europe/Dublin"
 }
