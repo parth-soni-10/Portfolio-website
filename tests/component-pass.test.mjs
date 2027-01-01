@@ -82,12 +82,19 @@ test('print hides the chrome and shows the below-fold blocks', () => {
   assert.match(pprint, /--ink:\s*#16130e;/);
 });
 
-test('the project rail keeps the chosen project on the history entry', () => {
+test('the connect tabs, project rail and period filter sync their state to the URL', () => {
   const js = read('home.js');
-  assert.match(js, /history\.state\.spot/);
-  assert.match(js, /history\.replaceState\(Object\.assign\(\{\}, history\.state \|\| \{\}, \{ spot: i \}\), '', location\.href\)/);
+  const controller = read('script.js');
+  assert.match(controller, /function setUrlParam\(k, v, s\)/, 'one helper writes query keys and keeps the hash');
+  assert.match(controller, /u\.searchParams\.set\(k, v\)/);
+  assert.match(controller, /history\.replaceState\(Object\.assign\(\{\}, history\.state, s\), '', u\.pathname \+ u\.search \+ u\.hash\)/);
+  assert.match(js, /setUrlParam\('connect', tabs\[next\]\.dataset\.view, \{ connect: tabs\[next\]\.dataset\.view \}\)/, 'connect tabs write ?connect=');
+  assert.match(js, /new URLSearchParams\(location\.search\)\.get\('connect'\)/, 'connect tabs restore from ?connect=');
+  assert.match(js, /setUrlParam\('project', slugs\[i\], \{ spot: i \}\)/, 'project tabs write ?project=');
+  assert.match(js, /new URLSearchParams\(location\.search\)\.get\('project'\)/, 'project tabs restore from ?project=');
+  assert.match(js, /history\.state\.spot/, 'back from a project page keeps the chosen project when no URL parameter is present');
   assert.match(js, /setSpot\(active, false\)/);
-  assert.match(js, /Object\.assign\(\{\}, history\.state \|\| \{\}, \{ period: period \}\)/, 'the dashboard filter keeps the project state when it rewrites the URL');
+  assert.match(js, /setUrlParam\('period', period, \{ period: period \}\)/, 'the period filter keeps the tab keys when it rewrites the URL');
 });
 
 test('print before scrolling loads every image and paints the dashboard with real figures', () => {
