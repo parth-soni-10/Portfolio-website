@@ -91,3 +91,19 @@ test("DESIGN.md documents the real look: fonts, accent, radii, shadows, motion a
   assert.ok(!/--green\s*:/.test(css), "no unused colour token is left in :root");
   assert.ok(!/--amber\s*:/.test(css), "no unused colour token is left in :root");
 });
+
+test("style.css type uses the named size and weight tokens", () => {
+  const css = read("style.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  const sizeValues = [...css.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1].trim());
+  const literalSizes = [...new Set(sizeValues.filter((v) => !/^(?:var\(--text-[a-z0-9-]+\)|clamp\()/.test(v)))].sort();
+  assert.deepEqual(literalSizes, [".92em", "22px"], "only inline code and the brief splash/menu literals stay outside the size tokens");
+  const weightValues = [...css.matchAll(/font-weight:\s*([^;]+);/g)].map((m) => m[1].trim());
+  const namedWeights = new Set(["regular", "medium", "semibold", "bold", "heavy"]);
+  for (const value of weightValues) {
+    if (/^100 (?:900|1000)$/.test(value)) continue;
+    const match = value.match(/^var\(--weight-([a-z]+)\)$/);
+    assert.ok(match && namedWeights.has(match[1]), `weight ${value} comes from the named scale`);
+  }
+  const doc = read("DESIGN.md");
+  for (const name of namedWeights) assert.ok(doc.includes(`\`--weight-${name}\``), `DESIGN.md names --weight-${name}`);
+});
