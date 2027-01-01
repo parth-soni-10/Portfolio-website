@@ -466,8 +466,8 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   .pull-quote       { animation: hero-fade-in .45s ease .54s both; }
 }
 @keyframes hero-fade-in {
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from { transform: translateY(14px); }
+  to   { transform: translateY(0); }
 }
 .hero-sub {
   font-size: 18px; line-height: 1.6; color: var(--ink-soft);
@@ -1410,7 +1410,7 @@ body.is-splashing { overflow: hidden; }
   position: fixed; inset: 0; z-index: 9999;
   display: grid; place-items: center;
   background: var(--paper);
-  animation: splash-out .5s cubic-bezier(.76,0,.24,1) .7s forwards;
+  animation: splash-out .28s cubic-bezier(.76,0,.24,1) .14s forwards;
 }
 .splash-stage { display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .splash-mark {
@@ -1419,13 +1419,13 @@ body.is-splashing { overflow: hidden; }
   background: var(--ink); color: var(--paper);
   font-family: var(--data); font-size: 22px; font-weight: 700;
   letter-spacing: .04em;
-  animation: splash-mark .45s cubic-bezier(.22,1,.36,1) both;
+  animation: splash-mark .3s cubic-bezier(.22,1,.36,1) both;
 }
 .splash-name {
   font-family: var(--data); font-size: 13px; font-weight: 600;
   letter-spacing: .08em; text-transform: none; color: var(--ink);
   padding-left: .08em; /* offsets the trailing letter-space so it reads centred */
-  animation: splash-rise .4s cubic-bezier(.22,1,.36,1) .08s both;
+  animation: splash-rise .26s cubic-bezier(.22,1,.36,1) .05s both;
 }
 @keyframes splash-mark { from { opacity: 0; transform: scale(.82) rotate(-6deg); } to { opacity: 1; transform: none; } }
 @keyframes splash-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
