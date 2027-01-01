@@ -131,7 +131,9 @@ export const buildProof = async () => {
 </head>
 <body>
 
-  <main>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" tabindex="-1">
   <p class="pf-screen-note">Print this sheet, or save it as a PDF.</p>
 
   <div class="pf">

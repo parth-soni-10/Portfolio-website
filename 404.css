@@ -11,14 +11,14 @@
   font-style: normal;
   font-weight: 100 1000;
   font-display: swap;
-  src: url('/fonts/dmsans.woff2?v=aa97e0475fdf') format('woff2');
+  src: url('/fonts/dmsans.woff2?v=37bcc9eba342') format('woff2');
 }
 @font-face {
   font-family: 'Inter';
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url('/fonts/inter.woff2?v=aa97e0475fdf') format('woff2');
+  src: url('/fonts/inter.woff2?v=37bcc9eba342') format('woff2');
 }
 
 :root {
@@ -56,6 +56,22 @@ body {
   font: 16px/1.65 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 200;
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  text-decoration: none;
+  transition: top .2s ease;
+}
+.skip-link:focus { top: 16px; outline: 2px solid var(--accent); outline-offset: 3px; }
+#main:focus { outline: none; }
+
 main {
   width: 100%;
   max-width: 34rem;
@@ -93,6 +109,7 @@ p { margin: 0.75rem 0 0; color: var(--muted); max-width: 36ch; margin-inline: au
 .btn-home:active { transform: scale(.98); }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) {
+  .skip-link { transition: none; }
   .btn-home { transition: none; }
   .btn-home:hover, .btn-home:active { transform: none; }
 }
