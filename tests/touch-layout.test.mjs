@@ -158,9 +158,9 @@ test("every home-page tap target keeps a 44px box", () => {
 
   // Inline text links keep their line layout and grow their own hit box with
   // padding that an equal negative margin gives back to the flow.
-  has(css, ".skip-link", /padding:\s*12px 18px/, "is at least 44px tall");
-  has(css, ".hero-text-link", /padding:\s*8px 0 11px/, "grows its hit box");
-  has(css, ".hero-text-link", /margin:\s*-8px 0 -8px/, "gives the extra padding back to the layout");
+  has(css, ".skip-link", /padding:\s*(?:12px|var\(--space-3\)) 18px/, "is at least 44px tall");
+  has(css, ".hero-text-link", /padding:\s*(?:8px|var\(--space-2\)) 0 11px/, "grows its hit box");
+  has(css, ".hero-text-link", /margin:\s*(?:-8px|calc\(var\(--space-2\) \* -1\)) 0 (?:-8px|calc\(var\(--space-2\) \* -1\))/, "gives the extra padding back to the layout");
   has(css, ".proj-analysis-link a", /padding:\s*10px 0 13px/, "grows its hit box");
   has(css, ".proj-analysis-link a", /margin:\s*-10px 0/, "gives the extra padding back to the layout");
   has(css, ".spot-link", /padding:\s*10px 0 11px/, "grows its hit box");

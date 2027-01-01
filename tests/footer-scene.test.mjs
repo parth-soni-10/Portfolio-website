@@ -94,7 +94,7 @@ test('the footer scene uses design tokens, stays responsive and never animates',
   assert.ok(block, '.footer-scene has a rule');
   assert.match(block, /grid-column:\s*1 \/ -1/, 'the scene spans the footer grid');
   assert.match(block, /width:\s*100vw/, 'the picture spans the full viewport width');
-  assert.match(block, /margin:\s*24px calc\(50% - 50vw\) 0/, 'negative inline margins pull the picture edge to edge');
+  assert.match(block, /margin:\s*(?:24px|var\(--space-6\)) calc\(50% - 50vw\) 0/, 'negative inline margins pull the picture edge to edge');
   assert.match(block, /border:\s*0/, 'no border around the picture');
   assert.match(block, /border-radius:\s*0/, 'no rounded card inset around the picture');
   assert.match(block, /box-shadow:\s*none/, 'no card shadow around the picture');
