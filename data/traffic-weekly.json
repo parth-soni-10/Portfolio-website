@@ -94,8 +94,8 @@
           "visits": 4020
         },
         "this": {
-          "pageViews": 370,
-          "visits": 200
+          "pageViews": 1450,
+          "visits": 910
         }
       },
       {
@@ -132,8 +132,8 @@
       }
     ],
     "thisWeek": {
-      "pageViews": 5990,
-      "visits": 3960
+      "pageViews": 7070,
+      "visits": 4670
     },
     "lastWeek": {
       "pageViews": 17010,
@@ -223,8 +223,8 @@
           "visits": 2050
         },
         "this": {
-          "pageViews": 60,
-          "visits": 20
+          "pageViews": 230,
+          "visits": 70
         }
       },
       {
@@ -261,8 +261,8 @@
       }
     ],
     "thisWeek": {
-      "pageViews": 3710,
-      "visits": 2220
+      "pageViews": 3880,
+      "visits": 2270
     },
     "lastWeek": {
       "pageViews": 7430,
@@ -289,11 +289,11 @@
     {
       "name": "CSNL Module Picker",
       "host": "ucdcsnlmodulepicker.pages.dev",
-      "pageViews": 3190,
-      "visits": 1450,
+      "pageViews": 3750,
+      "visits": 1980,
       "thisWeek": {
-        "pageViews": 270,
-        "visits": 250
+        "pageViews": 830,
+        "visits": 780
       },
       "lastWeek": {
         "pageViews": 2920,
@@ -319,11 +319,11 @@
     {
       "name": "Irish Visa Tracker",
       "host": "irishvisaupdatetracker.pages.dev",
-      "pageViews": 11140,
-      "visits": 6110,
+      "pageViews": 11310,
+      "visits": 6160,
       "thisWeek": {
-        "pageViews": 3710,
-        "visits": 2220
+        "pageViews": 3880,
+        "visits": 2270
       },
       "lastWeek": {
         "pageViews": 7430,
@@ -334,11 +334,11 @@
     {
       "name": "Portfolio",
       "host": "parth-portfolio-wb.pages.dev",
-      "pageViews": 3130,
-      "visits": 2080,
+      "pageViews": 3480,
+      "visits": 2210,
       "thisWeek": {
-        "pageViews": 1260,
-        "visits": 800
+        "pageViews": 1610,
+        "visits": 930
       },
       "lastWeek": {
         "pageViews": 1870,
@@ -362,5 +362,5 @@
       "hasData": true
     }
   ],
-  "window": "2027-01-01T07:00 Europe/Dublin"
+  "window": "2027-01-01T16:00 Europe/Dublin"
 }
