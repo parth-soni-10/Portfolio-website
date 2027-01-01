@@ -12,14 +12,14 @@
   font-style: normal;
   font-weight: 100 1000;
   font-display: swap;
-  src: url(/fonts/dmsans.woff2?v=1da9762e16f3) format('woff2');
+  src: url(/fonts/dmsans.woff2?v=63001a4ec121) format('woff2');
 }
 @font-face {
   font-family: 'Inter';
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url(/fonts/inter.woff2?v=1da9762e16f3) format('woff2');
+  src: url(/fonts/inter.woff2?v=63001a4ec121) format('woff2');
 }
 
 @page {

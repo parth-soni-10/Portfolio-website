@@ -12,19 +12,19 @@
   "categories": ["business", "productivity"],
   "icons": [
     {
-      "src": "/favicon.svg?v=1da9762e16f3",
+      "src": "/favicon.svg?v=63001a4ec121",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/apple-touch-icon.png?v=1da9762e16f3",
+      "src": "/apple-touch-icon.png?v=63001a4ec121",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512.png?v=1da9762e16f3",
+      "src": "/icon-512.png?v=63001a4ec121",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
