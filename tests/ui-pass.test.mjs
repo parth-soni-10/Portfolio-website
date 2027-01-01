@@ -145,3 +145,18 @@ test("analysis.css takes its colours from tokens, and the new token is documente
   assert.match(style, /--accent-bar-soft:\s*#c2671e;/, "the quieter bar orange is a :root token");
   assert.match(design, /\| `--accent-bar-soft` \| `#c2671e` \| same \|/, "DESIGN.md names the token and value");
 });
+
+test("proof and 404 pages offer a skip link to a #main target", () => {
+  const proofTemplate = read("tools/build-proof.mjs");
+  const proof = read("proof/index.html");
+  const notFound = read("404.html");
+  for (const [name, text] of [["build-proof.mjs", proofTemplate], ["proof/index.html", proof], ["404.html", notFound]]) {
+    assert.match(text, /<a class="skip-link" href="#main">Skip to content<\/a>/, `${name}: skip link`);
+    assert.match(text, /<main[^>]* id="main" tabindex="-1"/, `${name}: main target`);
+  }
+  const proofCss = read("proof.css");
+  assert.match(proofCss, /\.skip-link:focus\s*\{[^}]*top:\s*16px/, "proof skip link comes into view on focus");
+  assert.match(proofCss, /@media print\s*\{[\s\S]*\.pf-screen-note,\s*\.skip-link\s*\{\s*display:\s*none;/, "proof skip link is hidden in print");
+  const notFoundCss = read("404.css");
+  assert.match(notFoundCss, /\.skip-link:focus\s*\{[^}]*top:\s*16px/, "404 skip link comes into view on focus");
+});
