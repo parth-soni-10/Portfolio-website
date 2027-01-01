@@ -314,7 +314,7 @@ test("the home page reads only the static traffic file and never calls Cloudflar
   assert.match(chart, /vs \$\{prevLabel/, "the chart shows the change against the real date of the day before");
   assert.match(chart, /tr-delta/, "the table shows the change from the previous day");
   assert.ok(!chart.includes("show zero"), "the chart no longer turns a missing day into zero");
-  assert.match(script, /script\.src = '\/traffic-chart\.js'/);
+  assert.match(script, /script\.src = '\/traffic-chart\.min\.js'/);
   assert.match(script, /window\.addEventListener\('load', idle\)/);
   assert.match(chart, /fetchJson\(SOURCE\)/, "the chart reads the file through the retrying fetch");
   assert.match(chart, /credentials: 'same-origin', cache: 'no-store'/, "the read stays same-origin and uncached");

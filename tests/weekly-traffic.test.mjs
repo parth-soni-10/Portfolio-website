@@ -345,7 +345,7 @@ test("the weekly charts read only the static weekly file and never call Cloudfla
   assert.match(chart, /UTC/);
   assert.match(chart, /No data from Cloudflare for/, "the freshness line names any site with no data");
   assert.match(chart, /Weekly traffic could not be loaded right now/, "a failed read says so");
-  assert.match(script, /script\.src = '\/weekly-chart\.js'/);
+  assert.match(script, /script\.src = '\/weekly-chart\.min\.js'/);
   assert.match(script, /querySelector\('\[data-weekly-chart\]'\)/);
   for (const [name, text] of [["index.html", home], ["script.js", script], ["weekly-chart.js", chart]]) {
     assert.ok(!text.includes("api.cloudflare.com"), `${name} makes no direct Cloudflare API call`);

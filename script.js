@@ -307,7 +307,7 @@
     started = true;
     if (document.querySelector('[data-chart]')) {
       const script = document.createElement('script');
-      script.src = '/project-chart.js';
+      script.src = '/project-chart.min.js';
       script.defer = true;
       document.body.appendChild(script);
     }
@@ -315,7 +315,7 @@
     // same sortable headings as the home page's traffic tables.
     if (document.querySelector('table.pc-table')) {
       const tableKit = document.createElement('script');
-      tableKit.src = '/data-table.js';
+      tableKit.src = '/data-table.min.js';
       tableKit.defer = true;
       document.body.appendChild(tableKit);
     }
@@ -338,7 +338,7 @@
     if (started) return;
     started = true;
     const script = document.createElement('script');
-    script.src = '/traffic-chart.js';
+    script.src = '/traffic-chart.min.js';
     script.defer = true;
     document.body.appendChild(script);
   };
@@ -369,7 +369,7 @@
     if (started) return;
     started = true;
     const script = document.createElement('script');
-    script.src = '/weekly-chart.js';
+    script.src = '/weekly-chart.min.js';
     script.defer = true;
     document.body.appendChild(script);
   };
@@ -755,7 +755,7 @@
     document.querySelectorAll('link[data-async-css]').forEach((sheet) => { sheet.media = 'all'; });
     KITS.forEach((src) => {
       const script = document.createElement('script');
-      script.src = src;
+      script.src = src.replace(/\.js$/, '.min.js');
       script.async = false;
       document.body.appendChild(script);
     });

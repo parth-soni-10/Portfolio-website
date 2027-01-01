@@ -126,7 +126,7 @@ export const buildProof = async () => {
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="preload" href="/fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/proof.css?v=2026-12-20" />
+  <link rel="stylesheet" href="/proof.min.css?v=2026-12-20" />
 </head>
 <body>
 

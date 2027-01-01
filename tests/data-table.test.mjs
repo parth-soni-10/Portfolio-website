@@ -204,7 +204,7 @@ test('the kit and the page agree on the wiring and the reduced-motion rules', as
   assert.ok(dataAt > kits.indexOf("'/app-machines.js'"), 'data-table loads after the shared shims');
   assert.equal(dataAt, kits.length - 2, 'data-table loads just before home.js');
   assert.match(script, /document\.querySelector\('table\.pc-table'\)/, 'project pages load the kit for their value table');
-  assert.match(script, /tableKit\.src = '\/data-table\.js'/);
+  assert.match(script, /tableKit\.src = '\/data-table\.min\.js'/);
 
   assert.match(css, /\.dt-sort\s*\{[^}]*min-height:\s*44px/s, 'the heading button keeps a 44px touch target');
   assert.match(css, /\.dt-th\[aria-sort="ascending"\] \.dt-sort::after\s*\{[^}]*\\2191/s);

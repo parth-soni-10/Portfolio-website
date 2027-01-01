@@ -291,8 +291,8 @@ ${structuredData}
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="preload" href="/fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
-  <script src="/motion-init.js"></script>
-  <link rel="stylesheet" href="/style.css?v=2026-12-20" />
+  <script src="/motion-init.min.js"></script>
+  <link rel="stylesheet" href="/style.min.css?v=2026-12-20" />
 </head>
 <body>
 
@@ -324,7 +324,7 @@ ${navLink(next, 'next')}
     </div>
   </footer>
 
-  <script src="/script.js"></script>
+  <script src="/script.min.js"></script>
 </body>
 </html>
 `;
