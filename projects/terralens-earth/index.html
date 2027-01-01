@@ -12,7 +12,7 @@
        The CSP below is copied from index.html; _headers carries the full policy
        for every path, so these pages need no second declaration there. -->
 
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-TArZ6jviAEhJSxnu+fYEhrhPVAbS0A6b1TYdYW0AHNg=' https://static.cloudflareinsights.com; style-src 'self' 'sha256-xySk08M0XEqchH2Eq8ij1m67bQ0Z8YItKLYXswRDbtE='; font-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self' https://api.github.com https://contenttrackerdashboard.pages.dev https://cloudflareinsights.com; base-uri 'self'; form-action 'none'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vUfKtKo2iRbrGVFlWEmmcMnKdUJ3ABGOXRw2Gw0UlVo=' https://static.cloudflareinsights.com; style-src 'self' 'sha256-zKsAgy93X3nW3gp7zYD3E4+eGHjMvAmp/fN+7+64R5U='; font-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self' https://api.github.com https://contenttrackerdashboard.pages.dev https://cloudflareinsights.com; base-uri 'self'; form-action 'none'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="description" content="TerraLens reads 46 years of NASA MERRA-2 data across 259 tiles and 26 signals, publishing statistical trends with uncertainty, provenance and clear limits." />
   <meta name="author" content="Parth Shirish Soni" />
@@ -127,8 +127,8 @@
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="preload" href="/fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
-  <script src="/motion-init.js"></script>
-  <link rel="stylesheet" href="/style.css?v=2026-12-20" />
+  <script src="/motion-init.min.js"></script>
+  <link rel="stylesheet" href="/style.min.css?v=2026-12-20" />
 </head>
 <body>
 
@@ -256,6 +256,6 @@
     </div>
   </footer>
 
-  <script src="/script.js"></script>
+  <script src="/script.min.js"></script>
 </body>
 </html>

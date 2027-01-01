@@ -61,7 +61,7 @@ test('charts and the dashboard store are requested only near their section', () 
     const block = controller.slice(at, at + 1400);
     assert.match(block, /IntersectionObserver/, 'the chart script waits for its section to come near the viewport');
     assert.match(block, /rootMargin: '800px 0px'/, 'the chart script starts one screen ahead of its section');
-    assert.match(block, /script\.src = '\/(?:traffic|weekly)-chart\.js'/, 'the drawing code is inserted after the intersection');
+    assert.match(block, /script\.src = '\/(?:traffic|weekly)-chart\.min\.js'/, 'the drawing code is inserted after the intersection');
   }
   const storeAt = home.indexOf('const whenNear = () => whenIdle(ensureData);');
   assert.ok(storeAt !== -1, 'the dashboard store read is gated by whenNear');

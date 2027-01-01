@@ -89,7 +89,7 @@ test("no page loads the chart code, or a chart library, in its first paint", () 
   const script = read("script.js");
   assert.match(script, /document\.querySelector\('\[data-chart\]'\)/);
   assert.match(script, /window\.addEventListener\('load', idle\)/);
-  assert.match(script, /script\.src = '\/project-chart\.js'/);
+  assert.match(script, /script\.src = '\/project-chart\.min\.js'/);
 });
 
 test("the proof sheet is one printable A4 page built from the same figures", () => {

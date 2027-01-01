@@ -44,18 +44,18 @@ test("gooey-nav.css and motion-init.js are inlined under CSP hashes in both poli
 test("the first paint has one blocking stylesheet and no parser-blocking external script", () => {
   const html = read("index.html");
   const head = html.slice(0, html.indexOf("</head>"));
-  assert.match(head, /<link rel="stylesheet" href="style\.css\?v=[^"]+" \/>/, "style.css is the blocking stylesheet");
+  assert.match(head, /<link rel="stylesheet" href="style\.min\.css\?v=[^"]+" \/>/, "style.css is the blocking stylesheet");
   const blockingLinks = head.split("\n")
     .filter((line) => line.trim().startsWith('<link rel="stylesheet"') && !line.includes('media="print"'))
     .map((line) => line.match(/href="([^"]+)"/)[1]);
-  assert.deepEqual(blockingLinks, ["style.css?v=2026-12-20"], "no other stylesheet blocks the first paint");
+  assert.deepEqual(blockingLinks, ["style.min.css?v=2026-12-20"], "no other stylesheet blocks the first paint");
   const scriptLines = head.split("\n").filter((line) => /^\s*<script(?![^>]*application\/ld\+json)/.test(line));
   assert.equal(scriptLines.length, 1, "the head has exactly one executable script, the inline motion-init");
   assert.ok(!scriptLines[0].includes(" src="), "the inline motion-init has no src");
   assert.equal(html.match(/<link rel="stylesheet" href="gooey-nav\.css"/), null, "gooey-nav.css is no longer an external blocking link");
   const bottom = html.slice(html.indexOf("</main>"));
   const external = [...bottom.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(external, ["script.js"], "only the page controller stays as a script tag");
+  assert.deepEqual(external, ["script.min.js"], "only the page controller stays as a script tag");
 });
 
 test("the below-fold kits and home.js load without blocking first paint, in dependency order", () => {
@@ -111,7 +111,7 @@ test("the async component stylesheets are print media with a noscript copy, and 
     const p = read(page);
     assert.ok(!p.includes("home.js"), `${page} does not load home.js`);
     assert.ok(!p.includes("site-contracts.js"), `${page} does not load the home kits`);
-    assert.match(p, /<script src="\/script\.js"><\/script>/, `${page} keeps the shared controller`);
-    assert.ok(!/<script src="\/motion-init\.js"><\/script>/.test(p) || p.includes("style.css"), `${page} keeps its head script`);
+    assert.match(p, /<script src="\/script\.min\.js"><\/script>/, `${page} keeps the shared controller`);
+    assert.ok(!/<script src="\/motion-init\.js"><\/script>/.test(p) || p.includes("style.min.css"), `${page} keeps its head script`);
   }
 });
