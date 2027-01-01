@@ -92,6 +92,13 @@
 .an-omitted a { position: relative; }
 .an-omitted a::after { content: ""; position: absolute; inset: -13px -2px; }
 
+/* The analysis page does not load project.css, so its back link and footer
+   links carry their own 44px hit areas, using the same pseudo-element pattern. */
+.pp-back { position: relative; }
+.pp-back::after { content: ""; position: absolute; inset: -12px 0; }
+.pp-footer-links a { position: relative; }
+.pp-footer-links a::after { content: ""; position: absolute; inset: -20px 0 -3px; }
+
 .an-omitted {
   max-width: 68ch; margin-top: 12px; padding: 16px 18px;
   border: 1px solid var(--line); border-radius: 10px;
