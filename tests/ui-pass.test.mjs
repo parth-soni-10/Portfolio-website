@@ -67,6 +67,14 @@ test("privacy and analysis links grow a 44px hit box without moving the layout",
   const omittedHit = declarations(analysis, ".an-omitted a::after");
   assert.match(omittedHit, /inset:\s*-13px -2px/, "18px link grows to 44px tall");
 
+  const back = declarations(analysis, ".pp-back");
+  assert.match(back, /position:\s*relative/, "the analysis back link anchors its hit area");
+  assert.match(declarations(analysis, ".pp-back::after"), /inset:\s*-12px 0/, "the back link grows past 44px tall");
+  const analysisFooter = declarations(analysis, ".pp-footer-links a");
+  assert.match(analysisFooter, /position:\s*relative/, "the analysis footer links anchor their hit areas");
+  assert.match(declarations(analysis, ".pp-footer-links a::after"), /inset:\s*-20px 0 -3px/,
+    "the footer links grow to 44px without extending the page below the footer");
+
   assert.match(privacy, /@media print\s*\{[\s\S]*\.legal-main a::after,\s*\.legal-footer a::after\s*\{\s*content:\s*none;\s*\}/,
     "print drops the expanded hit areas");
 });
