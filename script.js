@@ -8,6 +8,14 @@ var ASSET_V = (function () {
 })();
 function assetQuery() { return ASSET_V ? '?v=' + ASSET_V : ''; }
 
+/* Keep tab, project and period choices in the query string without losing the
+   other keys or the hash; replaceState keeps one history entry. */
+function setUrlParam(k, v, s) {
+  var u = new URL(location.href);
+  u.searchParams.set(k, v);
+  try { history.replaceState(Object.assign({}, history.state, s), '', u.pathname + u.search + u.hash); } catch (e) { /* private mode */ }
+}
+
 (function () {
   'use strict';
 

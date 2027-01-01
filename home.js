@@ -142,11 +142,8 @@
 
 
 /* ── CONNECT CARD (Svelte-style profile switcher) ─────── */
-/* Replicates the colinlienard.com Contacts card: content swaps with a
-   300ms directional fly (±200px, cubic-out) + fade and an indicator pill
-   that slides between tabs (300ms tween). Tabs do not auto-advance: a tab
-   panel that changes while a reader is looking at it moves the page and
-   interrupts reading. */
+/* Contacts card: a 300ms directional fly + fade swaps panes, the indicator
+   slides, and tabs never auto-advance. The open tab is kept in ?connect=. */
 (function () {
   'use strict';
 
@@ -168,7 +165,11 @@
   if (firstPane) paneStore.set(0, firstPane);
 
   function paneFor(i) {
-    if (paneStore.has(i)) return paneStore.get(i);
+    if (paneStore.has(i)) {
+      const old = paneStore.get(i);
+      if (!old.isConnected) body.appendChild(old);
+      return old;
+    }
     const id = tabs[i] && tabs[i].getAttribute('aria-controls');
     const tpl = id ? paneTemplates.get(id) : null;
     if (!tpl) return null;
@@ -253,6 +254,7 @@
     newPane.setAttribute('aria-hidden', 'false');
 
     activeIndex = next;
+    setUrlParam('connect', tabs[next].dataset.view, { connect: tabs[next].dataset.view });
 
     if (reduceMotion()) {
       settleSwitch();
@@ -297,9 +299,13 @@
   /* Tab clicks. A click is the only thing that changes the pane. */
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => {
-      switchTo(i);
+      if (i === activeIndex) setUrlParam('connect', tab.dataset.view, { connect: tab.dataset.view });
+      else switchTo(i);
     });
   });
+  const startView = new URLSearchParams(location.search).get('connect');
+  const startIndex = tabs.findIndex(t => t.dataset.view === startView);
+  if (startIndex > 0) switchTo(startIndex);
 
   /* Arrow-key navigation (ARIA tabs pattern) */
   const tablist = card.querySelector('.connect-tabs');
@@ -389,11 +395,8 @@
     })
     .catch(() => {});
 
-  /* Live GitHub contribution heatmap, read from this site's own /api/contributions:
-     a Pages Function that asks github-contributions-api server-side and caches the
-     answer for 12 hours, so the third-party host is not in every visitor's path and
-     not in connect-src. See functions/api/contributions.js for what that does and
-     does not fix.
+  /* Live GitHub heatmap from this site's own /api/contributions (a Pages Function
+     that caches github-contributions-api for 12 hours; see functions/api/contributions.js).
 
      The drawing is the design system's ActivityHeatmap, not markup written here:
      the grid, the shading and the ranked footer are one implementation shared
@@ -907,7 +910,7 @@
       f.classList.toggle('active', on);
       f.setAttribute('aria-pressed', String(on));
     });
-    history.replaceState(Object.assign({}, history.state || {}, { period: period }), '', '?period=' + period + location.hash);
+    setUrlParam('period', period, { period: period });
     updateMetrics(period, true);
     renderLine(period, true);
     renderBars(period, true);
@@ -1101,10 +1104,8 @@
 
 
 /* ── PROJECTS SPOTLIGHT INDEX ─────────────────────── */
-/* Master-detail picker: a numbered index rail on the left, a large
-   detail panel that swaps on the right. Click to select, arrow keys
-   to roam (Home/End included). Panels stack in one grid cell so the
-   container takes the tallest card with no JS height measuring. */
+/* Project index rail + detail panel: click or arrow keys (Home/End too) pick a
+   project; panels share one grid cell so no JS height measuring is needed. */
 (function () {
   'use strict';
 
@@ -1136,6 +1137,10 @@
   let shown = active;
   const firstPanel = host.querySelector('.spot-card');
   if (firstPanel) panelStore.set(active, firstPanel);
+  const slugs = tabs.map((t, i) => {
+    const p = panelStore.get(i) || panelTemplates.get(t.getAttribute('aria-controls'))?.content.querySelector('.spot-card');
+    return (p?.querySelector('a[href^="/projects/"]')?.getAttribute('href') || '').split('/')[2] || t.id;
+  });
 
   function showPanel(i) {
     if (i === shown && host.querySelector('.spot-card')) return;
@@ -1159,11 +1164,12 @@
     host.appendChild(panel);
     shown = i;
   }
-  /* The chosen project is kept on the history entry, not in the URL: going to
-     a project page and pressing Back returns to the project the reader was
-     looking at instead of resetting to the first one. No new entry is added. */
+  /* ?project= restores a shared pick; history.state.spot still restores Back. */
+  const urlProject = new URLSearchParams(location.search).get('project');
+  const urlIndex = slugs.indexOf(urlProject);
   const saved = history.state && Number.isInteger(history.state.spot) ? history.state.spot : -1;
-  if (saved >= 0 && saved < tabs.length) active = saved;
+  if (urlIndex >= 0) active = urlIndex;
+  else if (saved >= 0 && saved < tabs.length) active = saved;
 
   function setSpot(i, persist) {
     if (i < 0 || i >= tabs.length) return;
@@ -1175,7 +1181,7 @@
     });
     showPanel(i);
     if (persist === false) return;
-    try { history.replaceState(Object.assign({}, history.state || {}, { spot: i }), '', location.href); } catch (e) { /* private mode */ }
+    setUrlParam('project', slugs[i], { spot: i });
   }
   setSpot(active, false);
 
