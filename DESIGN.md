@@ -108,16 +108,27 @@ Named size tokens (`style.css :root`):
 | `--text-4xl` | `34px` | Dashboard metric value. |
 | `--text-display` | `clamp(34px, 4.2vw, 48px)` | Experience and projects section headings. |
 
+Named weight tokens (`style.css :root`):
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| `--weight-regular` | `400` | Body copy and quiet labels. |
+| `--weight-medium` | `500` | Secondary labels, links and small controls. |
+| `--weight-semibold` | `600` | Tabs, buttons, emphasis labels and widget values. |
+| `--weight-bold` | `700` | Headings, buttons and data values. |
+| `--weight-heavy` | `800` | Display headings and hero emphasis. |
+
 Display clamps set per component (not tokens): hero `clamp(44px, 6.4vw, 76px)`
 and on phones `clamp(38px, 11vw, 52px)`; big heading
 `clamp(38px, 4.6vw, 54px)`; footer heading `clamp(36px, 4.4vw, 52px)`; built
 sites heading `clamp(28px, 3.4vw, 38px)`; project-page title
 `clamp(30px, 4.6vw, 48px)`; traffic heading `clamp(20px, 2.2vw, 24px)`.
-Headings use weight 700-800 and letter-spacing `-.02em` to `-.035em`.
+Headings use `--weight-bold` to `--weight-heavy` and letter-spacing `-.02em`
+to `-.035em`.
 
-Small data/label sizes are still literal values in the sheet: `12px`, `12.5px`,
-`13px`, `13.5px`, `14px`, `14.5px`, `15px`, `15.5px`, `17px`, `18px`. Use the
-nearest named token for new work.
+The home text uses the named size and weight tokens above, or a component
+display clamp. The old intermediate sizes (`13.5px`, `14px`, `14.5px`, `15px`,
+`15.5px`, `17px`, `18px`, `26px`) are folded onto the nearest named step.
 
 ## Spacing and layout
 
@@ -301,8 +312,10 @@ their own defaults for any host that sets nothing.
 
 ## Known gaps (true today, not fixed)
 
-- Many font sizes remain literal values between the named steps (see
-  Typography); only the repeated sizes listed in the token table are named.
+- The standalone sheets (`privacy.css`, `404.css`, `proof.css`) and the
+  project-page layer keep their own literal sizes; the home page uses the named
+  size and weight tokens (see Typography). The brief splash wordmark and the
+  menu glyph keep their own literals until their dedicated fixes.
 - Radii below the three tiers (`2px`, `4px`, `6px`, `10px`) are literal.
 - Spacing is only partly tokenised: `--space-2/3/4` and `--section-y` are
   named, while most padding and margin values are literal pixels.
