@@ -154,9 +154,31 @@
   if (!card) return;
 
   const tabs      = Array.from(card.querySelectorAll('.connect-tab'));
-  const panes     = Array.from(card.querySelectorAll('.connect-pane'));
   const body      = document.getElementById('connectBody');
   const indicator = card.querySelector('.connect-indicator');
+
+  /* Only the open pane is in the DOM; the rest clone in from templates. */
+  const paneTemplates = new Map();
+  card.querySelectorAll('template[data-connect-template]').forEach((tpl) => {
+    const id = tpl.getAttribute('data-connect-template');
+    if (id) paneTemplates.set(id, tpl);
+  });
+  const paneStore = new Map();
+  const firstPane = card.querySelector('.connect-pane.active');
+  if (firstPane) paneStore.set(0, firstPane);
+
+  function paneFor(i) {
+    if (paneStore.has(i)) return paneStore.get(i);
+    const id = tabs[i] && tabs[i].getAttribute('aria-controls');
+    const tpl = id ? paneTemplates.get(id) : null;
+    if (!tpl) return null;
+    const pane = tpl.content.firstElementChild.cloneNode(true);
+    pane.classList.remove('active');
+    pane.setAttribute('aria-hidden', 'true');
+    body.appendChild(pane);
+    wireCopy();
+    return pane;
+  }
 
   // Read live, not once: the footer's switch can be flipped while this page is
   // open, and the next tab change should already honour it.
@@ -192,7 +214,7 @@
      timer would otherwise leave focus on a tab that was not selected. */
   function settleSwitch() {
     if (switchTimer) { window.clearTimeout(switchTimer); switchTimer = null; }
-    panes.forEach((pane) => {
+    card.querySelectorAll('.connect-pane').forEach((pane) => {
       pane.style.transform = '';
       pane.style.opacity   = '';
     });
@@ -210,8 +232,13 @@
 
     const forward  = next > activeIndex || (activeIndex === n - 1 && next === 0);
     const dir      = forward ? 1 : -1;
-    const oldPane  = panes[activeIndex];
-    const newPane  = panes[next];
+    const oldPane  = card.querySelector('.connect-pane.active');
+    const oldIndex = activeIndex;
+    const newPane  = paneFor(next);
+    if (!oldPane || !newPane) return;
+    card.querySelectorAll('.connect-pane').forEach((pane) => {
+      if (pane !== oldPane && pane !== newPane && !pane.classList.contains('active')) pane.remove();
+    });
 
     /* Tabs + a11y state (roving tabindex: only the active tab is focusable) */
     tabs[activeIndex].classList.remove('active');
@@ -229,6 +256,8 @@
 
     if (reduceMotion()) {
       settleSwitch();
+      paneStore.set(oldIndex, oldPane);
+      oldPane.remove();
       positionIndicator(false);
       return;
     }
@@ -260,6 +289,8 @@
     switchTimer = window.setTimeout(() => {
       switchTimer = null;
       settleSwitch();
+      paneStore.set(oldIndex, oldPane);
+      oldPane.remove();
     }, DURATION_MS + 60);
   }
 
@@ -287,9 +318,11 @@
     });
   }
 
-  /* Copy email button */
+  /* Copy email button; re-run when a cloned pane brings a fresh button. */
+  function wireCopy() {
   const copyBtn = document.getElementById('copyEmail');
-  if (copyBtn) {
+  if (copyBtn && !copyBtn.dataset.wired) {
+    copyBtn.dataset.wired = '1';
     copyBtn.addEventListener('click', async () => {
       const email = (document.querySelector('.connect-email-addr')?.textContent ?? '').trim();
       let copied = false;
@@ -338,6 +371,8 @@
       }
     });
   }
+  }
+  wireCopy();
 
   /* Live GitHub stats (graceful fallback keeps the dash placeholders) */
   fetch('https://api.github.com/users/parth-soni-10')
@@ -368,13 +403,8 @@
      what is the portfolio's: the read and the failure line. */
   const ghGraph = document.getElementById('ghGraph');
 
-  /* The graph is drawn when the card is near the viewport, not while the hero is
-     on screen. Building 371 squares costs about a third of a second on a slow
-     phone, all of it main-thread time the first screen does not need; the card
-     sits five screens down. The fetch still starts at load, so the data is in
-     hand before the card can be reached, and the draw itself is the same call.
-     A reader who lands directly on #dashboard (the section index) gets the same
-     picture, one frame later. */
+  /* Draw 371 squares only when the card is in view, not while the hero is on
+     screen; the fetch still starts at load so the data is already in hand. */
   let ghDays = null;
   let ghWaiting = false;
   let ghEntered = false;
@@ -1083,18 +1113,52 @@
 
   const tablist = document.getElementById('spotIndex');
   const tabs    = Array.from(wrap.querySelectorAll('.spot-item'));
-  const panels  = Array.from(wrap.querySelectorAll('.spot-card'));
-  if (!tablist || !tabs.length || !panels.length) return;
+  const host    = document.getElementById('spotPanels');
+  if (!tablist || !tabs.length || !host) return;
 
-  // Both published totals are generated from the panels themselves, so the
-  // heading and the footer can never disagree again.
+  // Both published totals are generated from the panel count, so the heading
+  // and the footer can never disagree again.
   const countLabel = document.querySelector('.proj-count-label');
-  if (countLabel) countLabel.textContent = panels.length + ' works';
+  if (countLabel) countLabel.textContent = tabs.length + ' works';
   const footerCount = document.querySelector('[data-project-count]');
-  if (footerCount) footerCount.textContent = String(panels.length).padStart(2, '0');
+  if (footerCount) footerCount.textContent = String(tabs.length).padStart(2, '0');
 
   let active = tabs.findIndex(t => t.classList.contains('active'));
   if (active < 0) active = 0;
+
+  /* Only the open panel is in the DOM; the rest clone in from templates. */
+  const panelTemplates = new Map();
+  wrap.querySelectorAll('template[data-spot-template]').forEach((tpl) => {
+    const id = tpl.getAttribute('data-spot-template');
+    if (id) panelTemplates.set(id, tpl);
+  });
+  const panelStore = new Map();
+  let shown = active;
+  const firstPanel = host.querySelector('.spot-card');
+  if (firstPanel) panelStore.set(active, firstPanel);
+
+  function showPanel(i) {
+    if (i === shown && host.querySelector('.spot-card')) return;
+    const current = host.querySelector('.spot-card');
+    if (current) {
+      current.classList.remove('active');
+      current.setAttribute('aria-hidden', 'true');
+      panelStore.set(shown, current);
+      current.remove();
+    }
+    let panel = panelStore.get(i);
+    if (!panel) {
+      const id = tabs[i].getAttribute('aria-controls');
+      const tpl = panelTemplates.get(id);
+      if (!tpl) return;
+      panel = tpl.content.firstElementChild.cloneNode(true);
+      panelStore.set(i, panel);
+    }
+    panel.classList.add('active');
+    panel.setAttribute('aria-hidden', 'false');
+    host.appendChild(panel);
+    shown = i;
+  }
   /* The chosen project is kept on the history entry, not in the URL: going to
      a project page and pressing Back returns to the project the reader was
      looking at instead of resetting to the first one. No new entry is added. */
@@ -1109,7 +1173,7 @@
       t.setAttribute('aria-selected', String(j === i));
       t.tabIndex = j === i ? 0 : -1;
     });
-    panels.forEach((p, j) => p.classList.toggle('active', j === i));
+    showPanel(i);
     if (persist === false) return;
     try { history.replaceState(Object.assign({}, history.state || {}, { spot: i }), '', location.href); } catch (e) { /* private mode */ }
   }
