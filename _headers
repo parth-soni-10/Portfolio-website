@@ -71,46 +71,44 @@
   # host alone, which cannot strand a sibling host that is still HTTP-only.
   Strict-Transport-Security: max-age=31536000
 
-# Caching for the static assets. None of these filenames carry a content hash,
-# so none of them can be `immutable` — a changed file has to be able to reach a
-# returning visitor, and an immutable promise on a stable URL cannot be revoked.
-# A week plus stale-while-revalidate gets the repeat visit off the network while
-# leaving the next one free to pick up a new copy.
+# Caching for the static assets. tools/version-assets.mjs puts one content
+# version in every CSS, JS, font, image and manifest URL (`?v=<token>`), and a
+# new deploy changes that token whenever any of those files changes. The URL
+# itself is therefore immutable: a repeat visit can keep it for a year, and a
+# changed file always arrives under a new URL. The HTML stays uncached: it is
+# the app, and it is where the new version token comes from.
 #
-# Deliberately *not* applied to the HTML: index.html is the app, and a cached
-# copy of it is how a deploy appears not to have happened.
+# Deliberately *not* applied to the HTML: a cached copy of index.html is how a
+# deploy appears not to have happened.
 /fonts/*
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+  Cache-Control: public, max-age=31536000, immutable
 
 /*.jpeg
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+  Cache-Control: public, max-age=31536000, immutable
 
 /*.jpg
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+  Cache-Control: public, max-age=31536000, immutable
 
 /*.png
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+  Cache-Control: public, max-age=31536000, immutable
 
 /*.webp
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+  Cache-Control: public, max-age=31536000, immutable
 
 /*.svg
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+  Cache-Control: public, max-age=31536000, immutable
 
 /*.ico
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+  Cache-Control: public, max-age=31536000, immutable
 
-# Stable filenames need a short freshness window, not `immutable`: a repeat
-# visit can reuse the file for an hour and revalidate in the background after
-# that, while a deploy still reaches returning visitors promptly.
 /*.css
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=31536000, immutable
 
 /*.js
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=31536000, immutable
 
 /site.webmanifest
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=31536000, immutable
 
 # One small JSON file per project backs each chart and the proof sheet. It is a
 # data file, not the page, so a short freshness window is right: a rebuilt chart

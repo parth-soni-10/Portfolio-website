@@ -64,12 +64,12 @@ test("the crawlable icon set and manifest reference only published files", () =>
   const manifest = JSON.parse(read("site.webmanifest"));
   assert.equal(manifest.lang, "en-IE");
   assert.ok(manifest.icons.some((icon) => icon.sizes === "512x512"));
-  for (const icon of manifest.icons) assert.ok(existsSync(join(root, icon.src.slice(1))), icon.src);
+  for (const icon of manifest.icons) assert.ok(existsSync(join(root, icon.src.split("?")[0].slice(1))), icon.src);
   for (const file of ["index.html", "privacy.html", "404.html"]) {
     const html = read(file);
-    assert.match(html, /href="\/favicon\.svg"/);
-    assert.match(html, /href="\/favicon\.ico"/);
-    assert.match(html, /href="\/site\.webmanifest"/);
+    assert.match(html, /href="\/favicon\.svg(?:\?v=[0-9a-f]+)?"/);
+    assert.match(html, /href="\/favicon\.ico(?:\?v=[0-9a-f]+)?"/);
+    assert.match(html, /href="\/site\.webmanifest(?:\?v=[0-9a-f]+)?"/);
     assert.doesNotMatch(html, /rel="icon" href="data:/);
   }
 });
@@ -88,7 +88,7 @@ test("every project page has complete search copy, social metadata and real case
     assert.ok(metadata(html, "article:published_time"));
     assert.ok(metadata(html, "article:modified_time"));
     assert.match(html, /<html lang="en-IE">/);
-    assert.match(html, /href="\/site\.webmanifest"/);
+    assert.match(html, /href="\/site\.webmanifest(?:\?v=[0-9a-f]+)?"/);
     assert.equal((html.match(/<section class="pp-case"/g) || []).length, 6);
     assert.ok(visibleWords(html) > 220, `${project.slug} is not a thin project page`);
     const image = new URL(metadata(html, "og:image")).pathname;

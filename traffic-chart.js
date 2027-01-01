@@ -448,6 +448,7 @@
     if (typeof document === 'undefined' || !document.body || window.DataTable) return;
     const script = document.createElement('script');
     script.src = '/data-table.min.js';
+    if (typeof assetQuery === 'function') script.src += assetQuery();
     script.defer = true;
     document.body.appendChild(script);
   }

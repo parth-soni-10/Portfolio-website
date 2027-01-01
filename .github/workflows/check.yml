@@ -70,6 +70,8 @@ jobs:
           node --check tools/build-sitemap.mjs
           node --check tools/check-workflows.mjs
           node --check tools/deploy-pages.mjs
+          node --check tools/asset-version.mjs
+          node --check tools/version-assets.mjs
           node --check state-machine.js
           node --check app-machines.js
           node --check glide-select.js

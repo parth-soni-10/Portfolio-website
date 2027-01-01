@@ -40,7 +40,7 @@ test('every project picture offers WebP before its JPEG fallback', async () => {
       assert.ok(webp !== -1, `${page}: project picture has a WebP source`);
       assert.ok(webp < img, `${page}: WebP source comes before the fallback <img>`);
       const src = picture.match(/<img[^>]+src="([^"]+)"/)?.[1] ?? '';
-      assert.match(src, /\.jpeg$/, `${page}: the fallback is the JPEG, not ${src}`);
+      assert.match(src, /\.jpeg(?:\?v=[0-9a-f]+)?$/,  `${page}: the fallback is the JPEG, not ${src}`);
     }
   }
   assert.ok(seen >= 12, `every project image is checked (found ${seen})`);
@@ -75,7 +75,7 @@ test('project and certificate pictures offer the smaller WebP with width descrip
       projects += 1;
       assert.match(
         picture,
-        /srcset="project-[a-z0-9-]+-700\.webp 700w, project-[a-z0-9-]+\.webp (?:800|1200)w"/,
+        /srcset="project-[a-z0-9-]+-700\.webp(?:\?v=[0-9a-f]+)? 700w, project-[a-z0-9-]+\.webp(?:\?v=[0-9a-f]+)? (?:800|1200)w"/,
         'the project picture offers its 700w and full-width WebP with width descriptors',
       );
       assert.match(
@@ -88,7 +88,7 @@ test('project and certificate pictures offer the smaller WebP with width descrip
       certs += 1;
       assert.match(
         picture,
-        /srcset="certificate-[A-Za-z0-9-]+-560\.webp 560w, certificate-[A-Za-z0-9-]+\.webp 800w"/,
+        /srcset="certificate-[A-Za-z0-9-]+-560\.webp(?:\?v=[0-9a-f]+)? 560w, certificate-[A-Za-z0-9-]+\.webp(?:\?v=[0-9a-f]+)? 800w"/,
         'the certificate picture offers its 560w and 800w WebP with width descriptors',
       );
       assert.match(

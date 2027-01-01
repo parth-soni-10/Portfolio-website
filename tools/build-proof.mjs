@@ -22,6 +22,7 @@ import { pathToFileURL } from 'node:url';
 
 import { buildAll } from './build-projects.mjs';
 import { SITE, EMAIL, SITE_NAME, OG_IMAGE_ALT, readableDate } from './site-meta.mjs';
+import { readVersion, versionHtml } from './asset-version.mjs';
 
 const ROOT = new URL('..', import.meta.url);
 const HOST = new URL(SITE).host;
@@ -60,7 +61,7 @@ export const buildProof = async () => {
     )
     .join('\n');
 
-  return `<!DOCTYPE html>
+  return versionHtml(`<!DOCTYPE html>
 <html lang="en-IE">
 <head>
   <meta charset="UTF-8" />
@@ -163,7 +164,7 @@ ${items}
 
 </body>
 </html>
-`;
+`, readVersion());
 };
 
 const main = async () => {
