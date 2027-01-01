@@ -63,8 +63,8 @@ function assetQuery() { return ASSET_V ? '?v=' + ASSET_V : ''; }
 
   if (menuToggle && mobileNav) {
     /* Same 24-unit grid, 2px round stroke and 18px box as the theme icons. */
-    const MENU_ICON = '<svg class="menu-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
-    const CLOSE_ICON = '<svg class="menu-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    const MENU_ICON = '<svg class="menu-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z"/></svg>';
+    const CLOSE_ICON = '<svg class="menu-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></svg>';
     menuToggle.addEventListener('click', () => {
       const isOpen = mobileNav.classList.toggle('open');
       menuToggle.setAttribute('aria-expanded', String(isOpen));

@@ -71,36 +71,59 @@ test("privacy and analysis links grow a 44px hit box without moving the layout",
     "print drops the expanded hit areas");
 });
 
-test("the menu toggle uses the shared 24-unit SVG icon, not a text glyph", () => {
+test("the menu toggle uses the shared 24-unit filled SVG icon, not a text glyph", () => {
   const home = read("index.html");
+  const analysis = read("analysis/index.html");
   const generator = read("tools/project-page.mjs");
   const script = read("script.js");
   const css = read("style.css");
 
-  for (const [name, text] of [["index.html", home], ["project-page.mjs", generator]]) {
+  for (const [name, text] of [["index.html", home], ["analysis/index.html", analysis], ["project-page.mjs", generator]]) {
     assert.match(text, /id="menuToggle"[^>]*><svg class="menu-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">/,
       `${name}: menu button carries the inline SVG icon`);
-    assert.doesNotMatch(text, /&#9776;|&#10005;/, `${name}: no text glyph for the menu`);
+    assert.doesNotMatch(text, /&#9776;|&#10005;|☰/, `${name}: no text glyph for the menu`);
   }
-  assert.doesNotMatch(script, /&#9776;|&#10005;/, "script.js swaps the same SVG icons, not glyphs");
-  assert.match(script, /CLOSE_ICON = '<svg class="menu-icon"[^']*viewBox="0 0 24 24"[^']*><path d="M6 6l12 12M18 6L6 18"\/><\/svg>'/,
-    "the open state uses the same icon box and stroke");
+  assert.doesNotMatch(script, /&#9776;|&#10005;|☰/, "script.js swaps the same SVG icons, not glyphs");
+  assert.match(script, /CLOSE_ICON = '<svg class="menu-icon"[^']*viewBox="0 0 24 24"[^']*><path d="M6\.4 5 12 10\.6 17\.6 5 19 6\.4 13\.4 12 19 17\.6 17\.6 19 12 13\.4 6\.4 19 5 17\.6 10\.6 12 5 6\.4z"\/><\/svg>'/,
+    "the open state uses the same icon box and filled path style");
   assert.match(script, /!e\.composedPath\(\)\.includes\(menuToggle\)/,
     "swapping the SVG child must not turn the toggle click into an outside click");
 
   const icon = declarations(css, ".menu-toggle .menu-icon");
   assert.match(icon, /width:\s*18px/);
   assert.match(icon, /height:\s*18px/);
-  assert.match(icon, /fill:\s*none/);
-  assert.match(icon, /stroke:\s*currentColor/);
-  assert.match(icon, /stroke-width:\s*2/);
-  assert.match(icon, /stroke-linecap:\s*round/);
+  assert.match(icon, /fill:\s*currentColor/);
+  assert.match(icon, /stroke:\s*none/);
+  assert.doesNotMatch(icon, /stroke-(?:width|linecap|linejoin)/, "the menu icon is filled, not stroked");
 
-  // The theme icons the menu icon sits beside use the same grid and stroke.
+  // The theme icons beside the menu icon use the same grid, fill and box.
+  const theme = declarations(css, ".theme-toggle .theme-icon");
+  assert.match(theme, /width:\s*18px/);
+  assert.match(theme, /height:\s*18px/);
+  assert.match(theme, /fill:\s*currentColor/);
   const sun = declarations(css, ".theme-toggle .theme-icon-sun");
-  assert.match(sun, /stroke:\s*currentColor/);
-  assert.match(sun, /stroke-width:\s*2/);
-  assert.match(sun, /stroke-linecap:\s*round/);
+  assert.doesNotMatch(sun, /stroke/, "the sun icon uses the filled style, not a stroke");
+});
+
+test("every inline UI icon shares one 24-unit filled viewBox and 18px box", () => {
+  const sources = ["index.html", "analysis/index.html", "tools/project-page.mjs"].map(read);
+  for (const text of sources) {
+    for (const match of text.matchAll(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/g)) {
+      const attrs = match[1];
+      if (!/class="(?:[^"]*\bicon\b[^"]*|menu-icon)"/.test(attrs)) continue;
+      assert.match(attrs, /viewBox="0 0 24 24"/, `icon viewBox: ${attrs}`);
+      assert.doesNotMatch(match[2], /<circle[^>]*stroke=|<path[^>]*stroke=/, "icon parts are filled, not stroked");
+    }
+  }
+  const css = read("style.css");
+  const base = declarations(css, "svg.icon");
+  assert.match(base, /width:\s*18px/);
+  assert.match(base, /height:\s*18px/);
+  assert.match(base, /fill:\s*currentColor/);
+  assert.match(base, /stroke:\s*none/);
+  assert.doesNotMatch(base, /stroke-(?:width|linecap|linejoin)/, "content icons use the filled style");
+  assert.doesNotMatch(declarations(css, ".footer-link svg.icon"), /width:|height:/,
+    "the footer icons keep the shared 18px box");
 });
 
 test("analysis.css takes its colours from tokens, and the new token is documented", () => {

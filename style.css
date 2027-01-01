@@ -15,7 +15,7 @@
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url(fonts/inter.woff2?v=1da9762e16f3) format('woff2');
+  src: url(fonts/inter.woff2?v=63001a4ec121) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
@@ -23,7 +23,7 @@
   font-style: normal;
   font-weight: 100 1000;
   font-display: swap;
-  src: url(fonts/dmsans.woff2?v=1da9762e16f3) format('woff2');
+  src: url(fonts/dmsans.woff2?v=63001a4ec121) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
@@ -31,7 +31,7 @@
   font-style: italic;
   font-weight: 100 1000;
   font-display: swap;
-  src: url(fonts/dmsans-italic.woff2?v=1da9762e16f3) format('woff2');
+  src: url(fonts/dmsans-italic.woff2?v=63001a4ec121) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -374,10 +374,10 @@ html[data-motion="reduce"] .skeleton::after{ animation: none; }
    sharpens into place (160ms). */
 .theme-toggle .theme-icon {
   width: 18px; height: 18px; grid-area: 1 / 1;
+  fill: currentColor; stroke: none;
   transition: opacity .16s ease, transform .16s ease, filter .16s ease;
 }
 .theme-toggle .theme-icon-sun {
-  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
   opacity: 0; transform: scale(.82); filter: blur(3px);
 }
 html[data-theme="dark"] .theme-toggle .theme-icon-moon { opacity: 0; transform: scale(.82); filter: blur(3px); }
@@ -389,14 +389,12 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
   align-items: center; justify-content: center;
   width: 44px; height: 44px; padding: 0; flex: none;
   background: none; border: 0; color: var(--ink);
-  font-size: 22px; line-height: 1;
 }
-/* The menu glyph is an SVG in the same 24-unit grid, 2px round stroke and
-   18px box as the theme icons, so both header buttons share one icon style. */
+/* Menu, theme and content icons share one 24-unit grid, filled paths and
+   18px box, so every icon in the set has the same weight and footprint. */
 .menu-toggle .menu-icon {
   width: 18px; height: 18px;
-  fill: none; stroke: currentColor; stroke-width: 2;
-  stroke-linecap: round; stroke-linejoin: round;
+  fill: currentColor; stroke: none;
 }
 
 .mobile-nav {
@@ -694,22 +692,24 @@ html[data-theme="dark"] .theme-toggle:hover { background: rgba(246,245,241,.08);
 }
 .connect-btn-linkedin:hover { transform: translateY(-1px); }
 
-/* Copy email confirmation: a short pulse on the button and a checkmark that
-   draws itself in beside the label (220ms; reduced motion shows it at once). */
+/* Copy email confirmation: a short pulse on the button and a filled checkmark
+   that pops in beside the label (220ms; reduced motion shows it at once). */
 .copy-check {
   width: 14px; height: 14px; flex: none;
-  fill: none; stroke: currentColor; stroke-width: 2.4;
-  stroke-linecap: round; stroke-linejoin: round;
+  fill: currentColor; stroke: none;
 }
-.copy-check path { stroke-dasharray: 26; stroke-dashoffset: 26; animation: copy-check-draw .22s ease-out forwards; }
-@keyframes copy-check-draw { to { stroke-dashoffset: 0; } }
+.copy-check path { animation: copy-check-pop .22s ease-out forwards; transform-origin: 12px 12px; }
+@keyframes copy-check-pop {
+  from { opacity: 0; transform: scale(.6); }
+  to { opacity: 1; transform: scale(1); }
+}
 #copyEmail.is-copied { animation: copy-pulse .2s ease-out; }
 @keyframes copy-pulse { 45% { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) {
-  .copy-check path { animation: none; stroke-dashoffset: 0; }
+  .copy-check path { animation: none; opacity: 1; transform: none; }
   #copyEmail.is-copied { animation: none; }
 }
-html[data-motion="reduce"] .copy-check path { animation: none; stroke-dashoffset: 0; }
+html[data-motion="reduce"] .copy-check path { animation: none; opacity: 1; transform: none; }
 html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
 .connect-skills {
   display: flex; flex-wrap: wrap; gap: var(--space-1) 14px;
@@ -1332,7 +1332,7 @@ html[data-motion="reduce"] #copyEmail.is-copied { animation: none; }
   transition: color .2s ease;
 }
 .footer-link:hover { color: var(--ink); }
-.footer-link svg.icon { color: var(--accent-deep); width: 18px; height: 14px; }
+.footer-link svg.icon { color: var(--accent-deep); }
 .footer-link-accent { color: var(--accent-deep); font-weight: var(--weight-bold); }
 .footer-resume-note { font-size: var(--text-xs); color: var(--ink-mute); }
 /* The motion switch: a label and a 44x24 track, set like the rest of the
@@ -1790,13 +1790,12 @@ html[data-motion="reduce"] .ga-enter .ga-bar { animation: none !important; }
 }
 .dash-card:hover::after { opacity: 1; }
 
-/* - Inline icon SVGs: Font Awesome 6 path data inlined; replaces the
-     ~290KB Font Awesome CSS + webfonts from the CDN. The 1em box tracks
-     the surrounding font-size exactly like the old <i> glyphs did. - */
+/* - Inline icon SVGs: one 24-unit viewBox, filled paths and an 18px box
+     for the whole set; replaces the Font Awesome CSS + webfonts from the CDN. - */
 svg.icon {
-  width: 1em; height: 1em;
+  width: 18px; height: 18px;
   display: inline-block;
-  fill: currentColor;
+  fill: currentColor; stroke: none;
   vertical-align: -.125em;
   flex: none;
 }

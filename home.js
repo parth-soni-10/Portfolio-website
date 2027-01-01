@@ -361,7 +361,7 @@
       check.setAttribute('focusable', 'false');
       check.setAttribute('viewBox', '0 0 24 24');
       const tick = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      tick.setAttribute('d', 'M4 12.5l5 5L20 6.5');
+      tick.setAttribute('d', 'M9 19 3 13l2-2 4 4 10-10 2 2z');
       check.appendChild(tick);
       copyBtn.appendChild(check);
       window.setTimeout(() => { copyBtn.classList.remove('is-copied'); copyBtn.innerHTML = original; }, 2000);

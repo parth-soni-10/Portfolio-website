@@ -39,7 +39,7 @@ test('live-read numbers use tabular figures so changing values do not shift', ()
   assert.ok(rule, 'the live-read sub-lines and traffic labels are tabular');
 });
 
-test('the copy confirmation pulses the button and draws its check within 250 ms', () => {
+test('the copy confirmation pulses the button and pops its filled check within 250 ms', () => {
   const js = read('home.js');
   const css = read('style.css');
   assert.match(js, /copyBtn\.classList\.add\('is-copied'\)/, 'the button gets the confirmation class');
@@ -47,17 +47,17 @@ test('the copy confirmation pulses the button and draws its check within 250 ms'
   assert.match(js, /check\.setAttribute\('class', 'icon copy-check'\)/);
   assert.match(js, /check\.setAttribute\('aria-hidden', 'true'\)/, 'the check is decoration; the aria-live status carries the message');
   assert.match(js, /copyBtn\.classList\.remove\('is-copied'\); copyBtn\.innerHTML = original;/, 'the button returns to its original markup');
-  assert.match(css, /\.copy-check path\s*\{[^}]*animation:\s*copy-check-draw \.22s ease-out forwards;/);
+  assert.match(css, /\.copy-check path\s*\{[^}]*animation:\s*copy-check-pop \.22s ease-out forwards;/);
   assert.match(css, /#copyEmail\.is-copied\s*\{\s*animation:\s*copy-pulse \.2s ease-out;/);
-  assert.match(css, /@keyframes copy-check-draw\s*\{\s*to\s*\{\s*stroke-dashoffset:\s*0;\s*\}\s*\}/);
+  assert.match(css, /@keyframes copy-check-pop\s*\{\s*from\s*\{[^}]*opacity:\s*0;[^}]*\}\s*to\s*\{[^}]*opacity:\s*1;[^}]*\}\s*\}/);
   for (const m of css.matchAll(/(?:animation|transition)(?:-duration)?:\s*[^;]*?(\d*\.?\d+)(ms|s)\b/g)) {
     const ms = m[2] === 's' ? Number(m[1]) * 1000 : Number(m[1]);
     if (/copy-(?:check|pulse)/.test(m[0])) assert.ok(ms >= 120 && ms <= 250, `the confirmation effect is ${ms} ms, within 120-250 ms`);
   }
   const reduce = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
-  assert.match(reduce, /\.copy-check path\s*\{\s*animation:\s*none;\s*stroke-dashoffset:\s*0;\s*\}/, 'reduced motion shows the finished check immediately');
+  assert.match(reduce, /\.copy-check path\s*\{\s*animation:\s*none;\s*opacity:\s*1;\s*transform:\s*none;\s*\}/, 'reduced motion shows the finished check immediately');
   assert.match(reduce, /#copyEmail\.is-copied\s*\{\s*animation:\s*none;\s*\}/, 'reduced motion drops the pulse');
-  assert.match(css, /html\[data-motion="reduce"\] \.copy-check path\s*\{\s*animation:\s*none;\s*stroke-dashoffset:\s*0;\s*\}/);
+  assert.match(css, /html\[data-motion="reduce"\] \.copy-check path\s*\{\s*animation:\s*none;\s*opacity:\s*1;\s*transform:\s*none;\s*\}/);
   assert.match(css, /html\[data-motion="reduce"\] #copyEmail\.is-copied\s*\{\s*animation:\s*none;\s*\}/);
 });
 

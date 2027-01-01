@@ -244,10 +244,11 @@ Motion rules:
   `--ink-soft`; earlier periods use the same colours at lower opacity
   (`.42`, hover `.72` for light bars). Every chart has text read-outs and a
   real data table.
-- Icons are inline `<svg class="icon">` with `aria-hidden="true"` and
-  `focusable="false"`. No icon font, no CDN. The header menu and theme controls
-  share a 24-unit viewBox, `18px` box and `2px` round stroke; the menu toggle
-  uses an inline `.menu-icon` SVG, not a text glyph.
+- Icons are inline `<svg class="icon">` (or `.menu-icon`) with
+  `aria-hidden="true"` and `focusable="false"`. No icon font, no CDN. Every
+  icon in the set shares one `0 0 24 24` viewBox, filled `currentColor` paths
+  (no stroke) and an `18px` box; the menu toggle uses an inline `.menu-icon`
+  SVG, not a text glyph.
 - No inline `style=""` in markup (CSP `style-src 'self'`). One exception in
   behaviour only: `script.js` sets `style.color` on the active nav link to
   `var(--accent-active)`.
