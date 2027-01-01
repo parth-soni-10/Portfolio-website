@@ -198,11 +198,11 @@ test('the kit and the page agree on the wiring and the reduced-motion rules', as
   assert.doesNotMatch(code, /\b(?:fetch|importScripts)\s*\(/, 'the kit makes no network request');
   assert.doesNotMatch(code, /\brequire\s*\(|\bfrom\s+['"]/, 'the kit loads no package');
 
-  assert.match(script, /'\/data-table\.js'/);
-  const kits = script.match(/const KITS = \[([\s\S]*?)\];/)[1].match(/'[^']+'/g);
-  const dataAt = kits.indexOf("'/data-table.js'");
-  assert.ok(dataAt > kits.indexOf("'/app-machines.js'"), 'data-table loads after the shared shims');
-  assert.equal(dataAt, kits.length - 2, 'data-table loads just before home.js');
+  assert.doesNotMatch(script, /'\/data-table\.js'/, 'the home first-load kits no longer include the table kit');
+  for (const name of ['traffic-chart.js', 'weekly-chart.js']) {
+    const chart = read(name);
+    assert.match(chart, /script\.src = '\/data-table\.min\.js'/, `${name} loads the table kit with the table it builds`);
+  }
   assert.match(script, /document\.querySelector\('table\.pc-table'\)/, 'project pages load the kit for their value table');
   assert.match(script, /tableKit\.src = '\/data-table\.min\.js'/);
 

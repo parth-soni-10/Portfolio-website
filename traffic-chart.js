@@ -439,6 +439,17 @@
     });
     table.appendChild(body);
     details.appendChild(table);
+    ensureSortableTable();
+  }
+
+  /* The sortable-table kit only matters once a traffic table exists, so it is
+     not part of the home page's first-load kits. Load it with the chart. */
+  function ensureSortableTable() {
+    if (typeof document === 'undefined' || !document.body || window.DataTable) return;
+    const script = document.createElement('script');
+    script.src = '/data-table.min.js';
+    script.defer = true;
+    document.body.appendChild(script);
   }
 
   const defaultFetch = (url, options) => {

@@ -742,7 +742,6 @@
     '/scroll-island.js',
     '/state-machine.js',
     '/app-machines.js',
-    '/data-table.js',
     '/home.js'
   ];
 
