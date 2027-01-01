@@ -12,6 +12,7 @@ import { SITE, YEAR, mailto, AUTHOR, SITE_NAME, OG_IMAGE_ALT } from './site-meta
 import { PROJECT_META, PAGE_PUBLISHED, CASE_STUDIES, SCREENSHOTS } from './project-copy.mjs';
 import { chartSection } from './project-charts.mjs';
 import contracts from '../site-contracts.js';
+import { readVersion, versionHtml } from './asset-version.mjs';
 
 const PANEL = contracts.panelClasses;
 
@@ -242,7 +243,7 @@ ${live}      </section>
           <span class="pp-nav-title">${item.title}</span>
         </a>`;
 
-  return `<!DOCTYPE html>
+  return versionHtml(`<!DOCTYPE html>
 <html lang="en-IE">
 <head>
   <meta charset="UTF-8" />
@@ -328,5 +329,5 @@ ${navLink(next, 'next')}
   <script src="/script.min.js"></script>
 </body>
 </html>
-`;
+`, readVersion());
 };

@@ -113,9 +113,9 @@ test("the proof sheet carries Open Graph and Twitter preview tags", () => {
   assert.equal(meta(html, "og:description"), meta(html, "description"));
   assert.equal(meta(html, "twitter:description"), meta(html, "description"));
   assert.equal(meta(html, "og:url"), `${SITE}/proof/`);
-  assert.equal(meta(html, "og:image"), `${SITE}/og-card.png`);
+  assert.match(meta(html, "og:image"), new RegExp(`^${SITE.replace(/\./g, "\\.")}/og-card\\.png(?:\\?v=[0-9a-f]+)?$`));
   assert.equal(meta(html, "og:image:width"), "1200");
   assert.equal(meta(html, "og:image:height"), "630");
-  assert.equal(meta(html, "twitter:image"), `${SITE}/og-card.png`);
+  assert.match(meta(html, "twitter:image"), new RegExp(`^${SITE.replace(/\./g, "\\.")}/og-card\\.png(?:\\?v=[0-9a-f]+)?$`));
   assert.equal(meta(html, "twitter:card"), "summary_large_image");
 });

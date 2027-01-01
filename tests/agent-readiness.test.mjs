@@ -264,7 +264,7 @@ function jsonLd(html) {
 test("the home page has all four metadata signals a scanner looks for", () => {
   assert.match(index, /<html lang="en-IE">/);
   assert.match(index, /<meta property="og:type" content="profile"\s*\/?>/);
-  assert.match(index, /<meta property="og:image" content="https:\/\/parth-portfolio-wb\.pages\.dev\/og-card\.png"\s*\/?>/);
+  assert.match(index, /<meta property="og:image" content="https:\/\/parth-portfolio-wb\.pages\.dev\/og-card\.png(?:\?v=[0-9a-f]+)?"\s*\/?>/);
   assert.match(index, /<link rel="canonical" href="https:\/\/parth-portfolio-wb\.pages\.dev\/">/);
 });
 

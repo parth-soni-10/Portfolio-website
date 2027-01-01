@@ -1,3 +1,13 @@
+var ASSET_V = (function () {
+  try {
+    var el = document.currentScript;
+    if (!el) { var list = document.getElementsByTagName('script'); el = list[list.length - 1]; }
+    var match = el && el.src && el.src.match(/[?&]v=([^&#]+)/);
+    return match ? match[1] : '';
+  } catch (e) { return ''; }
+})();
+function assetQuery() { return ASSET_V ? '?v=' + ASSET_V : ''; }
+
 (function () {
   'use strict';
 
@@ -308,6 +318,7 @@
     if (document.querySelector('[data-chart]')) {
       const script = document.createElement('script');
       script.src = '/project-chart.min.js';
+      script.src += assetQuery();
       script.defer = true;
       document.body.appendChild(script);
     }
@@ -316,6 +327,7 @@
     if (document.querySelector('table.pc-table')) {
       const tableKit = document.createElement('script');
       tableKit.src = '/data-table.min.js';
+      tableKit.src += assetQuery();
       tableKit.defer = true;
       document.body.appendChild(tableKit);
     }
@@ -339,6 +351,7 @@
     started = true;
     const script = document.createElement('script');
     script.src = '/traffic-chart.min.js';
+      script.src += assetQuery();
     script.defer = true;
     document.body.appendChild(script);
   };
@@ -370,6 +383,7 @@
     started = true;
     const script = document.createElement('script');
     script.src = '/weekly-chart.min.js';
+      script.src += assetQuery();
     script.defer = true;
     document.body.appendChild(script);
   };
@@ -754,7 +768,7 @@
     document.querySelectorAll('link[data-async-css]').forEach((sheet) => { sheet.media = 'all'; });
     KITS.forEach((src) => {
       const script = document.createElement('script');
-      script.src = src.replace(/\.js$/, '.min.js');
+      script.src = src.replace(/\.js$/, '.min.js') + assetQuery();
       script.async = false;
       document.body.appendChild(script);
     });

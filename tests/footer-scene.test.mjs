@@ -72,8 +72,8 @@ test('the footer scene is a lazy, sized, described picture below the closing ban
   const img = figure.search(/<img\b[^>]*>/);
   assert.ok(source !== -1 && img !== -1 && source < img, 'the WebP source comes before the PNG fallback');
   const markup = figure.match(/<img\b[^>]*>/)[0];
-  assert.match(markup, /src="scenes\/footer-scene\.png"/, 'the fallback is the PNG');
-  assert.match(figure, /srcset="scenes\/footer-scene\.webp"/, 'the source is the WebP');
+  assert.match(markup, /src="scenes\/footer-scene\.png(?:\?v=[0-9a-f]+)?"/, 'the fallback is the PNG');
+  assert.match(figure, /srcset="scenes\/footer-scene\.webp(?:\?v=[0-9a-f]+)?"/, 'the source is the WebP');
   assert.match(markup, /width="1568" height="672"/, 'real width and height reserve the space before it loads');
   assert.match(markup, /loading="lazy"/, 'the scene waits until it is near the viewport');
   assert.match(markup, /decoding="async"/, 'the image decodes asynchronously');

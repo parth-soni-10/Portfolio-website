@@ -95,7 +95,7 @@ test('print before scrolling loads every image and paints the dashboard with rea
   const imgs = html.match(/<img\b[^>]*>/g) || [];
   const lazy = imgs.filter((img) => /loading="lazy"/.test(img));
   assert.equal(lazy.length, imgs.length, 'every home image waits for approach instead of competing with the first screen');
-  assert.ok(lazy.some((img) => /src="scenes\/footer-scene\.png"/.test(img)), 'the footer scene is among the lazy images');
+  assert.ok(lazy.some((img) => /src="scenes\/footer-scene\.png(?:\?v=[0-9a-f]+)?"/.test(img)), 'the footer scene is among the lazy images');
   assert.match(read('tools/project-page.mjs'), /loading="lazy"/, 'the project page generator emits lazy images too');
   const js = read('home.js');
   assert.match(js, /window\.addEventListener\('beforeprint', paintForPrint\)/, 'printing before the section scrolls into view paints it first');

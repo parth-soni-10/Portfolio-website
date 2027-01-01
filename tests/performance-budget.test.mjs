@@ -47,9 +47,9 @@ test('font files stay inside their budgets and all three first-screen faces are 
   assert.ok(size('fonts/dmsans-italic.woff2') <= 15 * KiB, 'DM Sans italic stays under 15 KiB');
   assert.ok(size('fonts/inter.woff2') <= 48 * KiB, 'Inter stays under 48 KiB');
   const html = read('index.html').toString('utf8');
-  assert.match(html, /<link rel="preload" href="fonts\/dmsans\.woff2"/, 'the hero face is preloaded');
-  assert.match(html, /<link rel="preload" href="fonts\/dmsans-italic\.woff2"/, 'the hero italic face is preloaded');
-  assert.match(html, /<link rel="preload" href="fonts\/inter\.woff2"/, 'Inter (hero numbers and data face) stays preloaded; removing it delayed hero LCP in the profile');
+  assert.match(html, /<link rel="preload" href="fonts\/dmsans\.woff2(?:\?v=[0-9a-f]+)?"/, 'the hero face is preloaded');
+  assert.match(html, /<link rel="preload" href="fonts\/dmsans-italic\.woff2(?:\?v=[0-9a-f]+)?"/, 'the hero italic face is preloaded');
+  assert.match(html, /<link rel="preload" href="fonts\/inter\.woff2(?:\?v=[0-9a-f]+)?"/, 'Inter (hero numbers and data face) stays preloaded; removing it delayed hero LCP in the profile');
 });
 
 test('charts and the dashboard store are requested only near their section', () => {
